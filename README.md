@@ -39,12 +39,19 @@ rtdetr-improve/
 ├── tools/                                      # 分析脚本（FPS、热力图、ERF、COCO 指标…）
 ├── scripts/
 │   ├── setup_env.sh                            # 一键安装依赖
-│   └── check_env.py                            # 部署自检
+│   ├── check_env.py                            # 部署自检
+│   ├── repair_insulator_labels.py              # XML→YOLO 标签修复
+│   ├── audit_dataset.py                        # 数据集只读审计
+│   ├── analyze_duplicate_report.py             # 重复对/簇分析
+│   ├── analyze_dataset_audit.py                # 类别/尺度/特征层图表
+│   └── analyze_parent_child.py                 # 父子框关系统计
 ├── docs/
 │   ├── 部署指南.md                              # ★ 新服务器快速部署
 │   ├── improve模型分析.md                        # ★ improve.yaml 结构、指标与已知问题
 │   ├── 消融实验计划.md                          # ★ 三因素消融分组与固定超参
 │   ├── 数据集问题与对齐方案.md                  # ★ 7类/9类语义差异、6类派生方案
+│   ├── 数据集质量审查报告.md                    # ★ 三数据集质量、重复、尺度与标注审查
+│   ├── dataset-audit/                           # ★ 轻量统计结果与复现说明
 │   └── LOSS改进系列.md
 ├── datasets/                                   # 数据集（不入库）
 ├── weights/                                    # 权重（不入库）

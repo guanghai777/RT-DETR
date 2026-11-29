@@ -1,0 +1,77 @@
+{
+  "kind_counts": {
+    "near_dhash": 12246,
+    "file_exact": 11
+  },
+  "scope_counts": {
+    "same_split": 4182,
+    "within_dataset_cross_split": 2697,
+    "cross_dataset": 5378
+  },
+  "split_matrix": {
+    "01_insulator-5cls-fixed|test|test|near_dhash": 19,
+    "01_insulator-5cls-fixed|test|train|near_dhash": 392,
+    "01_insulator-5cls-fixed|test|val|near_dhash": 34,
+    "01_insulator-5cls-fixed|train|train|near_dhash": 1611,
+    "01_insulator-5cls-fixed|train|val|near_dhash": 412,
+    "01_insulator-5cls-fixed|val|val|near_dhash": 23,
+    "02_power-defects-9cls|test|test|near_dhash": 60,
+    "02_power-defects-9cls|test|train|file_exact": 1,
+    "02_power-defects-9cls|test|train|near_dhash": 763,
+    "02_power-defects-9cls|test|val|file_exact": 1,
+    "02_power-defects-9cls|test|val|near_dhash": 169,
+    "02_power-defects-9cls|train|train|file_exact": 5,
+    "02_power-defects-9cls|train|train|near_dhash": 2355,
+    "02_power-defects-9cls|train|val|file_exact": 2,
+    "02_power-defects-9cls|train|val|near_dhash": 922,
+    "02_power-defects-9cls|val|val|file_exact": 2,
+    "02_power-defects-9cls|val|val|near_dhash": 105,
+    "03_EPRI_v11|test|train|near_dhash": 1,
+    "03_EPRI_v11|train|train|near_dhash": 2
+  },
+  "cross_dataset_counts": {
+    "01_insulator-5cls-fixed|02_power-defects-9cls|near_dhash": 2933,
+    "01_insulator-5cls-fixed|03_EPRI_v11|near_dhash": 1619,
+    "02_power-defects-9cls|03_EPRI_v11|near_dhash": 826
+  },
+  "clusters": {
+    "exact": {
+      "pair_rows": 11,
+      "clusters": 11,
+      "affected_images": 22,
+      "max_cluster": 2,
+      "size_distribution": {
+        "2": 11
+      },
+      "cross_dataset_clusters": 0,
+      "cross_split_clusters": 4
+    },
+    "near": {
+      "pair_rows": 12246,
+      "clusters": 1146,
+      "affected_images": 4895,
+      "max_cluster": 396,
+      "size_distribution": {
+        "2": 616,
+        "3": 63,
+        "4": 48,
+        "5": 17,
+        "6": 110,
+        "7": 271,
+        "8": 10,
+        "9": 2,
+        "11": 1,
+        "12": 2,
+        "13": 2,
+        "15": 1,
+        "25": 1,
+        "45": 1,
+        "396": 1
+      },
+      "cross_dataset_clusters": 465,
+      "cross_split_clusters": 751
+    }
+  },
+  "visual_pairs": 24,
+  "note": "near_dhash clusters are review candidates, not confirmed duplicates"
+}

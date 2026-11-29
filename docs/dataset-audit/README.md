@@ -1,0 +1,72 @@
+# 数据集审查轻量结果
+
+本目录只保留可入库的统计结果；大体量原始输出在 `runs/dataset-audit/`，不入库。
+
+## 文件
+
+| 文件 | 内容 |
+| --- | --- |
+| `overview.json` | 三数据集联合审查总览 |
+| `insulator-5cls-summary.json` | 5 类数据集逐 split / 逐类别统计 |
+| `power-defects-9cls-summary.json` | 9 类数据集统计 |
+| `EPRI_v11-summary.json` | EPRI 4 类数据集统计 |
+| `class-distribution.csv` | 三数据集 × split × 类别实例数/图像数 |
+| `scale-summary.csv` | 640 stretch 下的整体 S/M/L 与中位边长 |
+| `class-scale-summary.csv` | 逐类别尺度分位数、长宽比、S/M/L |
+| `feature-projection.csv` | P2–P5 几何投影（<1/<2/<4 特征单元比例） |
+| `parent-child-summary.csv` | 父子框包含率、R 分位数、每串缺陷数 |
+| `parent-child-cooccurrence.csv` | 父/子目标图像级共现 |
+| `cooccurrence-summary.csv` | 图像级类别组合 |
+| `duplicate-summary.csv` | 完全/近似重复候选总量 |
+| `duplicate-split-matrix.csv` | 数据集内部 split 间重复候选 |
+| `duplicate-cross-dataset.csv` | 跨数据集重复候选 |
+| `duplicate-class-impact.csv` | 重复候选影响的类别 |
+| `duplicate-clusters.csv` | 重复候选簇（近似簇是候选，不是确认重复） |
+| `duplicate-analysis.json` | 重复分析汇总（含簇统计） |
+| `annotation-review.md` | 标注抽样目视复核记录 |
+| `../数据集质量审查报告.md` | 最终报告 |
+
+## 复现命令
+
+环境：`/home/pan/miniconda3/envs/mujoco310/bin/python`（Pillow、PyYAML、NumPy、Matplotlib；不含 ultralytics/timm/einops）。
+
+```bash
+# 5 类独立审查
+python scripts/audit_dataset.py \
+  datasets/insulator-5cls-fixed/data.yaml \
+  --imgsz 640 --resize stretch --threshold 4 --samples 20 \
+  --full-class Glass_Loss --output runs/dataset-audit/insulator-5cls
+
+# 三数据集联合审查
+python scripts/audit_dataset.py \
+  datasets/insulator-5cls-fixed/data.yaml \
+  configs/datasets/power-defects-9cls.yaml \
+  configs/datasets/EPRI_v11.yaml \
+  --imgsz 640 --resize stretch --threshold 4 --samples 20 \
+  --full-class Glass_Loss --output runs/dataset-audit/all
+
+# 重复对/簇分析 + 并排对比图
+python scripts/analyze_duplicate_report.py \
+  runs/dataset-audit/all/duplicates.csv \
+  --objects runs/dataset-audit/all/objects.csv \
+  --output runs/dataset-audit/all/analysis
+
+# 类别/尺度/特征层图表
+python scripts/analyze_dataset_audit.py \
+  --audit runs/dataset-audit/all \
+  --output runs/dataset-audit/analysis \
+  --figures runs/dataset-audit/figures
+
+# 父子框统计
+python scripts/analyze_parent_child.py \
+  datasets/insulator-5cls-fixed/data.yaml \
+  configs/datasets/power-defects-9cls.yaml \
+  configs/datasets/EPRI_v11.yaml \
+  --output runs/dataset-audit/analysis/parent-child
+```
+
+## 注意事项
+
+- 近似 dHash 重复只是候选，不能当作真实重复或直接删除。
+- `objects.csv`、`duplicates.csv`、抽样图和并排对比图体积较大，保留在 `runs/`，不提交 Git。
+- 本轮没有训练模型，也没有修改原始数据集、split 或标注。

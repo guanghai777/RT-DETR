@@ -1,0 +1,6 @@
+﻿scope,key,count
+kind,file_exact,11
+kind,near_dhash,12246
+scope,cross_dataset,5378
+scope,same_split,4182
+scope,within_dataset_cross_split,2697

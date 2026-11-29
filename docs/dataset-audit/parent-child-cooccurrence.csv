@@ -1,0 +1,13 @@
+﻿dataset,split,images_parent_only,images_child_only,images_both,images_neither
+5cls,train,41,408,1229,0
+5cls,val,5,61,148,0
+5cls,test,4,108,138,0
+5cls,all,50,577,1515,0
+9cls,train,2064,1378,2086,2
+9cls,val,580,417,593,0
+9cls,test,329,246,256,0
+9cls,all,2973,2041,2935,2
+EPRI_v11,train,0,0,300,0
+EPRI_v11,val,1,0,99,0
+EPRI_v11,test,0,0,88,0
+EPRI_v11,all,1,0,487,0

@@ -1,0 +1,13 @@
+{
+  "images": 10635,
+  "valid_objects": 38295,
+  "issues": 4,
+  "duplicate_pairs": {
+    "near_dhash": 12246,
+    "within_dataset_cross_split": 2697,
+    "file_exact": 11,
+    "cross_dataset": 5378
+  },
+  "near_threshold": 4,
+  "note": "Near hashes are review candidates; crop, fog and similar-scene leakage may be missed. No source changes."
+}

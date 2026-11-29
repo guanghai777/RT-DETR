@@ -1,0 +1,4 @@
+﻿dataset_a,dataset_b,kind,count
+01_insulator-5cls-fixed,02_power-defects-9cls,near_dhash,2933
+01_insulator-5cls-fixed,03_EPRI_v11,near_dhash,1619
+02_power-defects-9cls,03_EPRI_v11,near_dhash,826

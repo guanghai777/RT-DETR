@@ -1,0 +1,4 @@
+﻿dataset,combinations
+5cls,"{""broken_disc + insulator"": 742, ""insulator + pollution-flashover"": 764, ""Glass_Dirty"": 432, ""Glass_Loss"": 145, ""insulator"": 50, ""broken_disc + insulator + pollution-flashover"": 42}"
+9cls,"{""insulator"": 2973, ""damper"": 434, ""damper + damper_defect"": 475, ""damper_defect"": 386, ""(empty)"": 2, ""nest"": 312, ""damper + nest"": 74, ""junyahuan"": 35, ""junyahuanqingxie"": 241, ""junyahuan + junyahuanqingxie"": 84, ""insulator + insulator_stringdrop"": 958, ""insulator + insulator_breakage"": 1013, ""insulator + insulator_breakage + insulator_flashover"": 16, ""insulator + insulator_flashover"": 969}"
+EPRI_v11,"{""broken + good + string"": 238, ""flash + good + string"": 214, ""flash + string"": 12, ""broken + flash + good + string"": 16, ""broken + string"": 1, ""good + string"": 6, ""string"": 1}"
