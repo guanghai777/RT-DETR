@@ -12,6 +12,10 @@
 #   train -> images/train
 #   test  -> images/val      <- val.py 默认 split='test'，实际验证的是 images/val
 #   val   -> images/test
+#
+# 重要：当前 labels/*.txt 缺 broken_disc（XML 中有 1,092 个对象）。
+#       XML 类名是 'broken disc'（空格），YOLO 导出未映射到 'broken_disc'（下划线）。
+#       训练前需从 XML 重新生成 YOLO 标签，否则 class 2 永远为空。
 
 train: ../../datasets/insulator/images/train
 test: ../../datasets/insulator/images/val

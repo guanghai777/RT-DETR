@@ -1,0 +1,23 @@
+# EPRI Insulator Defect Image Dataset（Roboflow v11）
+#
+# 来源：https://universe.roboflow.com/academic-it/epri-insulators/dataset/11
+# 实体数据：datasets/EPRI_v11
+# 许可：CC BY 4.0；引用 EPRI / Dexter Lewis / Pratik Kulkarni
+#
+# 规模：488 张原图；train 300 / valid 100 / test 88
+# 标注：YOLOv8 5 列矩形；4 类
+# 图像：原始高分辨率（主流 4512×3008、6000×4000 等）
+#
+# 注意：本配置不写 `path`，Ultralytics 以本 yaml 所在目录为基准解析相对路径。
+
+train: ../../datasets/EPRI_v11/train/images
+val: ../../datasets/EPRI_v11/valid/images
+test: ../../datasets/EPRI_v11/test/images
+
+nc: 4
+names: [
+  'broken',
+  'flash',
+  'good',
+  'string',
+]

@@ -1,0 +1,24 @@
+# IDID 数据集检测（Roboflow v6i）
+#
+# 来源：https://universe.roboflow.com/project-82gog/idid-99lkk/dataset/6
+# 实体数据：datasets/IDID_v6i
+# 许可：CC BY 4.0
+#
+# 规模：4,604 张 640×640 图；train 4,318 / valid 244 / test 42
+# 标注：YOLOv8 5 列矩形；5 类
+# 注意：Roboflow 记录每个源图生成了 2 个增强版本，train/val/test 之间可能有同源图像。
+#
+# 本配置不写 `path`，Ultralytics 以本 yaml 所在目录为基准解析相对路径。
+
+train: ../../datasets/IDID_v6i/train/images
+val: ../../datasets/IDID_v6i/valid/images
+test: ../../datasets/IDID_v6i/test/images
+
+nc: 5
+names: [
+  'damage',
+  'explosion',
+  'flashover',
+  'insulator',
+  'other',
+]
