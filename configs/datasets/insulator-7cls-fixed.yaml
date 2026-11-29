@@ -1,0 +1,25 @@
+# 修复后的 7 类绝缘子数据集
+#
+# 由 scripts/repair_insulator_labels.py 从 XML 重新生成：
+#   python scripts/repair_insulator_labels.py --apply
+#
+# 实体数据：datasets/insulator-7cls-fixed
+# 规模：2,828 张图 / 6,761 个对象（含 broken_disc 1,092 个）
+# split 映射沿用原始项目：test -> images/val、val -> images/test
+#
+# 本文件不写 `path`，Ultralytics 以本 yaml 所在目录为基准解析相对路径。
+
+train: ../../datasets/insulator-7cls-fixed/images/train
+test: ../../datasets/insulator-7cls-fixed/images/val
+val: ../../datasets/insulator-7cls-fixed/images/test
+
+nc: 7
+names: [
+  'insulator',
+  '110_two_hight_glass',
+  'broken_disc',
+  'Glass_Dirty',
+  'Glass_Loss',
+  'pollution-flashover',
+  'Polyme_Dirty',
+]

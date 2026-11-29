@@ -7,6 +7,7 @@ Run from any directory:
   python scripts/repair_insulator_labels.py --classes 5 --apply
 
 Default: audit only. Original images/XML/TXT are never modified.
+Out-of-bounds VOC boxes are clamped to image bounds unless --strict is set.
 The derived dataset preserves the repository's existing split mapping.
 Python 3.8+; standard library only.
 """
@@ -50,7 +51,7 @@ def number(node, tag):
     return value
 
 
-def parse_xml(path):
+def parse_xml(path, strict=False):
     root = ET.parse(path).getroot()
     size = root.find("size")
     if size is None:
@@ -59,6 +60,7 @@ def parse_xml(path):
     if w <= 0 or h <= 0:
         raise ValueError(f"{path}: invalid image size")
     objects = []
+    clamped = 0
     for obj in root.findall("object"):
         name = (obj.findtext("name") or "").strip()
         if name == "broken disc":
@@ -73,12 +75,21 @@ def parse_xml(path):
         x1, y1, x2, y2 = (number(box, t) for t in
                            ("xmin", "ymin", "xmax", "ymax"))
         if not (0 <= x1 < x2 <= w and 0 <= y1 < y2 <= h):
-            raise ValueError(f"{path}: invalid/out-of-bounds bbox "
+            if strict:
+                raise ValueError(f"{path}: invalid/out-of-bounds bbox "
+                                 f"{(x1, y1, x2, y2)} for {(w, h)}")
+            # Roboflow v1 has boxes that overflow by one pixel (e.g. 641 on
+            # a 640px image). Clamp to the image edge; log the count.
+            clamped += 1
+            x1, x2 = min(max(x1, 0.0), w), min(max(x2, 0.0), w)
+            y1, y2 = min(max(y1, 0.0), h), min(max(y2, 0.0), h)
+        if not (0 <= x1 < x2 <= w and 0 <= y1 < y2 <= h):
+            raise ValueError(f"{path}: degenerate bbox after clamping "
                              f"{(x1, y1, x2, y2)} for {(w, h)}")
         coords = ((x1 + x2) / (2 * w), (y1 + y2) / (2 * h),
                   (x2 - x1) / w, (y2 - y1) / h)
         objects.append((name, coords))
-    return objects
+    return objects, clamped
 
 
 def main():
@@ -87,6 +98,8 @@ def main():
     p.add_argument("--output", type=Path)
     p.add_argument("--classes", type=int, choices=(7, 5), default=7)
     p.add_argument("--apply", action="store_true", help="Write derived dataset")
+    p.add_argument("--strict", action="store_true",
+                   help="Fail on out-of-bounds bbox instead of clamping")
     p.add_argument("--allow-other-counts", action="store_true",
                    help="Accept a source version different from documented v1")
     args = p.parse_args()
@@ -114,9 +127,10 @@ def main():
             raise ValueError(f"{split}: missing XML={missing[:10]}, "
                              f"orphan XML={orphan[:10]}")
         before, after = Counter(), Counter()
-        dropped, mixed = 0, 0
+        dropped, mixed, clamped = 0, 0, 0
         for key, img in images.items():
-            objects = parse_xml(xmls[key])
+            objects, clamped_n = parse_xml(xmls[key], strict=args.strict)
+            clamped += clamped_n
             before.update(n for n, _ in objects)
             kept = [(n, b) for n, b in objects if n in ids]
             if objects and not kept:
@@ -133,6 +147,7 @@ def main():
         stats[split] = {
             "source_images": len(images), "kept_images": len(images) - dropped,
             "dropped_images": dropped, "mixed_images": mixed,
+            "clamped_objects": clamped,
             "source_objects": dict(before), "kept_objects": dict(after),
         }
     total_images = sum(v["source_images"] for v in stats.values())
@@ -142,9 +157,12 @@ def main():
         "source_objects": dict(original), "kept_objects": dict(retained),
         "source_total_objects": sum(original.values()),
         "kept_total_objects": sum(retained.values()),
+        "clamped_objects": sum(v["clamped_objects"] for v in stats.values()),
+        "strict": args.strict,
         "splits": stats,
         "split_mapping": {"train": "train", "val": "test", "test": "val"},
-        "note": "No deduplication or parent-box addition performed.",
+        "note": ("No deduplication or parent-box addition performed. "
+                 "Out-of-bounds bboxes are clamped unless --strict is set."),
     }
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if not args.allow_other_counts and (

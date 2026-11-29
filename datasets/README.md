@@ -5,15 +5,16 @@
 > 7 类数据集的 `insulator` 语义、XML/YOLO 标注不一致、类别混合粒度问题，
 > 详细分析和修复方案见 [`docs/数据集问题与对齐方案.md`](../docs/数据集问题与对齐方案.md)。
 >
-> **重要**：7 类数据集的当前 YOLO 标签缺了 `broken_disc`（XML 中有 1,092 个对象），
+> **重要**：7 类数据集的原始 YOLO 标签缺了 `broken_disc`（XML 中有 1,092 个对象），
 > 原因是 XML 类名 `broken disc`（空格）没有映射到 YOLO 的 `broken_disc`（下划线）。
-> 训练前应先从 XML 重新生成 YOLO 标签；直接用现有 YOLO 标签训练会少一整类。
+> 已生成修复版 `datasets/insulator-7cls-fixed`（见 1.1），训练请优先使用它。
 
 ## 数据集总览
 
 | 项目内路径 | 实体位置 | 类别数 | 图像数 | 配置 |
 | --- | --- | ---: | ---: | --- |
 | `datasets/insulator` | `/home/pan/datasets/insulator`（软链接） | 7 | 2,828 | [`insulator.yaml`](../configs/datasets/insulator.yaml) |
+| `datasets/insulator-7cls-fixed` | 项目内派生产物 | 7 | 2,828 | [`insulator-7cls-fixed.yaml`](../configs/datasets/insulator-7cls-fixed.yaml) |
 | `datasets/power-defects-9cls` | `/home/pan/datasets/power-defects-9cls`（软链接） | 9 | 7,972 | [`power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml) |
 | `datasets/EPRI_v11` | 项目内真实目录 | 4 | 488 | [`EPRI_v11.yaml`](../configs/datasets/EPRI_v11.yaml) |
 | `datasets/IDID_v6i` | 项目内真实目录 | 5 | 4,604 | [`IDID_v6i.yaml`](../configs/datasets/IDID_v6i.yaml) |
@@ -48,6 +49,22 @@ datasets/insulator/
 
 来源：Roboflow Insulator Faults Detection
 <https://universe.roboflow.com/project-vmgqx/insulator-faults-detection>
+
+### 1.1 修复后的 7 类数据集（推荐训练用）
+
+由 [`scripts/repair_insulator_labels.py`](../scripts/repair_insulator_labels.py) 从 XML 重新生成：
+
+```bash
+python scripts/repair_insulator_labels.py --apply
+```
+
+- 输出：`datasets/insulator-7cls-fixed/`
+- 配置：[`configs/datasets/insulator-7cls-fixed.yaml`](../configs/datasets/insulator-7cls-fixed.yaml)
+- 规模：2,828 张图 / 6,761 个对象；
+- `broken_disc`：1,092 个（已恢复）；
+- 越界框：665 个 1 px 越界，已 clamp；
+- 非法标签行：0；图像/标签配对完整；
+- 未添加 `insulator` 父框，父框对齐方案见文档第 8.1 节。
 
 ---
 
