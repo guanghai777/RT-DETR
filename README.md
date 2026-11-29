@@ -8,8 +8,10 @@
   另备 9 类电力缺陷数据集（7972 张，3.4G）用于 0718 论文复现；
   公开对比数据集还有 EPRI_v11（4 类，488 张）和 IDID_v6i（5 类，4604 张）
 - **注意**：原始 YOLO 标签缺 `broken_disc`（XML 中有 1,092 个对象）；
-  已生成修复版 `datasets/insulator-7cls-fixed`，训练请使用
-  [`configs/datasets/insulator-7cls-fixed.yaml`](configs/datasets/insulator-7cls-fixed.yaml)，
+  已生成修复版 `datasets/insulator-7cls-fixed` 和 5 类派生版
+  `datasets/insulator-5cls-fixed`，训练请分别使用
+  [`configs/datasets/insulator-7cls-fixed.yaml`](configs/datasets/insulator-7cls-fixed.yaml)、
+  [`configs/datasets/insulator-5cls-fixed.yaml`](configs/datasets/insulator-5cls-fixed.yaml)，
   说明见 [`docs/数据集问题与对齐方案.md`](docs/数据集问题与对齐方案.md)
 - **默认模型 / 方法1（0718 论文，已发表）**：`ultralytics/cfg/models/rt-detr/improve/improve-method1.yaml`
   （C2f_LGLB + TransformerEncoderLayer_LRSA + SNI + RepC3 + GSConvE）
@@ -25,6 +27,7 @@ rtdetr-improve/
 │   └── datasets/
 │       ├── insulator.yaml                      # 7 类绝缘子原始标签配置（入库）
 │       ├── insulator-7cls-fixed.yaml           # 修复 broken_disc 后的 7 类配置（入库）
+│       ├── insulator-5cls-fixed.yaml           # 去掉 110_two_hight_glass/Polyme_Dirty 的 5 类配置（入库）
 │       ├── power-defects-9cls.yaml             # 9 类电力缺陷数据集配置（入库）
 │       ├── EPRI_v11.yaml                       # EPRI 4 类公开数据集配置（入库）
 │       └── IDID_v6i.yaml                       # IDID 5 类公开数据集配置（入库）

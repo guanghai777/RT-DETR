@@ -1,0 +1,24 @@
+# 修复后的 5 类绝缘子派生数据集
+#
+# 由 scripts/repair_insulator_labels.py 从 XML 重新生成：
+#   python scripts/repair_insulator_labels.py --classes 5 --apply
+#
+# 实体数据：datasets/insulator-5cls-fixed
+# 规模：2,175 张图 / 6,042 个对象
+# 丢弃：110_two_hight_glass、Polyme_Dirty；只含这两类的 653 张图被整体丢弃
+# split 映射沿用原始项目：test -> images/val、val -> images/test
+#
+# 本文件不写 `path`，Ultralytics 以本 yaml 所在目录为基准解析相对路径。
+
+train: ../../datasets/insulator-5cls-fixed/images/train
+test: ../../datasets/insulator-5cls-fixed/images/val
+val: ../../datasets/insulator-5cls-fixed/images/test
+
+nc: 5
+names: [
+  'insulator',
+  'broken_disc',
+  'Glass_Dirty',
+  'Glass_Loss',
+  'pollution-flashover',
+]

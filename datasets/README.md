@@ -15,6 +15,7 @@
 | --- | --- | ---: | ---: | --- |
 | `datasets/insulator` | `/home/pan/datasets/insulator`（软链接） | 7 | 2,828 | [`insulator.yaml`](../configs/datasets/insulator.yaml) |
 | `datasets/insulator-7cls-fixed` | 项目内派生产物 | 7 | 2,828 | [`insulator-7cls-fixed.yaml`](../configs/datasets/insulator-7cls-fixed.yaml) |
+| `datasets/insulator-5cls-fixed` | 项目内派生产物 | 5 | 2,175 | [`insulator-5cls-fixed.yaml`](../configs/datasets/insulator-5cls-fixed.yaml) |
 | `datasets/power-defects-9cls` | `/home/pan/datasets/power-defects-9cls`（软链接） | 9 | 7,972 | [`power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml) |
 | `datasets/EPRI_v11` | 项目内真实目录 | 4 | 488 | [`EPRI_v11.yaml`](../configs/datasets/EPRI_v11.yaml) |
 | `datasets/IDID_v6i` | 项目内真实目录 | 5 | 4,604 | [`IDID_v6i.yaml`](../configs/datasets/IDID_v6i.yaml) |
@@ -65,6 +66,22 @@ python scripts/repair_insulator_labels.py --apply
 - 越界框：665 个 1 px 越界，已 clamp；
 - 非法标签行：0；图像/标签配对完整；
 - 未添加 `insulator` 父框，父框对齐方案见文档第 8.1 节。
+
+### 1.2 修复后的 5 类派生数据集
+
+在 7 类修复版基础上，去掉 `110_two_hight_glass` 和 `Polyme_Dirty`：
+
+```bash
+python scripts/repair_insulator_labels.py --classes 5 --apply
+```
+
+- 输出：`datasets/insulator-5cls-fixed/`
+- 配置：[`configs/datasets/insulator-5cls-fixed.yaml`](../configs/datasets/insulator-5cls-fixed.yaml)
+- 规模：2,175 张图 / 6,042 个对象；
+- 类别：`insulator`、`broken_disc`、`Glass_Dirty`、`Glass_Loss`、`pollution-flashover`；
+- 丢弃：只含 `110_two_hight_glass` / `Polyme_Dirty` 的 653 张图整体丢弃；
+- split：train 1,704 / val 251 / test 220；
+- 未添加 `insulator` 父框。
 
 ---
 
