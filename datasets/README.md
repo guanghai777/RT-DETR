@@ -11,8 +11,8 @@
 >
 > **重要（IDID）**：`IDID_V1.2` 的 1,600 张训练图不是 1,600 个独立场景，而是
 > **400 个场景 × 4 份**（原图 + 水平/垂直/180° 镜像，见 4.1）。
-> `IDID_v6i` 继承了这批镜像变体，其 valid 与 train 有 133 个场景重叠（见 4.2），
-> 直接在该 valid 上评估会偏乐观。
+> `IDID_v6i` 继承了这批镜像变体，其 valid 有 160 张图（133 个场景）与 train
+> 同图，只有 82 张可作无泄漏验证集（见 4.2）。
 
 ## 数据集总览
 
@@ -223,22 +223,31 @@ datasets/IDID_V1.2/
 ```
 
 - h/v/d 后缀保留在 stem 中，可以直接从文件名判断镜像关系，无需比较图像；
-- 同一 stem 的不同哈希 = Roboflow 认为是同一个原始文件名的不同上传版本；
+- 同一 stem 的两个哈希 = 原图与其拼接/遮挡版本（见下文）；
 - 解析时应对 `_jpeg` / `_jpg` / `_JPG` / `_png` 做兼容。
 
 #### 镜像变体与泄漏（重点）
 
 - 4,604 张 = train 2,159 个 stem × 2 + valid 244 + test 42；
+- 每个 stem 的 2 个文件 = 原图 + 预生成的拼接/遮挡（mosaic/occlusion）版本；
+  一个完整场景（4 个镜像变体都在 train，共 267 个）在 train 中为 4 × 2 = 8 张，
+  属于内置增强，不增加独立场景数；
 - 去掉 stem 末尾的 `h`/`v`/`d` 后，全数据集只有 **1,245 个唯一场景**；
-  train 的 2,159 个 stem 对应 1,119 个场景，其中 267 个场景在 train 内集齐 4 个变体；
-- **valid 的 217 个场景中有 133 个在 train 中出现过**（不同镜像变体），例如
-  valid 的 `150633h` 与 train 的 `150633d` 是同一张照片。抽样比对 valid 图像与
-  `IDID_V1.2` 对应变体，stretch 到 640 后相关系数为 1.000，因此这是实打实的
-  场景泄漏，**直接在该 valid 上算 mAP 会偏乐观**；
-- test 的 42 张与 train 无场景重叠，相对干净；
-- train 的两个文件**不一定是同一张图的两次增强**：同一 stem 的两张图缩略图
-  相关性中位数仅 0.06，目视有一部分是 4 宫格多场景拼图/带黑块的合成图，
-  说明存在同名上传或额外合成图。因此不要把 4,318 当作 4,318 张独立训练图。
+  train 的 2,159 个 stem 对应 1,119 个场景；
+- **跨 split 同图泄漏已逐文件核对**：
+  - valid 有 **160 张**（133 个场景）与 train 中的某张图是同一张照片的镜像，
+    stretch 到 640 后相关系数 ≈ 1.000；例如 valid `000000795h` ↔ train `000000795d`；
+  - 另有 **3 对同场景不同拍摄帧**（文件名不同）：valid `185` ↔ train `119`、
+    valid `050` ↔ train `189`、test `221` ↔ train `206`；
+  - valid 的 244 张中只有 **82 张**（82 个场景）与 train 无同场景图，可直接作为
+    无泄漏验证集，清单见
+    [`dataset-audit/IDID_v6i-valid-clean.txt`](../docs/dataset-audit/IDID_v6i-valid-clean.txt)；
+  - test 的 42 张中只有 `221` 与 train `206` 同场景，其余 41 张相对干净；
+  - 逐文件对照见
+    [`dataset-audit/IDID_v6i-cross-split-duplicates.csv`](../docs/dataset-audit/IDID_v6i-cross-split-duplicates.csv)，
+    完整分析见
+    [`dataset-audit/IDID_v6i-split-leakage.md`](../docs/dataset-audit/IDID_v6i-split-leakage.md)。
+- **直接在该 valid 上算 mAP 会偏乐观**，建议改用 82 张干净子集或按场景 ID 重划。
 
 配置见 [`configs/datasets/IDID_v6i.yaml`](../configs/datasets/IDID_v6i.yaml)。
 

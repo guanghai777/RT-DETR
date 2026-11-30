@@ -24,6 +24,9 @@
 | `duplicate-clusters.csv` | 重复候选簇（近似簇是候选，不是确认重复） |
 | `duplicate-analysis.json` | 重复分析汇总（含簇统计） |
 | `annotation-review.md` | 标注抽样目视复核记录 |
+| `IDID_v6i-split-leakage.md` | IDID_v6i 跨 split 同图/同场景泄漏分析 |
+| `IDID_v6i-cross-split-duplicates.csv` | IDID_v6i 逐文件重复对照（同图 + 同场景） |
+| `IDID_v6i-valid-clean.txt` | IDID_v6i 无泄漏 valid 清单（82 张） |
 | `../数据集质量审查报告.md` | 最终报告 |
 
 ## 复现命令
@@ -70,3 +73,6 @@ python scripts/analyze_parent_child.py \
 - 近似 dHash 重复只是候选，不能当作真实重复或直接删除。
 - `objects.csv`、`duplicates.csv`、抽样图和并排对比图体积较大，保留在 `runs/`，不提交 Git。
 - 本轮没有训练模型，也没有修改原始数据集、split 或标注。
+- IDID 的膨胀来自镜像扩展：`IDID_V1.2` 每张原图有 h/v/d 三个镜像副本，
+  `IDID_v6i` 的 train 再为每个镜像生成拼接/遮挡版本。统计图像数时必须
+  按场景去重，不能直接使用文件数。

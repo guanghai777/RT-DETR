@@ -7,7 +7,9 @@
 - **数据集**：主实验为 Roboflow Insulator Faults Detection（7 类，约 185M）；
   另备 9 类电力缺陷数据集（7972 张，3.4G）用于 0718 论文复现；
   公开对比数据集还有 EPRI_v11（4 类，488 张）、IDID_V1.2（EPRI 原始版，
-  400 场景 × 4 镜像 = 1600 张）和 IDID_v6i（5 类，4604 张）
+  400 场景 × 4 镜像 = 1600 张）和 IDID_v6i（5 类，4604 张）。
+  IDID_v6i 的 valid 有 160 张与 train 同图，仅 82 张无泄漏，
+  详见 [`datasets/README.md`](datasets/README.md) 4.2
 - **注意**：原始 YOLO 标签缺 `broken_disc`（XML 中有 1,092 个对象）；
   已生成修复版 `datasets/insulator-7cls-fixed` 和 5 类派生版
   `datasets/insulator-5cls-fixed`，训练请分别使用
