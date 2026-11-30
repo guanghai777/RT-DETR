@@ -238,8 +238,8 @@ def main():
             rs = [m for m in manifest if m["split"] == split]
             if len(rs) != report["splits"][split]["images"] or sum(m["instances"] for m in rs) != report["splits"][split]["instances"]:
                 raise ValueError(f"Output count mismatch: {split}")
+        # Relative paths keep the derived dataset usable after moving servers.
         (stage/"data.yaml").write_text(
-            "path: "+json.dumps(str(output),ensure_ascii=False)+"\n"
             "train: train/images\nval: valid/images\ntest: test/images\n"
             "nc: 4\nnames: [broken, flash, good, string]\n", encoding="utf-8")
         (stage/"augmentation_report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding="utf-8")

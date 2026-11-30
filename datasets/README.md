@@ -2,6 +2,10 @@
 
 本目录不入库（`.gitignore` 已忽略），每个新服务器需要单独传输。
 
+> **正式实验数据集**：第一数据集 `power-defects-9cls`（沿用原始版本）；
+> 第二数据集 `EPRI_v11_mirror4`（train 300 原图 ×4 = 1,200 张，见第 5 节）。
+> 其他数据集暂不用于正式实验。
+
 > 7 类数据集的 `insulator` 语义、XML/YOLO 标注不一致、类别混合粒度问题，
 > 详细分析和修复方案见 [`docs/数据集问题与对齐方案.md`](../docs/数据集问题与对齐方案.md)。
 >
@@ -23,6 +27,7 @@
 | `datasets/insulator-5cls-fixed` | 项目内派生产物 | 5 | 2,175 | [`insulator-5cls-fixed.yaml`](../configs/datasets/insulator-5cls-fixed.yaml) |
 | `datasets/power-defects-9cls` | `/home/pan/datasets/power-defects-9cls`（软链接） | 9 | 7,972 | [`power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml) |
 | `datasets/EPRI_v11` | 项目内真实目录 | 4 | 488 | [`EPRI_v11.yaml`](../configs/datasets/EPRI_v11.yaml) |
+| `datasets/EPRI_v11_mirror4` | 项目内派生产物 | 4 | 1,388（train 1,200 / valid 100 / test 88） | [`EPRI_v11_mirror4.yaml`](../configs/datasets/EPRI_v11_mirror4.yaml) |
 | `datasets/IDID_V1.2` | 项目内真实目录 | 1（+3 种壳状态） | 1,600 训练 + 88 测试 | 原始 JSON，无 YOLO 配置 |
 | `datasets/IDID_v6i` | 项目内真实目录 | 5 | 4,604 | [`IDID_v6i.yaml`](../configs/datasets/IDID_v6i.yaml) |
 
@@ -258,10 +263,46 @@ datasets/IDID_V1.2/
 
 ---
 
+## 5. EPRI_v11_mirror4（四倍镜像增强版）
+
+由 `datasets/EPRI_v11` 派生，仅增强训练集：
+
+```bash
+python scripts/augment_epri_dataset.py --apply --allow-reviewed-overlap
+```
+
+- 输出：`datasets/EPRI_v11_mirror4/`
+- 配置：[`configs/datasets/EPRI_v11_mirror4.yaml`](../configs/datasets/EPRI_v11_mirror4.yaml)
+- 增强规则：train 每张原图保留，另生成 h（左右）、v（上下）、d（180°）三张镜像；
+  valid/test 原样复制，不参与增强、不重新划分；
+- 镜像图保存为无损 PNG：`{原名}__mirror_{h,v,d}.png`，原图保持原文件名；
+- 镜像标签按 `x' = 1-x`（h/d）、`y' = 1-y`（v/d）同步变换，`w/h` 不变；
+- 原始分辨率不变；valid/test 的图像和标签与 `EPRI_v11` 逐字节一致。
+
+| Split | 图像数 | 实例数 | broken | flash | good | string |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| train | 1,200 | 12,844 | 900 | 1,748 | 8,892 | 1,304 |
+| valid | 100 | 1,517 | 70 | 204 | 1,118 | 125 |
+| test | 88 | 1,184 | 69 | 95 | 911 | 109 |
+| 合计 | 1,388 | 15,545 | 1,039 | 2,047 | 10,921 | 1,538 |
+
+生成产物：`data.yaml`（相对路径）、`manifest.csv`（1,388 行）、
+`augmentation_report.json`。汇总报告见
+[`docs/dataset-audit/EPRI_v11_mirror4-report.json`](../docs/dataset-audit/EPRI_v11_mirror4-report.json)。
+
+> **已复核的跨集合重复**：train `img_296...jpg` 与 test `img_23...jpg` 是同一张
+> 照片（3680×2456，平均像素差 0.067/255，corr 0.99999）。按当前决定保留全部
+> 训练样本，脚本记录了 `reviewed_override: true`；因为 test 保持原样，这张图
+> 会同时出现在 train 和 test，评估时需注意。`170810.JPG` 不属于本数据集
+> （属于 IDID）。
+
+---
+
 ## 本地开发
 
 - 7 类和 9 类数据集的实体放在 `/home/pan/datasets/`，通过软链接访问；
-- `EPRI_v11`、`IDID_V1.2`、`IDID_v6i` 是项目内真实目录，直接放在 `datasets/` 下；
+- `EPRI_v11`、`EPRI_v11_mirror4`、`IDID_V1.2`、`IDID_v6i` 是项目内真实目录，
+  直接放在 `datasets/` 下；
 - `datasets/` 下还保留了两个 Roboflow 原始 zip：
   - `EPRI Insulators.v11-original-resolution-transformer.yolov8.zip`（423M）
   - `IDID-----.v6i.yolov8.zip`（312M）
@@ -271,6 +312,7 @@ datasets/IDID_V1.2/
 datasets/insulator          -> /home/pan/datasets/insulator
 datasets/power-defects-9cls -> /home/pan/datasets/power-defects-9cls
 datasets/EPRI_v11           # 真实目录
+datasets/EPRI_v11_mirror4   # 派生产物（四倍镜像增强）
 datasets/IDID_V1.2          # 真实目录（EPRI 原始版）
 datasets/IDID_v6i           # 真实目录（Roboflow 640 版）
 ```

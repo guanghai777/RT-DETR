@@ -1,0 +1,24 @@
+# EPRI Insulator Defect Image Dataset（Roboflow v11）四倍镜像增强版
+#
+# 来源：datasets/EPRI_v11（Roboflow v11）派生，脚本 scripts/augment_epri_dataset.py
+# 实体数据：datasets/EPRI_v11_mirror4
+# 许可：CC BY 4.0；引用 EPRI / Dexter Lewis / Pratik Kulkarni
+#
+# 规模：train 300 原图 ×4 = 1,200 张（原图 + h/v/d）；
+#       valid 100 张、test 88 张保持原样，未增强
+# 标注：YOLOv8 5 列矩形；4 类；镜像变体的框已同步变换
+# 图像：原始高分辨率；镜像变体为无损 PNG
+#
+# 注意：本配置不写 `path`，Ultralytics 以本 yaml 所在目录为基准解析相对路径。
+
+train: ../../datasets/EPRI_v11_mirror4/train/images
+val: ../../datasets/EPRI_v11_mirror4/valid/images
+test: ../../datasets/EPRI_v11_mirror4/test/images
+
+nc: 4
+names: [
+  'broken',
+  'flash',
+  'good',
+  'string',
+]

@@ -24,6 +24,7 @@
 | `duplicate-clusters.csv` | 重复候选簇（近似簇是候选，不是确认重复） |
 | `duplicate-analysis.json` | 重复分析汇总（含簇统计） |
 | `annotation-review.md` | 标注抽样目视复核记录 |
+| `EPRI_v11_mirror4-report.json` | EPRI v11 四倍镜像增强数据集统计与校验 |
 | `IDID_v6i-split-leakage.md` | IDID_v6i 跨 split 同图/同场景泄漏分析 |
 | `IDID_v6i-cross-split-duplicates.csv` | IDID_v6i 逐文件重复对照（同图 + 同场景） |
 | `IDID_v6i-valid-clean.txt` | IDID_v6i 无泄漏 valid 清单（82 张） |

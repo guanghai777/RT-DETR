@@ -4,12 +4,17 @@
 
 - **任务**：目标检测（7 类：`insulator`、`110_two_hight_glass`、`broken_disc`、
   `Glass_Dirty`、`Glass_Loss`、`pollution-flashover`、`Polyme_Dirty`）
-- **数据集**：主实验为 Roboflow Insulator Faults Detection（7 类，约 185M）；
-  另备 9 类电力缺陷数据集（7972 张，3.4G）用于 0718 论文复现；
-  公开对比数据集还有 EPRI_v11（4 类，488 张）、IDID_V1.2（EPRI 原始版，
-  400 场景 × 4 镜像 = 1600 张）和 IDID_v6i（5 类，4604 张）。
-  IDID_v6i 的 valid 有 160 张与 train 同图，仅 82 张无泄漏，
-  详见 [`datasets/README.md`](datasets/README.md) 4.2
+- **正式实验数据集**：
+  - **第一数据集**：`power-defects-9cls`（9 类，7,972 张，3.4G），沿用原始版本，
+    用于 0718 论文复现；
+  - **第二数据集**：`EPRI_v11_mirror4`（4 类，train 1,200 / valid 100 / test 88），
+    train 为 300 张原图 × 4（原图 + h/v/d 镜像），配置见
+    [`configs/datasets/EPRI_v11_mirror4.yaml`](configs/datasets/EPRI_v11_mirror4.yaml)；
+  - 其他数据集（insulator 系列、EPRI_v11 原始版、IDID_V1.2、IDID_v6i）
+    **暂不用于正式实验**。
+- **数据来源**：`power-defects-9cls` 为 9 类电力缺陷数据集；
+  `EPRI_v11_mirror4` 由 Roboflow EPRI Insulators v11 派生（CC BY 4.0）；
+  其余数据集与镜像/泄漏分析见 [`datasets/README.md`](datasets/README.md)
 - **注意**：原始 YOLO 标签缺 `broken_disc`（XML 中有 1,092 个对象）；
   已生成修复版 `datasets/insulator-7cls-fixed` 和 5 类派生版
   `datasets/insulator-5cls-fixed`，训练请分别使用
@@ -33,6 +38,7 @@ rtdetr-improve/
 │       ├── insulator-5cls-fixed.yaml           # 去掉 110_two_hight_glass/Polyme_Dirty 的 5 类配置（入库）
 │       ├── power-defects-9cls.yaml             # 9 类电力缺陷数据集配置（入库）
 │       ├── EPRI_v11.yaml                       # EPRI 4 类公开数据集配置（入库）
+│       ├── EPRI_v11_mirror4.yaml               # EPRI v11 四倍镜像增强版配置（入库）
 │       └── IDID_v6i.yaml                       # IDID 5 类公开数据集配置（入库）
 ├── ultralytics/
 │   └── cfg/models/                             # ★ 改进模型 yaml（入库）

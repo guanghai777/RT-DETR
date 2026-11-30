@@ -1,0 +1,130 @@
+{
+  "dataset": {
+    "name": "EPRI_v11_mirror4",
+    "source": "datasets/EPRI_v11",
+    "output": "datasets/EPRI_v11_mirror4",
+    "config": "configs/datasets/EPRI_v11_mirror4.yaml",
+    "script": "scripts/augment_epri_dataset.py",
+    "generated_at": "2026-11-30",
+    "size_bytes": 6526381845,
+    "license": "CC BY 4.0 (EPRI / Dexter Lewis / Pratik Kulkarni)"
+  },
+  "method": {
+    "scope": "train only",
+    "transforms": [
+      "original",
+      "h (left-right)",
+      "v (top-bottom)",
+      "d (180 deg)"
+    ],
+    "valid_test": "copied unchanged (byte-identical to source)",
+    "mirror_format": "lossless PNG",
+    "label_rule": "x' = 1-x for h/d, y' = 1-y for v/d; w,h unchanged",
+    "data_yaml": "relative paths"
+  },
+  "counts": {
+    "train": {
+      "source_images": 300,
+      "images": 1200,
+      "instances": 12844,
+      "class_counts": {
+        "broken": 900,
+        "flash": 1748,
+        "good": 8892,
+        "string": 1304
+      }
+    },
+    "valid": {
+      "source_images": 100,
+      "images": 100,
+      "instances": 1517,
+      "class_counts": {
+        "broken": 70,
+        "flash": 204,
+        "good": 1118,
+        "string": 125
+      }
+    },
+    "test": {
+      "source_images": 88,
+      "images": 88,
+      "instances": 1184,
+      "class_counts": {
+        "broken": 69,
+        "flash": 95,
+        "good": 911,
+        "string": 109
+      }
+    }
+  },
+  "totals": {
+    "images": 1388,
+    "instances": 15545,
+    "source_images": 488,
+    "manifest_rows": 1388,
+    "transforms": {
+      "original": 488,
+      "h": 300,
+      "v": 300,
+      "d": 300
+    }
+  },
+  "cross_split_check": {
+    "candidate_count": 1,
+    "candidates": [
+      {
+        "split_a": "train",
+        "image_a": "img_296_jpg.rf.22d819c8119715b4b9897527d625cae2.jpg",
+        "split_b": "test",
+        "image_b": "img_23_jpg.rf.a81dd7c60851fea0bd35df9efefe2c72.jpg",
+        "same_id": false,
+        "exact": false,
+        "corr": 0.9999899
+      }
+    ],
+    "reviewed_override": true,
+    "decision": "keep all train samples; record override",
+    "reason": "train img_296 and test img_23 are the same photo (3680x2456, mean |diff|=0.067/255, corr=0.99999); test must stay unchanged, user chose to keep the duplicate and record it",
+    "new_leakage_from_augmentation": false,
+    "note": "mirrors are transforms of train images; preflight already searched all 4 orientations across splits, so no new cross-split scene pairs",
+    "file_170810": {
+      "found_in_EPRI_v11": false,
+      "note": "170810.JPG belongs to IDID (test/train duplicate), not EPRI_v11"
+    }
+  },
+  "verification": {
+    "image_label_counts_match": true,
+    "class_counts": {
+      "train": {
+        "broken": 900,
+        "flash": 1748,
+        "good": 8892,
+        "string": 1304
+      },
+      "valid": {
+        "broken": 70,
+        "flash": 204,
+        "good": 1118,
+        "string": 125
+      },
+      "test": {
+        "broken": 69,
+        "flash": 95,
+        "good": 911,
+        "string": 109
+      }
+    },
+    "original_copy_byte_identical": true,
+    "label_transform_mismatches": 0,
+    "resolution_mismatches": 0,
+    "pixel_sample_sources": 10,
+    "pixel_sample_mismatches": [],
+    "source_unchanged": true,
+    "valid_test_unchanged": true
+  },
+  "artifacts": {
+    "data_yaml": "datasets/EPRI_v11_mirror4/data.yaml",
+    "manifest": "datasets/EPRI_v11_mirror4/manifest.csv",
+    "augmentation_report": "datasets/EPRI_v11_mirror4/augmentation_report.json"
+  }
+}
