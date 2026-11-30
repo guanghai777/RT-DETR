@@ -15,7 +15,7 @@ import math
 from pathlib import Path
 import shutil
 import tempfile
-from PIL import Image, ImageOps
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMES = ["broken", "flash", "good", "string"]
@@ -159,6 +159,8 @@ def main():
                    help="Explicitly exclude a reviewed train image, relative to train/images")
     p.add_argument("--allow-reviewed-overlap", action="store_true",
                    help="Proceed only after manually reviewing remaining candidates; record override")
+    p.add_argument("--jpeg-quality", type=int, default=95,
+                   help="JPEG quality for mirrored images (default: 95, 4:4:4)")
     args = p.parse_args()
     source, output = args.source.resolve(), args.output.resolve()
     if source == output or source in output.parents or output in source.parents:
@@ -177,6 +179,7 @@ def main():
     report = dict(source=str(source), output=str(output), names=NAMES,
                   excluded_train=sorted(excluded), cross_split_candidates=candidates,
                   unresolved_candidates=unresolved, reviewed_override=args.allow_reviewed_overlap,
+                  mirror_format="JPEG", jpeg_quality=args.jpeg_quality, jpeg_subsampling="4:4:4",
                   note="Correlation and filename matches are candidates; no exhaustive scene/crop guarantee.",
                   splits={})
     for split in SPLITS:
@@ -195,12 +198,13 @@ def main():
     with tempfile.TemporaryDirectory(prefix=".epri-mirror4-", dir=output.parent) as td:
         stage = Path(td)/"dataset"
         manifest = []
+        max_mad = 0.0
         for r in kept:
             split, rel = r["split"], r["rel"]
             modes = TRANSFORMS if split == "train" else ("original",)
             for mode in modes:
-                # Lossless PNG avoids additional JPEG compression on new variants.
-                destrel = rel if mode == "original" else rel.with_name(rel.stem+"__mirror_"+mode+".png")
+                # Mirrored variants are JPEG to keep the derived dataset compact.
+                destrel = rel if mode == "original" else rel.with_name(rel.stem+"__mirror_"+mode+".jpg")
                 ip = stage/split/"images"/destrel
                 lp = stage/split/"labels"/destrel.with_suffix(".txt")
                 ip.parent.mkdir(parents=True, exist_ok=True)
@@ -216,10 +220,16 @@ def main():
                 else:
                     with Image.open(r["ip"]) as im:
                         transformed = image_transform(im.convert("RGB"),mode)
-                        transformed.save(ip,format="PNG")
+                        transformed.save(ip, format="JPEG", quality=args.jpeg_quality,
+                                         subsampling=0, optimize=True)
                         with Image.open(ip) as check:
-                            if pixels(check) != pixels(transformed):
-                                raise ValueError(f"Mirror verification failed: {ip}")
+                            if check.size != transformed.size:
+                                raise ValueError(f"Mirror size mismatch: {ip}")
+                            mad = sum(ImageStat.Stat(
+                                ImageChops.difference(check.convert("RGB"), transformed)).mean)/3
+                            if mad > 3.0:
+                                raise ValueError(f"Mirror verification failed: {ip} mean|diff|={mad:.3f}")
+                            max_mad = max(max_mad, mad)
                     lp.write_text("".join(str(c)+" "+" ".join(f"{z:.10f}" for z in (x,y,w,h))+"\n"
                                           for c,x,y,w,h in expected), encoding="utf-8")
                 actual = labels(lp)
@@ -242,6 +252,9 @@ def main():
         (stage/"data.yaml").write_text(
             "train: train/images\nval: valid/images\ntest: test/images\n"
             "nc: 4\nnames: [broken, flash, good, string]\n", encoding="utf-8")
+        report["mirror_check"] = {"jpeg_quality": args.jpeg_quality,
+                                  "jpeg_subsampling": "4:4:4",
+                                  "max_mean_abs_diff": round(max_mad,4)}
         (stage/"augmentation_report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False),encoding="utf-8")
         stage.rename(output)
     print(f"Created {output}")

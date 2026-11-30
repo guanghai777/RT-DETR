@@ -6,7 +6,7 @@
     "config": "configs/datasets/EPRI_v11_mirror4.yaml",
     "script": "scripts/augment_epri_dataset.py",
     "generated_at": "2026-11-30",
-    "size_bytes": 6526381845,
+    "size_bytes": 1571049151,
     "license": "CC BY 4.0 (EPRI / Dexter Lewis / Pratik Kulkarni)"
   },
   "method": {
@@ -18,7 +18,9 @@
       "d (180 deg)"
     ],
     "valid_test": "copied unchanged (byte-identical to source)",
-    "mirror_format": "lossless PNG",
+    "mirror_format": "JPEG",
+    "jpeg_quality": 95,
+    "jpeg_subsampling": "4:4:4",
     "label_rule": "x' = 1-x for h/d, y' = 1-y for v/d; w,h unchanged",
     "data_yaml": "relative paths"
   },
@@ -115,10 +117,27 @@
       }
     },
     "original_copy_byte_identical": true,
+    "source_hash_mismatches": 0,
     "label_transform_mismatches": 0,
     "resolution_mismatches": 0,
-    "pixel_sample_sources": 10,
-    "pixel_sample_mismatches": [],
+    "mirror_draft128_mean_abs_diff": {
+      "min": 0.01361083984375,
+      "p50": 0.1285909041762352,
+      "p95": 0.23565673828125,
+      "max": 10.24932861328125
+    },
+    "full_res_sample": {
+      "n": 20,
+      "mean_abs_diff_avg": 0.16778230077326223,
+      "max_abs_diff": 18,
+      "psnr_min_db": 50.257340191100546,
+      "psnr_median_db": 55.043036224100646
+    },
+    "generation_mirror_check": {
+      "jpeg_quality": 95,
+      "jpeg_subsampling": "4:4:4",
+      "max_mean_abs_diff": 0.4527
+    },
     "source_unchanged": true,
     "valid_test_unchanged": true
   },

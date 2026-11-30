@@ -275,7 +275,9 @@ python scripts/augment_epri_dataset.py --apply --allow-reviewed-overlap
 - 配置：[`configs/datasets/EPRI_v11_mirror4.yaml`](../configs/datasets/EPRI_v11_mirror4.yaml)
 - 增强规则：train 每张原图保留，另生成 h（左右）、v（上下）、d（180°）三张镜像；
   valid/test 原样复制，不参与增强、不重新划分；
-- 镜像图保存为无损 PNG：`{原名}__mirror_{h,v,d}.png`，原图保持原文件名；
+- 镜像图保存为 JPEG（quality 95、4:4:4）：
+  `{原名}__mirror_{h,v,d}.jpg`，原图保持原文件名；
+- 体积约 1.5G（900 张镜像）；此前无损 PNG 版约 6.1G，已弃用；
 - 镜像标签按 `x' = 1-x`（h/d）、`y' = 1-y`（v/d）同步变换，`w/h` 不变；
 - 原始分辨率不变；valid/test 的图像和标签与 `EPRI_v11` 逐字节一致。
 
