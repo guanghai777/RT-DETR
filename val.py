@@ -1,6 +1,7 @@
 import argparse
 import os
 import warnings
+from pathlib import Path
 
 warnings.filterwarnings('ignore')
 
@@ -24,15 +25,27 @@ def parse_args():
     parser = argparse.ArgumentParser(description='验证 RT-DETR 模型并输出论文所需指标')
     parser.add_argument('--weights', default=str(DEFAULT_WEIGHTS), help='训练好的权重路径')
     parser.add_argument('--data', default=str(DATA_YAML), help='数据集 yaml 路径')
-    # 注意：本数据集 yaml 中 test 指向 images/val，val 指向 images/test（与原始项目保持一致）
+    # 以传入 data yaml 为准：insulator.yaml 的 val/test 映射与直觉相反；
+    # EPRI_v11_mirror4.yaml 则是 val->valid、test->test，务必显式传 --data。
     parser.add_argument('--split', default='test', choices=['train', 'val', 'test'])
     parser.add_argument('--batch', type=int, default=4)
     parser.add_argument('--imgsz', type=int, default=640)
+    parser.add_argument('--workers', type=int, default=1,
+                        help='本机 14GiB/0 swap，建议 0 或 1，避免 oomd 杀桌面')
+    parser.add_argument('--name', default='exp', help='输出目录名，位于 runs/val/ 下')
     return parser.parse_args()
+
+
+def resolve_local_path(value):
+    """把已存在的相对路径转成绝对路径；规则同 train.py。"""
+    p = Path(value).expanduser()
+    return str(p.resolve()) if p.exists() else value
 
 
 if __name__ == '__main__':
     args = parse_args()
+    args.weights = resolve_local_path(args.weights)
+    args.data = resolve_local_path(args.data)
     model_path = args.weights
 
     model = RTDETR(model_path)  # 选择训练好的权重路径
@@ -40,8 +53,9 @@ if __name__ == '__main__':
                        split=args.split,  # split 可以选择 train、val、test
                        imgsz=args.imgsz,
                        batch=args.batch,
+                       workers=args.workers,
                        project=str(ROOT / 'runs/val'),
-                       name='exp',
+                       name=args.name,
                        )
 
     if model.task == 'detect':  # 仅目标检测任务适用

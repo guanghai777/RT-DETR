@@ -1,0 +1,105 @@
+# 方法1-EPRI_v11_mirror4 实验清单
+# 用途：固定模型路径、数据配置、超参、随机种子和输出目录；正式训练/评价按此执行。
+# 详细说明见 docs/方法1-数据集2实验计划.md
+
+dataset:
+  id: EPRI_v11_mirror4
+  yaml: configs/datasets/EPRI_v11_mirror4.yaml
+  root: datasets/EPRI_v11_mirror4
+  nc: 4
+  names: [broken, flash, good, string]
+  defect_classes: [broken, flash]
+  non_defect_classes: [good, string]
+  splits:
+    train: {images: 1200, instances: 12844}
+    valid: {images: 100, instances: 1517}   # yaml 的 val，用于训练中选 best.pt
+    test:  {images: 88,  instances: 1184}    # yaml 的 test，仅最终评价
+  caveat: "train/img_296 与 test/img_23 为同一照片（corr=0.99999），已保留并记录 override"
+
+training:
+  epochs: 220
+  imgsz: 640
+  batch: 4               # RTX 2060 6GB 实测：8/16 OOM，4 为 5 组统一安全值
+  optimizer: AdamW
+  lr0: 0.0001
+  weight_decay: 0.0001
+  seed: 0
+  patience: 0
+  amp: false
+  deterministic: true
+  workers: 1             # 14GiB/0 swap；workers>=2 会触发 systemd-oomd
+  fraction: 1.0
+  pretrained: false      # 从零训练
+  project: runs/train
+  online_augmentation:
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+    shear: 0.0
+    perspective: 0.0
+    flipud: 0.0
+    fliplr: 0.5
+    mosaic: 0.0
+    mixup: 0.0
+    copy_paste: 0.0
+    close_mosaic: 0
+  warmup:
+    iterations: 2000
+    momentum: 0.8
+    bias_lr: 0.0        # AdamW 下 trainer 会置 0
+  lrf: 1.0
+  momentum: 0.9
+
+evaluation:
+  split: test            # test/images，88 张
+  batch: 4               # 与 training.batch 一致
+  imgsz: 640
+  workers: 1
+  metrics:
+    - overall P/R/F1, mAP50, mAP75, mAP50-95
+    - broken per-class P/R/F1/mAP50/mAP75/mAP50-95
+    - flash per-class P/R/F1/mAP50/mAP75/mAP50-95
+    - defect macro (broken + flash)
+    - Params, GFLOPs, FPS
+  artifacts:
+    - runs/train/<id>/results.png
+    - runs/train/<id>/confusion_matrix.png
+    - runs/train/<id>/val_batch*_pred.jpg
+    - runs/val/<id>/paper_data.txt
+    - runs/val/<id>/fps.txt
+    - runs/detect/<id>/
+
+experiments:
+  - id: M1-000
+    modules: {C2f_LGLB: false, RFPN: false, LRSA: false}
+    model: configs/experiments/method1-epri/models/M1-000-rtdetr-r18.yaml
+    train_output: runs/train/M1-000
+    val_output: runs/val/M1-000
+    weights: runs/train/M1-000/weights/best.pt
+  - id: M1-100
+    modules: {C2f_LGLB: true, RFPN: false, LRSA: false}
+    model: configs/experiments/method1-epri/models/M1-100-c2f-lglb.yaml
+    train_output: runs/train/M1-100
+    val_output: runs/val/M1-100
+    weights: runs/train/M1-100/weights/best.pt
+  - id: M1-010
+    modules: {C2f_LGLB: false, RFPN: true, LRSA: false}
+    model: configs/experiments/method1-epri/models/M1-010-rfpn.yaml
+    train_output: runs/train/M1-010
+    val_output: runs/val/M1-010
+    weights: runs/train/M1-010/weights/best.pt
+  - id: M1-001
+    modules: {C2f_LGLB: false, RFPN: false, LRSA: true}
+    model: configs/experiments/method1-epri/models/M1-001-lrsa.yaml
+    train_output: runs/train/M1-001
+    val_output: runs/val/M1-001
+    weights: runs/train/M1-001/weights/best.pt
+  - id: M1-111
+    modules: {C2f_LGLB: true, RFPN: true, LRSA: true}
+    model: configs/experiments/method1-epri/models/M1-111-full.yaml
+    train_output: runs/train/M1-111
+    val_output: runs/val/M1-111
+    weights: runs/train/M1-111/weights/best.pt
