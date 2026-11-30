@@ -8,6 +8,11 @@
 > **重要**：7 类数据集的原始 YOLO 标签缺了 `broken_disc`（XML 中有 1,092 个对象），
 > 原因是 XML 类名 `broken disc`（空格）没有映射到 YOLO 的 `broken_disc`（下划线）。
 > 已生成修复版 `datasets/insulator-7cls-fixed`（见 1.1），训练请优先使用它。
+>
+> **重要（IDID）**：`IDID_V1.2` 的 1,600 张训练图不是 1,600 个独立场景，而是
+> **400 个场景 × 4 份**（原图 + 水平/垂直/180° 镜像，见 4.1）。
+> `IDID_v6i` 继承了这批镜像变体，其 valid 与 train 有 133 个场景重叠（见 4.2），
+> 直接在该 valid 上评估会偏乐观。
 
 ## 数据集总览
 
@@ -18,6 +23,7 @@
 | `datasets/insulator-5cls-fixed` | 项目内派生产物 | 5 | 2,175 | [`insulator-5cls-fixed.yaml`](../configs/datasets/insulator-5cls-fixed.yaml) |
 | `datasets/power-defects-9cls` | `/home/pan/datasets/power-defects-9cls`（软链接） | 9 | 7,972 | [`power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml) |
 | `datasets/EPRI_v11` | 项目内真实目录 | 4 | 488 | [`EPRI_v11.yaml`](../configs/datasets/EPRI_v11.yaml) |
+| `datasets/IDID_V1.2` | 项目内真实目录 | 1（+3 种壳状态） | 1,600 训练 + 88 测试 | 原始 JSON，无 YOLO 配置 |
 | `datasets/IDID_v6i` | 项目内真实目录 | 5 | 4,604 | [`IDID_v6i.yaml`](../configs/datasets/IDID_v6i.yaml) |
 
 ---
@@ -124,7 +130,78 @@ split 直接对应 `images/{train,val,test}`，没有反向映射。类别：
 
 ---
 
-## 4. IDID 数据集（5 类，`IDID_v6i`）
+## 4. IDID 数据集
+
+IDID（Insulator Defect Image Dataset）有两个版本目录：
+
+- `datasets/IDID_V1.2`：EPRI 发布的原始高清版，带完整框标注（4.1）；
+- `datasets/IDID_v6i`：Roboflow 上的 640×640 检测版，5 类 YOLO 标签（4.2）。
+
+两者共享部分场景和 h/v/d 镜像关系，但文件组织、类别定义和 split 不同，
+不要混在一起统计。
+
+### 4.1 EPRI 原始版 `IDID_V1.2`
+
+来源：EPRI, *Insulator Defect Image Dataset - Version 1.2: ReadMe*, 文档号
+`3002017949`（2020）。目录内附两份官方 PDF（`ReadMe -V1.2 for IDID (1).pdf`、
+`Train_IDID_V1.2/Train/3002017949 -V1.2 for IDID.pdf`）。
+
+```
+datasets/IDID_V1.2/
+├── Train_IDID_V1.2/Train/
+│   ├── Images/            # 1,600 张高清图（400 个场景 × 4 变体）
+│   ├── labels_v1.2.json   # 1,600 条记录，18,912 个 insulator 框
+│   └── 3002017949 -V1.2 for IDID.pdf
+├── Test_IDID/Test/        # 88 张高清图，无标注
+└── ReadMe -V1.2 for IDID (1).pdf
+```
+
+#### 命名规则（镜像扩展）
+
+原始图像只有 **400 个场景**，EPRI 用镜像把每个场景扩成 4 张，命名后缀如下：
+
+| 文件名 | 含义 | 框变换（像素坐标） |
+| --- | --- | --- |
+| `{编号}.JPG` | 原图 | — |
+| `{编号}h.JPG` | 水平镜像（左右翻转） | `x' = W - x - w`，`y/w/h` 不变 |
+| `{编号}v.JPG` | 垂直镜像（上下翻转） | `y' = H - y - h`，`x/w/h` 不变 |
+| `{编号}d.JPG` | 180° 旋转（= h + v） | `x'`、`y'` 同时变换 |
+
+- 编号是场景 ID，如 `000000795`、`170713`；扩展名混用 `.JPG` / `.jpg` / `.jpeg`，
+  同一组内也可能不一致。
+- 编号中的 `-`（如 `170513-2-`）是原文件名的一部分，不是变体后缀。
+- 官方 ReadMe **没有**解释 h/v/d 的含义，上表由逐像素比对和标签几何验证得出：
+  h 变体与原图的差异仅为 JPEG 重编码噪声（平均差 ≈ 0.17/255），v 变体上下翻转后
+  平均差为 0，d 变体与 180° 旋转结果一致。
+
+#### 规模与统计
+
+- Train：400 个场景 × 4 变体 = **1,600 张**高清图，18,912 个目标框；
+- 每个场景的 4 个变体齐全，且 4 份标签的框数量完全一致；
+- `labels_v1.2.json` 覆盖全部 1,600 张，**每个镜像变体的框都已做对应变换**
+  （个别差 1 px 是坐标取整），不是只标了原图；
+- 所有目标 `name` 均为 `insulator`，`material` 均为 `porcelain`；
+  细分靠 `conditions` 字段：
+  - `No issues`：13,060（69.1%）
+  - `glaze: Flashover damage`：2,564（13.6%）
+  - `shell: Broken`：1,180（6.2%）
+  - `notbroken-notflashed`：304（1.6%）
+  - 其余 1,804 个对象没有 `conditions` 字段；
+- 每张图 2–43 个框，平均 11.82 个；
+- 图像为原始高分辨率（5520×3680、4416×3312、3680×2456 等），不是 640 方图。
+
+> `Test_IDID/Test` 的 88 张图**没有标注**（JSON 只覆盖 train）。
+> 其中 `170810.JPG` 与 train 的 `170810.JPG` 是同一张照片（像素一致，仅 JPEG
+> 压缩质量不同），存在 1 张泄漏。
+
+> **注意**：`1,600 张`不等于 1,600 个独立场景，实际只有 400 个。
+> 训练时可以把它当作"内置翻转增强"使用，但论文/统计中应写成
+> "400 个场景 + 3 倍镜像扩展"，不能声称有 1,600 张独立图像。
+
+与 `IDID_v6i` 的关系：v6i 的 1,392/1,600 个变体文件名来自本目录（覆盖 348/400 个
+场景）；v6i 另有约 897 个本目录没有的场景。
+
+### 4.2 Roboflow 640 版 `IDID_v6i`（5 类）
 
 来源：Roboflow `project-82gog/idid-99lkk` v6
 <https://universe.roboflow.com/project-82gog/idid-99lkk/dataset/6>
@@ -134,19 +211,48 @@ split 直接对应 `images/{train,val,test}`，没有反向映射。类别：
 - 实例：24,853（train 24,023 / valid 748 / test 82）；
 - 类别：`damage`、`explosion`、`flashover`、`insulator`、`other`；
 - 类别分布：`insulator` 47.2%、`flashover` 30.7%、`damage` 16.3%、`other` 3.2%、`explosion` 2.6%；
-- Roboflow 记录每个源图生成了 **2 个增强版本**（随机裁剪/旋转/亮度等），
-  因此 train/valid/test 之间可能存在同源图像，评估时要注意泄漏风险。
+- 预处理：EXIF 自动转正 + stretch 到 640×640；train 对每个源图额外做了 1 次
+  随机增强（裁剪 10–30%、旋转 ±15°、shear ±10°、亮度/曝光、模糊、椒盐噪声）。
+
+#### 命名规则（Roboflow 导出）
+
+```
+{原文件名}_{原扩展名}.rf.{32 位 md5}.jpg
+例：170713h_JPG.rf.dfd63a54048121f1e45671088049c031.jpg
+        ^stem^   ^原扩展名 ^Roboflow 标记 ^上传版本哈希
+```
+
+- h/v/d 后缀保留在 stem 中，可以直接从文件名判断镜像关系，无需比较图像；
+- 同一 stem 的不同哈希 = Roboflow 认为是同一个原始文件名的不同上传版本；
+- 解析时应对 `_jpeg` / `_jpg` / `_JPG` / `_png` 做兼容。
+
+#### 镜像变体与泄漏（重点）
+
+- 4,604 张 = train 2,159 个 stem × 2 + valid 244 + test 42；
+- 去掉 stem 末尾的 `h`/`v`/`d` 后，全数据集只有 **1,245 个唯一场景**；
+  train 的 2,159 个 stem 对应 1,119 个场景，其中 267 个场景在 train 内集齐 4 个变体；
+- **valid 的 217 个场景中有 133 个在 train 中出现过**（不同镜像变体），例如
+  valid 的 `150633h` 与 train 的 `150633d` 是同一张照片。抽样比对 valid 图像与
+  `IDID_V1.2` 对应变体，stretch 到 640 后相关系数为 1.000，因此这是实打实的
+  场景泄漏，**直接在该 valid 上算 mAP 会偏乐观**；
+- test 的 42 张与 train 无场景重叠，相对干净；
+- train 的两个文件**不一定是同一张图的两次增强**：同一 stem 的两张图缩略图
+  相关性中位数仅 0.06，目视有一部分是 4 宫格多场景拼图/带黑块的合成图，
+  说明存在同名上传或额外合成图。因此不要把 4,318 当作 4,318 张独立训练图。
 
 配置见 [`configs/datasets/IDID_v6i.yaml`](../configs/datasets/IDID_v6i.yaml)。
 
 > 目录下的 `data.yaml` 原为 `../train/images`，已改为 `train/images`。
+
+> 做对比实验时建议按"去掉 h/v/d 后缀的场景 ID"分组划分，
+> 并让 val/test 每个场景只保留原图，否则 mAP 不可比。
 
 ---
 
 ## 本地开发
 
 - 7 类和 9 类数据集的实体放在 `/home/pan/datasets/`，通过软链接访问；
-- `EPRI_v11` 和 `IDID_v6i` 是项目内真实目录，直接放在 `datasets/` 下；
+- `EPRI_v11`、`IDID_V1.2`、`IDID_v6i` 是项目内真实目录，直接放在 `datasets/` 下；
 - `datasets/` 下还保留了两个 Roboflow 原始 zip：
   - `EPRI Insulators.v11-original-resolution-transformer.yolov8.zip`（423M）
   - `IDID-----.v6i.yolov8.zip`（312M）
@@ -156,7 +262,8 @@ split 直接对应 `images/{train,val,test}`，没有反向映射。类别：
 datasets/insulator          -> /home/pan/datasets/insulator
 datasets/power-defects-9cls -> /home/pan/datasets/power-defects-9cls
 datasets/EPRI_v11           # 真实目录
-datasets/IDID_v6i           # 真实目录
+datasets/IDID_V1.2          # 真实目录（EPRI 原始版）
+datasets/IDID_v6i           # 真实目录（Roboflow 640 版）
 ```
 
 新服务器上请把真实目录拷贝到 `datasets/` 下，或重建同样的软链接。
