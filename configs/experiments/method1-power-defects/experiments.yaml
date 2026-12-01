@@ -19,9 +19,10 @@ training:
   formal: true           # train.py --formal：强制固定超参，并要求显式 model/data/batch/workers
   epochs: 220
   imgsz: 640
-  batch: null            # 待 RTX 4090D 显存测试；统一写入 configs/experiments/server.env
-  workers: null          # 待服务器 dataloader 测试；统一写入 configs/experiments/server.env
+  batch: 32              # 优先沿用 0718 论文条件；仅在 server_check 失败时降低
+  workers: 4             # 服务器优先值；与 server.env 保持一致
   server_env: configs/experiments/server.env
+  batch_policy: "paper_condition_batch32; lower only if server_check fails"
   optimizer: AdamW
   lr0: 0.0001
   weight_decay: 0.0001

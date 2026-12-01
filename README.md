@@ -101,8 +101,10 @@ rtdetr-improve/
 
 ## 快速开始（框架与数据已就绪的机器）
 
-正式实验的 `batch/workers` **不在代码里写死**，先做服务器检查，再把统一值写入
-[`configs/experiments/server.env`](configs/experiments/server.env)。
+正式实验**优先沿用 0718 论文条件 batch=32、workers=4**，并已写入
+[`configs/experiments/server.env`](configs/experiments/server.env)。先跑服务器检查：
+七组显存检查 + 实际数据冒烟全部通过就直接采用 32/4，不再扫描其他 batch；
+只有 32 不稳定时才降 batch。
 
 ```bash
 # 0) 数据集 + 模型 + 640 forward 自检（EPRI 与 power-defects 各一次）
@@ -111,13 +113,13 @@ python scripts/check_env.py \
   --model configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml \
   --data  configs/datasets/power-defects-9cls.yaml --forward --deep
 
-# 0b) 七组配置加载/nc + 候选 batch 显存扫描（不启动正式训练）
+# 0b) 七组加载/nc + batch=32/workers=4 显存检查 + 七组 1 epoch 冒烟
 bash configs/experiments/server_check.sh
-# 根据 runs/server-check/batch-sweep.json 选择统一值，填入 server.env：
-#   BATCH=<实测安全值>   WORKERS=<实测值>   DEVICE=0
+# 全部通过 -> 采用 32/4；若失败，脚本会扫描 24/16/8/4 作为备用，
+# 再把统一值更新到 server.env 和两个 experiments.yaml。
 
-# 0c) 用最终 batch/workers 复测七组 forward/backward，并可选冒烟训练
-bash configs/experiments/server_check.sh --smoke
+# 只做显存检查、不冒烟：
+# bash configs/experiments/server_check.sh --no-smoke
 
 # 1) 训练前 dry-run（只检查 model/data/nc/构建）
 python train.py --formal --dry-run \

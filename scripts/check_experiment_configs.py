@@ -41,6 +41,17 @@ def load_formal_args():
     raise SystemExit('train.py 中未找到 FORMAL_ARGS')
 
 
+def load_server_env(path):
+    out = {}
+    for line in Path(path).read_text(encoding='utf-8').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        out[key.strip()] = value.strip().strip('"').strip("'")
+    return out
+
+
 def same(a, b):
     if isinstance(a, float) or isinstance(b, float):
         try:
@@ -103,15 +114,27 @@ def check_manifest(path, formal, default):
     if training.get('formal') is not True:
         errors.append('formal 应为 true')
 
-    # 4) batch/workers 必须在服务器测试后填写，清单里不应硬编码
-    for key in ('batch', 'workers'):
-        if training.get(key) is not None:
-            errors.append(f'training.{key} 不应硬编码（当前 {training[key]!r}）；应留空并在 server.env 中统一填写')
+    # 4) batch/workers 以 server.env 为准；清单必须与之一致
     server_env = training.get('server_env')
     if not server_env:
         errors.append('缺少 training.server_env')
     elif not (ROOT / server_env).exists():
         errors.append(f'training.server_env 指向的文件不存在: {server_env}')
+    else:
+        env = load_server_env(ROOT / server_env)
+        for key, env_key in (('batch', 'BATCH'), ('workers', 'WORKERS')):
+            env_value = env.get(env_key)
+            if env_value in (None, ''):
+                errors.append(f'{server_env} 未填写 {env_key}')
+                continue
+            try:
+                env_value = int(env_value)
+            except ValueError:
+                errors.append(f'{server_env}:{env_key} 不是整数: {env_value!r}')
+                continue
+            eq(f'{key} vs server.env', training.get(key), env_value, f'{server_env}:{env_key}')
+        if not training.get('batch_policy'):
+            warnings.append('缺少 batch_policy；建议注明“优先 32，失败才降低”')
 
     print(f'[check] {path.relative_to(ROOT)}')
     if errors:

@@ -19,7 +19,7 @@
 
 - 数据：`configs/datasets/EPRI_v11_mirror4.yaml`（nc=4：broken/flash/good/string；val=valid，test=test）
 - epochs 220、imgsz 640、AdamW、lr0 1e-4、weight_decay 1e-4、seed 0、AMP off、patience 0
-- batch/workers：不在代码里写死；由 `configs/experiments/server.env` 统一（5 组一致，服务器实测后填写）
+- batch/workers：优先 batch=32、workers=4（与论文一致）；由 `configs/experiments/server.env` 统一，5 组一致；仅当七组显存+冒烟失败时才降低
 - 从零训练；解码器 `[nc, 256, 300, 4, 8, 3]`
 
 ## 快速运行

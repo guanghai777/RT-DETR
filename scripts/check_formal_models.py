@@ -209,20 +209,51 @@ def main():
                   f'decoder_nc={row.get("decoder_nc")} params={row.get("params"):,} '
                   f'status={row["status"]} peak={row.get("peak_mem_gb")}GB')
 
-    if args.json_out:
-        out = Path(args.json_out)
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding='utf-8')
-        print(f'[json] {out}')
-
     allowed = {'ok', 'loaded', 'oom', 'cuda_error'} if args.batches else {'ok', 'loaded'}
     bad = [r for r in results if r['status'] not in allowed]
     if bad:
         print(f'[FAIL] {len(bad)} 组检查失败')
         sys.exit(1)
+
+    # 按 batch 汇总：只有该 batch 下“所有被扫描的组”都 ok，才算安全 batch
+    by_batch = {}
+    for row in results:
+        by_batch.setdefault(row['batch'], []).append(row)
+    safe_batches = []
+    batch_peak = {}
+    print()
+    for batch in sorted(by_batch, reverse=True):
+        rows = by_batch[batch]
+        ok_count = sum(r['status'] == 'ok' for r in rows)
+        peaks = [r['peak_mem_gb'] for r in rows if r.get('peak_mem_gb') is not None]
+        batch_peak[batch] = max(peaks) if peaks else None
+        if ok_count == len(rows):
+            safe_batches.append(batch)
+        print(f'[batch={batch}] ok={ok_count}/{len(rows)} '
+              f'max_peak={batch_peak[batch]}GB statuses={[r["status"] for r in rows]}')
+
+    selected_ids = sweep_ids if args.batches else ids
+    payload = {'results': results, 'checked_ids': selected_ids}
     if args.batches:
-        safe = sorted({r['batch'] for r in results if r['status'] == 'ok'})
-        print(f'[summary] 可跑通 batch={safe if safe else "无"}；请选择所有 7 组都能跑通的统一值写入 server.env')
+        recommended = max(safe_batches) if safe_batches else None
+        payload.update({
+            'safe_batches': safe_batches,
+            'recommended_batch': recommended,
+            'batch_max_peak_gb': batch_peak,
+            'note': 'safe_batches 仅当该 batch 下所有 checked_ids 都 ok 时才会列入',
+        })
+        print(f'[summary] 被扫描组={selected_ids}')
+        print(f'[summary] 全组通过的安全 batch={safe_batches if safe_batches else "无"}')
+        if recommended is not None:
+            print(f'[summary] 建议最高安全 batch={recommended}（所有被扫描组均通过）')
+        else:
+            print('[summary] 没有所有组都通过的 batch；请继续降低 batch 或检查显存')
+
+    if args.json_out:
+        out = Path(args.json_out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding='utf-8')
+        print(f'[json] {out}')
 
 
 if __name__ == '__main__':
