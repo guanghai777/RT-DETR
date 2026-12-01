@@ -16,8 +16,8 @@
 ## 固定口径
 
 - 数据：`configs/datasets/power-defects-9cls.yaml`（nc=9，正常映射 train/val/test）
-- epochs 220、imgsz 640、batch 4、AdamW、lr0 1e-4、weight_decay 1e-4、seed 0、AMP off、patience 0
-- workers 1（14 GiB / 0 swap 机器）
+- epochs 220、imgsz 640、AdamW、lr0 1e-4、weight_decay 1e-4、seed 0、AMP off、patience 0
+- batch/workers：由 `configs/experiments/server.env` 统一（2 组一致，服务器实测后填写）
 - 从零训练；解码器 `[nc, 256, 300, 4, 8, 3]`
 
 ## 快速运行
@@ -28,11 +28,14 @@ python scripts/check_env.py \
   --model configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml \
   --data configs/datasets/power-defects-9cls.yaml --forward --deep
 
+# 服务器检查（batch 扫描后把统一值写入 configs/experiments/server.env）
+bash configs/experiments/server_check.sh
+
 # 训练（内部使用 --formal）
-BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-power-defects/train_all.sh
+bash configs/experiments/method1-power-defects/train_all.sh
 
 # 评价
-BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-power-defects/val_all.sh
+bash configs/experiments/method1-power-defects/val_all.sh
 ```
 
 单组训练示例：
@@ -41,5 +44,5 @@ BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-power-defects/val_al
 python train.py --formal \
   --model configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml \
   --data configs/datasets/power-defects-9cls.yaml \
-  --batch 4 --workers 1 --device 0 --name PD9-M1-111
+  --batch <B> --workers <W> --device 0 --name PD9-M1-111
 ```

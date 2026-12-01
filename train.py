@@ -10,12 +10,11 @@ from ultralytics import RTDETR
 
 from project_paths import DEFAULT_MODEL_YAML, DATA_YAML, ROOT
 
-# 正式实验统一超参。batch 是本机 RTX 2060 6GB 的实测安全值；
-# 换机器后如确需改动 batch，必须五组/两组一致，并同步改这里。
+# 正式实验统一超参。batch/workers 属于硬件参数，不在这里硬编码：
+# 服务器显存测试后写入 configs/experiments/server.env，7 组必须一致。
 FORMAL_ARGS = {
     'epochs': 220,
     'imgsz': 640,
-    'batch': 4,
     'optimizer': 'AdamW',
     'lr0': 1e-4,
     'weight_decay': 1e-4,
@@ -23,8 +22,14 @@ FORMAL_ARGS = {
     'patience': 0,
     'amp': False,
     'deterministic': True,
-    'workers': 1,
     'fraction': 1.0,
+    'lrf': 1.0,
+    'momentum': 0.9,
+    'warmup_epochs': 2000,
+    'warmup_momentum': 0.8,
+    'warmup_bias_lr': 0.1,
+    'cos_lr': False,
+    'close_mosaic': 0,
 }
 
 
@@ -35,11 +40,11 @@ def build_parser():
     parser.add_argument('--data', default=None,
                         help='数据集 yaml 路径；--formal 时必须显式指定')
     parser.add_argument('--epochs', type=int, default=220)
-    parser.add_argument('--batch', type=int, default=4,
-                        help='batchsize；本机 6GB 用 4，换机器后需显存实测并全组统一')
+    parser.add_argument('--batch', type=int, default=None,
+                        help='batchsize；--formal 时必须显式指定，由服务器显存测试确定并全组统一')
     parser.add_argument('--imgsz', type=int, default=640)
-    parser.add_argument('--workers', type=int, default=1,
-                        help='本机 14GiB/0 swap：用 0 或 1，>2 会因 dataloader 子进程过多触发 oomd')
+    parser.add_argument('--workers', type=int, default=None,
+                        help='dataloader workers；--formal 时必须显式指定（服务器按 CPU/内存测试）')
     parser.add_argument('--device', default=None, help="如 '0'、'0,1'；不填则自动选择")
     parser.add_argument('--name', default='exp', help='输出目录名，位于 runs/train/ 下')
     parser.add_argument('--resume', default=None, help='断点续训的 last.pt 路径')
@@ -48,6 +53,16 @@ def build_parser():
                         choices=['SGD', 'Adam', 'Adamax', 'AdamW', 'NAdam', 'RAdam', 'RMSProp', 'auto'])
     parser.add_argument('--lr0', type=float, default=1e-4, help='初始学习率')
     parser.add_argument('--weight-decay', type=float, default=1e-4)
+    parser.add_argument('--lrf', type=float, default=1.0, help='最终学习率系数；1.0 表示线性衰减到 lr0')
+    parser.add_argument('--momentum', type=float, default=0.9, help='AdamW beta1 / SGD momentum')
+    parser.add_argument('--warmup-epochs', type=int, default=2000,
+                        help='本框架把它当 warmup 迭代数（不是 epoch 数）')
+    parser.add_argument('--warmup-momentum', type=float, default=0.8)
+    parser.add_argument('--warmup-bias-lr', type=float, default=0.1,
+                        help='显式 AdamW 时框架不会自动置 0（只有 optimizer=auto 才置 0）')
+    parser.add_argument('--cos-lr', action=argparse.BooleanOptionalAction, default=False,
+                        help='默认 False：线性学习率调度')
+    parser.add_argument('--close-mosaic', type=int, default=0)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--patience', type=int, default=0, help='0 表示不早停')
     parser.add_argument('--amp', action=argparse.BooleanOptionalAction, default=False,
@@ -56,7 +71,7 @@ def build_parser():
     parser.add_argument('--fraction', type=float, default=1.0,
                         help='训练集采样比例；本框架仅对分类数据集生效，检测训练不会缩短')
     parser.add_argument('--formal', action='store_true',
-                        help='正式实验模式：要求显式 model/data，并强制统一超参')
+                        help='正式实验模式：要求显式 model/data/batch/workers，并强制固定超参')
     parser.add_argument('--dry-run', action='store_true',
                         help='只做路径/nc/模型构建检查，不启动训练')
     return parser
@@ -96,6 +111,11 @@ def check_formal_args(parser, args):
         return
     if args.model is None or args.data is None:
         parser.error('--formal 必须显式指定 --model 和 --data')
+    if args.batch is None or args.workers is None:
+        parser.error('--formal 必须显式指定 --batch 和 --workers；'
+                     '请先在目标服务器做显存/内存测试，再把统一值写入 configs/experiments/server.env')
+    if args.batch <= 0 or args.workers < 0:
+        parser.error('--batch 必须 >0，--workers 必须 >=0')
     diffs = []
     for key, expected in FORMAL_ARGS.items():
         actual = getattr(args, key)
@@ -123,7 +143,8 @@ def check_model_data_nc(model_path, data_path):
 if __name__ == '__main__':
     parser = build_parser()
     args = parser.parse_args()
-    check_formal_args(parser, args)
+    if args.formal:
+        check_formal_args(parser, args)
 
     args.model = resolve_local_path(args.model)
     args.data = resolve_local_path(args.data)
@@ -141,6 +162,11 @@ if __name__ == '__main__':
                 f'训练正常结束后 Ultralytics 会 strip_optimizer，last.pt/best.pt 只能验证/推理；'
                 f'续训必须使用训练中断、尚未 final_eval 的 last.pt。'
             )
+        ckpt_args = ckpt.get('train_args', {})
+        if args.batch is None:
+            args.batch = ckpt_args.get('batch', 4)
+        if args.workers is None:
+            args.workers = ckpt_args.get('workers', 1)
         print(f'[train] resume={args.resume}（epoch={ckpt.get("epoch")}）')
         del ckpt
         # 标准 Ultralytics 续训：从 last.pt 恢复模型、优化器、EMA 与 epoch
@@ -148,6 +174,8 @@ if __name__ == '__main__':
     else:
         args.model = args.model or str(DEFAULT_MODEL_YAML)
         args.data = args.data or str(DATA_YAML)
+        args.batch = args.batch or 4
+        args.workers = args.workers if args.workers is not None else 1
         check_model_data_nc(args.model, args.data)
         print(f'[train] model={args.model}')
         print(f'[train] data={args.data}')
@@ -159,6 +187,8 @@ if __name__ == '__main__':
               f'params={sum(p.numel() for p in model.model.parameters()):,}')
         print(f'[train] 计划: epochs={args.epochs}, imgsz={args.imgsz}, batch={args.batch}, '
               f'optimizer={args.optimizer}, lr0={args.lr0}, wd={args.weight_decay}, '
+              f'lrf={args.lrf}, momentum={args.momentum}, warmup={args.warmup_epochs} iters, '
+              f'warmup_bias_lr={args.warmup_bias_lr}, cos_lr={args.cos_lr}, close_mosaic={args.close_mosaic}, '
               f'seed={args.seed}, amp={args.amp}, deterministic={args.deterministic}, '
               f'workers={args.workers}, name={args.name}')
         raise SystemExit(0)
@@ -173,7 +203,14 @@ if __name__ == '__main__':
         device=args.device,
         optimizer=args.optimizer,
         lr0=args.lr0,
+        lrf=args.lrf,
+        momentum=args.momentum,
         weight_decay=args.weight_decay,
+        warmup_epochs=args.warmup_epochs,
+        warmup_momentum=args.warmup_momentum,
+        warmup_bias_lr=args.warmup_bias_lr,
+        cos_lr=args.cos_lr,
+        close_mosaic=args.close_mosaic,
         seed=args.seed,
         patience=args.patience,
         amp=args.amp,

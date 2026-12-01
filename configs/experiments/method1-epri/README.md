@@ -18,8 +18,8 @@
 ## 固定口径
 
 - 数据：`configs/datasets/EPRI_v11_mirror4.yaml`（nc=4：broken/flash/good/string；val=valid，test=test）
-- epochs 220、imgsz 640、batch 4、AdamW、lr0 1e-4、weight_decay 1e-4、seed 0、AMP off、patience 0
-- workers 1（本机 14 GiB / 0 swap；≥2 会触发 systemd-oomd）
+- epochs 220、imgsz 640、AdamW、lr0 1e-4、weight_decay 1e-4、seed 0、AMP off、patience 0
+- batch/workers：不在代码里写死；由 `configs/experiments/server.env` 统一（5 组一致，服务器实测后填写）
 - 从零训练；解码器 `[nc, 256, 300, 4, 8, 3]`
 
 ## 快速运行
@@ -29,11 +29,14 @@
 python scripts/check_env.py --model configs/experiments/method1-epri/models/M1-111-full.yaml \
   --data configs/datasets/EPRI_v11_mirror4.yaml --forward --deep
 
+# 服务器检查（batch 扫描后把统一值写入 configs/experiments/server.env）
+bash configs/experiments/server_check.sh
+
 # 训练（串行，输出 runs/train/<ID>/，内部使用 --formal）
-BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-epri/train_all.sh
+bash configs/experiments/method1-epri/train_all.sh
 
 # 评价（test split，输出 runs/val/<ID>/paper_data.txt、fps.txt、检测案例）
-BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-epri/val_all.sh
+bash configs/experiments/method1-epri/val_all.sh
 ```
 
 单组训练/评价命令见实验计划文档第 6、7 节。

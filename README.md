@@ -47,6 +47,8 @@ rtdetr-improve/
 │   │   ├── EPRI_v11.yaml                       # EPRI 原始版
 │   │   └── IDID_v6i.yaml                       # IDID 5 类
 │   └── experiments/
+│       ├── server.env                          # ★ 服务器实测后填写 BATCH/WORKERS（七组统一）
+│       ├── server_check.sh                     # ★ 服务器训练前检查/显存扫描/冒烟
 │       ├── method1-epri/                       # ★ EPRI 四分类：5 组模型 + 清单 + 脚本
 │       └── method1-power-defects/              # ★ power-defects 九分类：基线/完整方法1 + 脚本
 ├── ultralytics/
@@ -58,6 +60,8 @@ rtdetr-improve/
 ├── scripts/
 │   ├── setup_env.sh                            # 一键安装依赖
 │   ├── check_env.py                            # ★ 部署/训练前自检（可指定 model/data）
+│   ├── check_formal_models.py                  # ★ 七组模型加载/640 forward+backward/显存扫描
+│   ├── check_experiment_configs.py             # ★ 清单 vs train.py/default.yaml 参数核对
 │   ├── check_method1_epri.py                   # EPRI 5 组模型构建/显存检查
 │   ├── repair_insulator_labels.py              # 旧 7 类标签修复
 │   ├── audit_dataset.py                        # 数据集只读审计
@@ -97,48 +101,53 @@ rtdetr-improve/
 
 ## 快速开始（框架与数据已就绪的机器）
 
-```bash
-# 0) 自检：默认检查 EPRI 4 类 + 完整方法1，并做 640 forward
-python scripts/check_env.py --forward --deep
+正式实验的 `batch/workers` **不在代码里写死**，先做服务器检查，再把统一值写入
+[`configs/experiments/server.env`](configs/experiments/server.env)。
 
-# 0b) power-defects 9 类自检
+```bash
+# 0) 数据集 + 模型 + 640 forward 自检（EPRI 与 power-defects 各一次）
+python scripts/check_env.py --forward --deep
 python scripts/check_env.py \
   --model configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml \
   --data  configs/datasets/power-defects-9cls.yaml --forward --deep
 
-# 1a) 训练前 dry-run：只检查 model/data/nc/构建，不训练
+# 0b) 七组配置加载/nc + 候选 batch 显存扫描（不启动正式训练）
+bash configs/experiments/server_check.sh
+# 根据 runs/server-check/batch-sweep.json 选择统一值，填入 server.env：
+#   BATCH=<实测安全值>   WORKERS=<实测值>   DEVICE=0
+
+# 0c) 用最终 batch/workers 复测七组 forward/backward，并可选冒烟训练
+bash configs/experiments/server_check.sh --smoke
+
+# 1) 训练前 dry-run（只检查 model/data/nc/构建）
 python train.py --formal --dry-run \
   --model configs/experiments/method1-epri/models/M1-111-full.yaml \
-  --data  configs/datasets/EPRI_v11_mirror4.yaml
+  --data  configs/datasets/EPRI_v11_mirror4.yaml \
+  --batch <B> --workers <W>
 
-# 1b) EPRI 正式训练（--formal 强制统一超参；5 组见 configs/experiments/method1-epri/）
+# 2) 正式训练（--formal 固定超参；batch/workers 全组统一）
+bash configs/experiments/method1-epri/train_all.sh
+bash configs/experiments/method1-power-defects/train_all.sh
+
+# 单组示例
 python train.py --formal \
   --model configs/experiments/method1-epri/models/M1-111-full.yaml \
   --data  configs/datasets/EPRI_v11_mirror4.yaml \
-  --batch 4 --workers 1 --device 0 --name M1-111
+  --batch <B> --workers <W> --device 0 --name M1-111
 
-# 2) power-defects 正式训练
-python train.py --formal \
-  --model configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml \
-  --data  configs/datasets/power-defects-9cls.yaml \
-  --batch 4 --workers 1 --device 0 --name PD9-M1-111
-
-# 3) 验证并输出论文指标表（test split；参数量 / GFLOPs / FPS / 各类 mAP）
-#    val.py 会检查权重类别数与数据 nc/names，4 类/9 类误配会直接拒绝评价
+# 3) 验证（test split；val.py 会检查权重/数据类别是否一致）
 python val.py --weights runs/train/M1-111/weights/best.pt \
-  --data configs/datasets/EPRI_v11_mirror4.yaml --split test --name M1-111
+  --data configs/datasets/EPRI_v11_mirror4.yaml \
+  --split test --batch <B> --workers <W> --name M1-111
 
 # 4) 推理
 python detect.py --weights runs/train/M1-111/weights/best.pt \
   --source datasets/EPRI_v11_mirror4/test/images --name M1-111
 ```
 
-批量脚本：
-
-```bash
-BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-epri/train_all.sh
-BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-power-defects/train_all.sh
-```
+批量脚本会优先读环境变量，其次读 `configs/experiments/server.env`；两者都没有 `BATCH/WORKERS`
+时直接报错，不会偷偷使用某个默认 batch。`--formal` 固定 epochs/lr/weight_decay/warmup/LR 调度等，
+但要求显式 `--model/--data/--batch/--workers`，batch 不再硬编码。
 
 更多参数：
 
@@ -156,7 +165,7 @@ python train.py --model <model.yaml> --data <data.yaml> --name exp_other
 - 中断续训（只对**正常保存、尚未结束**的 `last.pt` 有效）：
 
   ```bash
-  python train.py --resume runs/train/<name>/weights/last.pt --batch 4 --workers 1 --device 0
+  python train.py --resume runs/train/<name>/weights/last.pt --batch <B> --workers <W> --device 0
   ```
 
   Ultralytics 会从 checkpoint 恢复模型、优化器、EMA 和 epoch；`--batch/--imgsz` 可在续训时覆盖。
@@ -188,6 +197,8 @@ CUDA 扩展、自检清单与常见问题。
 | 脚本 | 用途 |
 | --- | --- |
 | `scripts/check_env.py` | 依赖/CUDA/数据/模型 nc/640 forward 自检（可指定 model/data） |
+| `scripts/check_formal_models.py` | 七组配置加载、nc、640 forward+backward、候选 batch 显存扫描 |
+| `scripts/check_experiment_configs.py` | experiments.yaml 与 train.py/default.yaml 参数一致性核对 |
 | `scripts/check_method1_epri.py` | EPRI 5 组模型 Params/GFLOPs/显存检查 |
 | `val.py`（根目录） | 验证 + 论文指标表 |
 | `tools/get_FPS.py` | 测推理 FPS / 延迟 |

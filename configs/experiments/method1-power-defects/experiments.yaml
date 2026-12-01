@@ -16,21 +16,38 @@ dataset:
   mapping: "正常映射：train/val/test -> images/{train,val,test}"
 
 training:
-  formal: true           # train.py --formal：强制统一超参并要求显式 model/data
+  formal: true           # train.py --formal：强制固定超参，并要求显式 model/data/batch/workers
   epochs: 220
   imgsz: 640
-  batch: 4               # RTX 2060 6GB 实测值；5 组/两组必须一致
+  batch: null            # 待 RTX 4090D 显存测试；统一写入 configs/experiments/server.env
+  workers: null          # 待服务器 dataloader 测试；统一写入 configs/experiments/server.env
+  server_env: configs/experiments/server.env
   optimizer: AdamW
   lr0: 0.0001
   weight_decay: 0.0001
+  lrf: 1.0
+  momentum: 0.9
+  lr_schedule:
+    type: linear
+    cos_lr: false
+    lrf: 1.0
+  warmup:
+    iterations: 2000     # 本框架把 warmup_epochs 当迭代数
+    momentum: 0.8
+    bias_lr: 0.1         # 显式 AdamW 不自动置 0；只有 optimizer=auto 才置 0
   seed: 0
   patience: 0
   amp: false
   deterministic: true
-  workers: 1             # 14GiB/0 swap；workers>=2 会触发 systemd-oomd
   fraction: 1.0
-  pretrained: false
+  pretrained: false      # 从零训练，不加载预训练权重
   project: runs/train
+  rect: false
+  cache: false
+  single_cls: false
+  label_smoothing: 0.0
+  close_mosaic: 0
+  nbs: batch_size        # trainer 会令 nbs=batch_size，weight_decay 不缩放
   online_augmentation:
     hsv_h: 0.015
     hsv_s: 0.7
@@ -45,13 +62,12 @@ training:
     mosaic: 0.0
     mixup: 0.0
     copy_paste: 0.0
-    close_mosaic: 0
 
 evaluation:
   split: test
-  batch: 4
+  batch: null            # 建议与 training.batch 一致，或显存测试后单独确定
   imgsz: 640
-  workers: 1
+  workers: null
 
 experiments:
   - id: PD9-M1-000

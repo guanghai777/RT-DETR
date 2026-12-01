@@ -3,7 +3,9 @@
 #
 # 用法（项目根目录，先激活项目环境）:
 #   bash configs/experiments/method1-epri/val_all.sh
-#   BATCH=4 DEVICE=0 bash configs/experiments/method1-epri/val_all.sh
+#   BATCH=16 WORKERS=8 DEVICE=0 bash configs/experiments/method1-epri/val_all.sh
+#
+# batch/workers 优先读环境变量，其次读 configs/experiments/server.env。
 #
 # 输出:
 #   runs/val/<id>/paper_data.txt      P/R/F1/mAP50/mAP75/mAP50-95 + Params/GFLOPs/FPS
@@ -17,10 +19,20 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 
 PYTHON="${PYTHON:-python}"
-BATCH="${BATCH:-4}"
-DEVICE="${DEVICE:-0}"
-WORKERS="${WORKERS:-1}"
+SERVER_ENV="configs/experiments/server.env"
+ENV_BATCH="${BATCH:-}"
+ENV_WORKERS="${WORKERS:-}"
+ENV_DEVICE="${DEVICE:-}"
+if [[ -f "$SERVER_ENV" ]]; then
+    # shellcheck disable=SC1090
+    source "$SERVER_ENV"
+fi
+BATCH="${ENV_BATCH:-${BATCH:-}}"
+WORKERS="${ENV_WORKERS:-${WORKERS:-}}"
+DEVICE="${ENV_DEVICE:-${DEVICE:-0}}"
 IMGSZ="${IMGSZ:-640}"
+: "${BATCH:?请先设置 BATCH 或填写 configs/experiments/server.env}"
+: "${WORKERS:?请先设置 WORKERS 或填写 configs/experiments/server.env}"
 DATA="configs/datasets/EPRI_v11_mirror4.yaml"
 TEST_IMAGES="datasets/EPRI_v11_mirror4/test/images"
 

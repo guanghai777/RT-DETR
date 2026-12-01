@@ -3,22 +3,31 @@
 #
 # 用法（项目根目录，先激活项目环境）:
 #   bash configs/experiments/method1-epri/train_all.sh
-#   BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-epri/train_all.sh
+#   BATCH=16 WORKERS=8 DEVICE=0 bash configs/experiments/method1-epri/train_all.sh
 #
-# 说明:
-#   - 所有组共用同一 batch / epochs / 超参，禁止逐组调参；
-#   - 每组都显式指定 model 和 data，避免误用默认 7 类 insulator.yaml；
-#   - runs/train/<id> 已存在时直接退出，防止覆盖正式结果。
+# batch/workers 不在脚本里写死：优先读环境变量，其次读
+# configs/experiments/server.env（服务器显存/内存测试后填写）。
+# 七组实验必须使用同一组值。
 set -euo pipefail
 
 cd "$(dirname "$0")/../../.."
 
 PYTHON="${PYTHON:-python}"
-BATCH="${BATCH:-4}"
-DEVICE="${DEVICE:-0}"
+SERVER_ENV="configs/experiments/server.env"
+ENV_BATCH="${BATCH:-}"
+ENV_WORKERS="${WORKERS:-}"
+ENV_DEVICE="${DEVICE:-}"
+if [[ -f "$SERVER_ENV" ]]; then
+    # shellcheck disable=SC1090
+    source "$SERVER_ENV"
+fi
+BATCH="${ENV_BATCH:-${BATCH:-}}"
+WORKERS="${ENV_WORKERS:-${WORKERS:-}}"
+DEVICE="${ENV_DEVICE:-${DEVICE:-0}}"
 EPOCHS="${EPOCHS:-220}"
-WORKERS="${WORKERS:-1}"  # 本机 14GiB/0 swap，workers>=2 会被 oomd 杀
 IMGSZ="${IMGSZ:-640}"
+: "${BATCH:?请先做服务器显存测试，设置 BATCH 或填写 configs/experiments/server.env}"
+: "${WORKERS:?请先做服务器 dataloader 测试，设置 WORKERS 或填写 configs/experiments/server.env}"
 DATA="configs/datasets/EPRI_v11_mirror4.yaml"
 MODEL_DIR="configs/experiments/method1-epri/models"
 
