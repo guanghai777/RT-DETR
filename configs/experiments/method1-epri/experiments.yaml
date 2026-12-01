@@ -17,6 +17,7 @@ dataset:
   caveat: "train/img_296 与 test/img_23 为同一照片（corr=0.99999），已保留并记录 override"
 
 training:
+  formal: true           # train.py --formal：强制统一超参并要求显式 model/data
   epochs: 220
   imgsz: 640
   batch: 4               # RTX 2060 6GB 实测：8/16 OOM，4 为 5 组统一安全值

@@ -25,7 +25,11 @@
 ## 快速运行
 
 ```bash
-# 训练（串行，输出 runs/train/<ID>/）
+# 训练前自检（含 640 forward）
+python scripts/check_env.py --model configs/experiments/method1-epri/models/M1-111-full.yaml \
+  --data configs/datasets/EPRI_v11_mirror4.yaml --forward --deep
+
+# 训练（串行，输出 runs/train/<ID>/，内部使用 --formal）
 BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-epri/train_all.sh
 
 # 评价（test split，输出 runs/val/<ID>/paper_data.txt、fps.txt、检测案例）

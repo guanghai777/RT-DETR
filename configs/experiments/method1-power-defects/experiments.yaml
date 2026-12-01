@@ -1,0 +1,68 @@
+# 方法1 · power-defects-9cls 实验清单（0718 论文复现口径）
+# 用途：固定 9 类模型路径、数据配置、超参、随机种子和输出目录。
+
+dataset:
+  id: power-defects-9cls
+  yaml: configs/datasets/power-defects-9cls.yaml
+  root: datasets/power-defects-9cls
+  nc: 9
+  names: [insulator, insulator_stringdrop, insulator_breakage, insulator_flashover,
+          damper, damper_defect, nest, junyahuan, junyahuanqingxie]
+  defect_classes: [insulator_stringdrop, insulator_breakage, insulator_flashover]
+  splits:
+    train: {images: 5543, instances: 18152}
+    val:   {images: 1595, instances: 5583}   # yaml 的 val，训练中选 best.pt
+    test:  {images: 834,  instances: 2610}   # 仅最终评价
+  mapping: "正常映射：train/val/test -> images/{train,val,test}"
+
+training:
+  formal: true           # train.py --formal：强制统一超参并要求显式 model/data
+  epochs: 220
+  imgsz: 640
+  batch: 4               # RTX 2060 6GB 实测值；5 组/两组必须一致
+  optimizer: AdamW
+  lr0: 0.0001
+  weight_decay: 0.0001
+  seed: 0
+  patience: 0
+  amp: false
+  deterministic: true
+  workers: 1             # 14GiB/0 swap；workers>=2 会触发 systemd-oomd
+  fraction: 1.0
+  pretrained: false
+  project: runs/train
+  online_augmentation:
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+    shear: 0.0
+    perspective: 0.0
+    flipud: 0.0
+    fliplr: 0.5
+    mosaic: 0.0
+    mixup: 0.0
+    copy_paste: 0.0
+    close_mosaic: 0
+
+evaluation:
+  split: test
+  batch: 4
+  imgsz: 640
+  workers: 1
+
+experiments:
+  - id: PD9-M1-000
+    modules: {C2f_LGLB: false, RFPN: false, LRSA: false}
+    model: configs/experiments/method1-power-defects/models/M1-000-rtdetr-r18-9cls.yaml
+    train_output: runs/train/PD9-M1-000
+    val_output: runs/val/PD9-M1-000
+    weights: runs/train/PD9-M1-000/weights/best.pt
+  - id: PD9-M1-111
+    modules: {C2f_LGLB: true, RFPN: true, LRSA: true}
+    model: configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml
+    train_output: runs/train/PD9-M1-111
+    val_output: runs/val/PD9-M1-111
+    weights: runs/train/PD9-M1-111/weights/best.pt

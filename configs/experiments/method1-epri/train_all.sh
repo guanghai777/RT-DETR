@@ -3,7 +3,7 @@
 #
 # 用法（项目根目录，先激活项目环境）:
 #   bash configs/experiments/method1-epri/train_all.sh
-#   BATCH=8 DEVICE=0 bash configs/experiments/method1-epri/train_all.sh
+#   BATCH=4 WORKERS=1 DEVICE=0 bash configs/experiments/method1-epri/train_all.sh
 #
 # 说明:
 #   - 所有组共用同一 batch / epochs / 超参，禁止逐组调参；
@@ -23,6 +23,7 @@ DATA="configs/datasets/EPRI_v11_mirror4.yaml"
 MODEL_DIR="configs/experiments/method1-epri/models"
 
 EXPS=("M1-000" "M1-100" "M1-010" "M1-001" "M1-111")
+mkdir -p runs/logs
 
 for id in "${EXPS[@]}"; do
     case "$id" in
@@ -41,6 +42,7 @@ for id in "${EXPS[@]}"; do
 
     echo ">>> [$id] model=$MODEL data=$DATA batch=$BATCH epochs=$EPOCHS"
     "$PYTHON" train.py \
+        --formal \
         --model "$MODEL" \
         --data "$DATA" \
         --epochs "$EPOCHS" \
@@ -56,5 +58,5 @@ for id in "${EXPS[@]}"; do
         --no-amp \
         --deterministic \
         --fraction 1.0 \
-        --name "$id"
+        --name "$id" 2>&1 | tee "runs/logs/$id-$(date +%Y%m%d-%H%M%S).log"
 done

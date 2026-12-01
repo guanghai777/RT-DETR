@@ -6,6 +6,7 @@ from pathlib import Path
 warnings.filterwarnings('ignore')
 
 import numpy as np
+import yaml
 from prettytable import PrettyTable
 
 from ultralytics import RTDETR
@@ -24,7 +25,8 @@ def get_weight_size(path):
 def parse_args():
     parser = argparse.ArgumentParser(description='验证 RT-DETR 模型并输出论文所需指标')
     parser.add_argument('--weights', default=str(DEFAULT_WEIGHTS), help='训练好的权重路径')
-    parser.add_argument('--data', default=str(DATA_YAML), help='数据集 yaml 路径')
+    parser.add_argument('--data', default=str(DATA_YAML),
+                        help='数据集 yaml 路径；正式实验必须显式指定（EPRI 4 类或 power-defects 9 类）')
     # 以传入 data yaml 为准：insulator.yaml 的 val/test 映射与直觉相反；
     # EPRI_v11_mirror4.yaml 则是 val->valid、test->test，务必显式传 --data。
     parser.add_argument('--split', default='test', choices=['train', 'val', 'test'])
@@ -49,6 +51,19 @@ if __name__ == '__main__':
     model_path = args.weights
 
     model = RTDETR(model_path)  # 选择训练好的权重路径
+
+    # 防止把 4 类/9 类权重误配到另一套数据上（类别名顺序不一致同样会报错）
+    data_cfg = yaml.safe_load(Path(args.data).read_text(encoding='utf-8'))
+    data_names = list(data_cfg['names'].values()) if isinstance(data_cfg.get('names'), dict) else list(data_cfg.get('names', []))
+    data_nc = int(data_cfg.get('nc', len(data_names)))
+    model_names = list(model.names.values()) if isinstance(model.names, dict) else list(model.names)
+    print(f'[val] weights classes={len(model_names)} {model_names}')
+    print(f'[val] data    classes={data_nc} {data_names}')
+    if len(model_names) != data_nc:
+        raise SystemExit(f'权重类别数 {len(model_names)} 与数据 {data_nc} 不一致，拒绝评价')
+    if data_names and model_names != data_names:
+        raise SystemExit(f'权重类别名与数据类别名不一致：{model_names} vs {data_names}')
+
     result = model.val(data=args.data,
                        split=args.split,  # split 可以选择 train、val、test
                        imgsz=args.imgsz,
