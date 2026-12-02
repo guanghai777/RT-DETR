@@ -15,14 +15,16 @@ dataset:
     test:  {images: 834,  instances: 2610}   # 仅最终评价
   mapping: "正常映射：train/val/test -> images/{train,val,test}"
 
+status: paused
+
 training:
   formal: true           # train.py --formal：强制固定超参，并要求显式 model/data/batch/workers
   epochs: 220
   imgsz: 640
-  batch: 32              # 优先沿用 0718 论文条件；仅在 server_check 失败时降低
-  workers: 4             # 服务器优先值；与 server.env 保持一致
+  batch: 16              # AuToDL_3 最终统一值；32 OOM，24 冒烟余量过小
+  workers: 4             # AuToDL_3 最终统一值；与 server.env 一致
   server_env: configs/experiments/server.env
-  batch_policy: "paper_condition_batch32; lower only if server_check fails"
+  batch_policy: "autodl3_final_batch16_workers4; batch32_oom, batch24_smoke_too_tight"
   optimizer: AdamW
   lr0: 0.0001
   weight_decay: 0.0001

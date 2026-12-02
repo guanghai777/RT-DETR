@@ -46,6 +46,18 @@ EXPERIMENTS = {
     'PD9-M1-000': (PD9_DIR / 'M1-000-rtdetr-r18-9cls.yaml', PD9_DATA),
     'PD9-M1-111': (PD9_DIR / 'M1-111-full-9cls.yaml', PD9_DATA),
 }
+EPRI_IDS = ['M1-000', 'M1-100', 'M1-010', 'M1-001', 'M1-111']
+PD9_IDS = ['PD9-M1-000', 'PD9-M1-111']
+
+
+def select_ids(spec):
+    if spec == 'all':
+        return list(EXPERIMENTS)
+    if spec == 'epri':
+        return list(EPRI_IDS)
+    if spec == 'pd9':
+        return list(PD9_IDS)
+    return [x.strip() for x in spec.split(',') if x.strip()]
 
 
 def read_yaml(path):
@@ -170,10 +182,10 @@ def run_one(exp_id, batch, device, no_backward=False):
 
 def main():
     parser = argparse.ArgumentParser(description='七组正式实验加载/显存检查')
-    parser.add_argument('--ids', default='all', help='逗号分隔，默认 all')
+    parser.add_argument('--ids', default='epri', help="epri/pd9/all 或逗号分隔；默认 epri（power-defects 暂停）")
     parser.add_argument('--batch', type=int, default=None, help='单批显存测试的 batch')
     parser.add_argument('--batches', nargs='+', type=int, default=None, help='候选 batch 扫描')
-    parser.add_argument('--sweep-ids', default='all', help='--batches 时参与扫描的 ID，默认 all')
+    parser.add_argument('--sweep-ids', default='epri', help='--batches 时参与扫描的 ID，默认 epri')
     parser.add_argument('--device', default='0')
     parser.add_argument('--no-backward', action='store_true', help='只构建/核对 nc')
     parser.add_argument('--json-out', default=None)
@@ -181,17 +193,17 @@ def main():
 
     device = normalize_device(args.device)
     all_ids = list(EXPERIMENTS)
-    ids = all_ids if args.ids == 'all' else [x.strip() for x in args.ids.split(',') if x.strip()]
+    ids = select_ids(args.ids)
     unknown = [x for x in ids if x not in EXPERIMENTS]
     if unknown:
-        raise SystemExit(f'未知实验编号: {unknown}')
+        raise SystemExit(f'未知实验编号: {unknown}; 可用: {all_ids}')
 
     results = []
     if args.batches:
-        sweep_ids = all_ids if args.sweep_ids == 'all' else [x.strip() for x in args.sweep_ids.split(',')]
+        sweep_ids = select_ids(args.sweep_ids)
         unknown = [x for x in sweep_ids if x not in EXPERIMENTS]
         if unknown:
-            raise SystemExit(f'未知 sweep 编号: {unknown}')
+            raise SystemExit(f'未知 sweep 编号: {unknown}; 可用: {all_ids}')
         print(f'[sweep] device={device}, batches={args.batches}, ids={sweep_ids}')
         for batch in args.batches:
             for exp_id in sweep_ids:
@@ -215,39 +227,44 @@ def main():
         print(f'[FAIL] {len(bad)} 组检查失败')
         sys.exit(1)
 
-    # 按 batch 汇总：只有该 batch 下“所有被扫描的组”都 ok，才算安全 batch
-    by_batch = {}
-    for row in results:
-        by_batch.setdefault(row['batch'], []).append(row)
-    safe_batches = []
-    batch_peak = {}
-    print()
-    for batch in sorted(by_batch, reverse=True):
-        rows = by_batch[batch]
-        ok_count = sum(r['status'] == 'ok' for r in rows)
-        peaks = [r['peak_mem_gb'] for r in rows if r.get('peak_mem_gb') is not None]
-        batch_peak[batch] = max(peaks) if peaks else None
-        if ok_count == len(rows):
-            safe_batches.append(batch)
-        print(f'[batch={batch}] ok={ok_count}/{len(rows)} '
-              f'max_peak={batch_peak[batch]}GB statuses={[r["status"] for r in rows]}')
-
     selected_ids = sweep_ids if args.batches else ids
     payload = {'results': results, 'checked_ids': selected_ids}
-    if args.batches:
-        recommended = max(safe_batches) if safe_batches else None
-        payload.update({
-            'safe_batches': safe_batches,
-            'recommended_batch': recommended,
-            'batch_max_peak_gb': batch_peak,
-            'note': 'safe_batches 仅当该 batch 下所有 checked_ids 都 ok 时才会列入',
-        })
-        print(f'[summary] 被扫描组={selected_ids}')
-        print(f'[summary] 全组通过的安全 batch={safe_batches if safe_batches else "无"}')
-        if recommended is not None:
-            print(f'[summary] 建议最高安全 batch={recommended}（所有被扫描组均通过）')
-        else:
-            print('[summary] 没有所有组都通过的 batch；请继续降低 batch 或检查显存')
+
+    if args.no_backward:
+        loaded = sum(r['status'] == 'loaded' for r in results)
+        print(f'[summary] 已加载 {loaded}/{len(results)} 组（未做显存测试）')
+    else:
+        # 按 batch 汇总：只有该 batch 下“所有被扫描的组”都 ok，才算安全 batch
+        by_batch = {}
+        for row in results:
+            by_batch.setdefault(row['batch'], []).append(row)
+        safe_batches = []
+        batch_peak = {}
+        print()
+        for batch in sorted(by_batch, reverse=True):
+            rows = by_batch[batch]
+            ok_count = sum(r['status'] == 'ok' for r in rows)
+            peaks = [r['peak_mem_gb'] for r in rows if r.get('peak_mem_gb') is not None]
+            batch_peak[batch] = max(peaks) if peaks else None
+            if ok_count == len(rows):
+                safe_batches.append(batch)
+            print(f'[batch={batch}] ok={ok_count}/{len(rows)} '
+                  f'max_peak={batch_peak[batch]}GB statuses={[r["status"] for r in rows]}')
+
+        if args.batches:
+            recommended = max(safe_batches) if safe_batches else None
+            payload.update({
+                'safe_batches': safe_batches,
+                'recommended_batch': recommended,
+                'batch_max_peak_gb': batch_peak,
+                'note': 'safe_batches 仅当该 batch 下所有 checked_ids 都 ok 时才会列入',
+            })
+            print(f'[summary] 被扫描组={selected_ids}')
+            print(f'[summary] 全组通过的安全 batch={safe_batches if safe_batches else "无"}')
+            if recommended is not None:
+                print(f'[summary] 建议最高安全 batch={recommended}（所有被扫描组均通过）')
+            else:
+                print('[summary] 没有所有组都通过的 batch；请继续降低 batch 或检查显存')
 
     if args.json_out:
         out = Path(args.json_out)

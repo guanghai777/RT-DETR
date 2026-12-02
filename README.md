@@ -19,8 +19,8 @@
 - **正式实验模型配置**（4 类 / 9 类必须与数据 nc 一致）：
   - EPRI 四分类：`configs/experiments/method1-epri/models/`
     （基线 `M1-000-rtdetr-r18.yaml`、完整方法1 `M1-111-full.yaml`，以及 3 个单模块组）；
-  - power-defects 九分类：`configs/experiments/method1-power-defects/models/`
-    （`M1-000-rtdetr-r18-9cls.yaml`、`M1-111-full-9cls.yaml`）。
+  - power-defects 九分类：配置保留在 `configs/experiments/method1-power-defects/`，
+    但**当前实验暂停**（数据集暂未上传，暂不参与训练）。
   - **注意**：`ultralytics/cfg/models/rt-detr/rtdetr-r18.yaml` 和
     `improve/improve-method1.yaml` 仍是 7 类基配置，不能直接用于 4/9 类正式实验；
     `train.py` 会在启动前检查 model 与 data 的 `nc`，不一致直接报错。
@@ -47,7 +47,7 @@ rtdetr-improve/
 │   │   ├── EPRI_v11.yaml                       # EPRI 原始版
 │   │   └── IDID_v6i.yaml                       # IDID 5 类
 │   └── experiments/
-│       ├── server.env                          # ★ 服务器实测后填写 BATCH/WORKERS（七组统一）
+│       ├── server.env                          # ★ 最终 BATCH=16/WORKERS=4（EPRI 5 组统一；PD9 暂停）
 │       ├── server_check.sh                     # ★ 服务器训练前检查/显存扫描/冒烟
 │       ├── method1-epri/                       # ★ EPRI 四分类：5 组模型 + 清单 + 脚本
 │       └── method1-power-defects/              # ★ power-defects 九分类：基线/完整方法1 + 脚本
@@ -60,7 +60,7 @@ rtdetr-improve/
 ├── scripts/
 │   ├── setup_env.sh                            # 一键安装依赖
 │   ├── check_env.py                            # ★ 部署/训练前自检（可指定 model/data）
-│   ├── check_formal_models.py                  # ★ 七组模型加载/640 forward+backward/显存扫描
+│   ├── check_formal_models.py                  # ★ EPRI 5 组加载/640 forward+backward/显存扫描（--ids all 含 PD9）
 │   ├── check_experiment_configs.py             # ★ 清单 vs train.py/default.yaml 参数核对
 │   ├── check_method1_epri.py                   # EPRI 5 组模型构建/显存检查
 │   ├── repair_insulator_labels.py              # 旧 7 类标签修复
@@ -101,22 +101,19 @@ rtdetr-improve/
 
 ## 快速开始（框架与数据已就绪的机器）
 
-正式实验**优先沿用 0718 论文条件 batch=32、workers=4**，并已写入
-[`configs/experiments/server.env`](configs/experiments/server.env)。先跑服务器检查：
-七组显存检查 + 实际数据冒烟全部通过就直接采用 32/4，不再扫描其他 batch；
-只有 32 不稳定时才降 batch。
+当前正式范围是 **EPRI 5 组**；power-defects-9cls 实验暂停（数据集暂未上传）。
+最终统一值：**batch=16、workers=4**（AuToDL_3 实测：batch=32 时 3 组 OOM，
+batch=24 冒烟峰值 23.6G/24.5G 余量过小），已写入
+[`configs/experiments/server.env`](configs/experiments/server.env)。
 
 ```bash
-# 0) 数据集 + 模型 + 640 forward 自检（EPRI 与 power-defects 各一次）
+# 0) EPRI 数据集 + 模型 + 640 forward 自检
 python scripts/check_env.py --forward --deep
-python scripts/check_env.py \
-  --model configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml \
-  --data  configs/datasets/power-defects-9cls.yaml --forward --deep
 
-# 0b) 七组加载/nc + batch=32/workers=4 显存检查 + 七组 1 epoch 冒烟
+# 0b) EPRI 五组加载/nc + batch=16/workers=4 显存检查 + 五组 1 epoch 冒烟
 bash configs/experiments/server_check.sh
-# 全部通过 -> 采用 32/4；若失败，脚本会扫描 24/16/8/4 作为备用，
-# 再把统一值更新到 server.env 和两个 experiments.yaml。
+# 全部通过 -> 确认 16/4 可用；若失败，脚本会扫描 8/4 作为备用。
+# PD9 数据上传后，可加 --with-pd9 恢复七组检查。
 
 # 只做显存检查、不冒烟：
 # bash configs/experiments/server_check.sh --no-smoke
@@ -199,7 +196,7 @@ CUDA 扩展、自检清单与常见问题。
 | 脚本 | 用途 |
 | --- | --- |
 | `scripts/check_env.py` | 依赖/CUDA/数据/模型 nc/640 forward 自检（可指定 model/data） |
-| `scripts/check_formal_models.py` | 七组配置加载、nc、640 forward+backward、候选 batch 显存扫描 |
+| `scripts/check_formal_models.py` | EPRI 5 组（可选 PD9）加载、nc、640 forward+backward、候选 batch 显存扫描 |
 | `scripts/check_experiment_configs.py` | experiments.yaml 与 train.py/default.yaml 参数一致性核对 |
 | `scripts/check_method1_epri.py` | EPRI 5 组模型 Params/GFLOPs/显存检查 |
 | `val.py`（根目录） | 验证 + 论文指标表 |

@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 # 服务器训练前检查（不启动正式训练）
 #
-# 默认策略：优先沿用 0718 论文条件 batch=32、workers=4。
-#   1) 数据集 + 模型 640 forward 自检；
-#   2) 七组配置加载 / nc；
-#   3) 七组在 batch=32/workers=4 下做 640 forward+backward 显存检查；
-#   4) 七组各跑 1 epoch 实际数据冒烟训练；
-#   全部通过 -> 直接采用 batch=32、workers=4，不再扫描其他 batch。
-#   batch=32 显存或冒烟失败 -> 才扫描 24/16/8/4 作为备用，并提示修改 server.env。
+# 当前正式范围：EPRI 5 组（power-defects 实验暂停）。
+# 最终统一值：batch=16、workers=4（AuToDL_3 实测；32 OOM，24 冒烟余量过小）。
 #
-# 用法（项目根目录，先激活环境）:
-#   bash configs/experiments/server_check.sh              # 默认 32/4 + 七组冒烟
-#   bash configs/experiments/server_check.sh --no-smoke   # 只做显存检查，不冒烟
-#   bash configs/experiments/server_check.sh --sweep      # 强制候选 batch 扫描
+# 流程:
+#   1) EPRI 数据集 + 模型 640 forward 自检；
+#   2) EPRI 五组配置加载 / nc；
+#   3) 五组在 batch=16/workers=4 下做 640 forward+backward 显存检查；
+#   4) 五组各跑 1 epoch 实际数据冒烟训练；
+#   全部通过 -> 确认 16/4 可用，不扫描其他 batch。
+#   若失败 -> 才扫描 8/4 作为备用。
+#
+# 用法:
+#   bash configs/experiments/server_check.sh
+#   bash configs/experiments/server_check.sh --no-smoke
+#   bash configs/experiments/server_check.sh --sweep
+#   bash configs/experiments/server_check.sh --with-pd9   # PD9 数据上传后再启用
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -26,54 +30,66 @@ if [[ -f "$SERVER_ENV" ]]; then
     # shellcheck disable=SC1090
     source "$SERVER_ENV"
 fi
-# 正式实验优先 32/4；server.env 或环境变量可覆盖
-BATCH="${ENV_BATCH:-${BATCH:-32}}"
+BATCH="${ENV_BATCH:-${BATCH:-16}}"
 WORKERS="${ENV_WORKERS:-${WORKERS:-4}}"
 DEVICE="${ENV_DEVICE:-${DEVICE:-0}}"
 
 SMOKE=1
 FORCE_SWEEP=0
+INCLUDE_PD9=0
 for arg in "$@"; do
     case "$arg" in
         --no-smoke) SMOKE=0 ;;
         --sweep) FORCE_SWEEP=1 ;;
         --smoke) SMOKE=1 ;;
+        --with-pd9) INCLUDE_PD9=1 ;;
         *) echo "unknown option: $arg" >&2; exit 2 ;;
     esac
 done
 
+if [[ "$INCLUDE_PD9" == "1" ]]; then
+    SCOPE="all"
+    SCOPE_LABEL="EPRI 5 组 + PD9 2 组"
+else
+    SCOPE="epri"
+    SCOPE_LABEL="EPRI 5 组"
+fi
+
 mkdir -p runs/server-check runs/logs
 
-if [[ "$FORCE_SWEEP" == "1" || -z "$BATCH" || -z "$WORKERS" ]]; then
-    echo ">>> 候选 batch 扫描（备用模式）"
+if [[ "$FORCE_SWEEP" == "1" ]]; then
+    echo ">>> 强制候选 batch 扫描（$SCOPE_LABEL）"
     "$PYTHON" scripts/check_formal_models.py \
-        --batches 24 16 8 4 --device "$DEVICE" \
+        --batches 24 16 8 4 --sweep-ids "$SCOPE" --device "$DEVICE" \
         --json-out runs/server-check/batch-sweep.json
-    echo ">>> 扫描完成：safe_batches 要求该 batch 下七组全部 ok。"
-    echo "    选择后写入 configs/experiments/server.env 与两个 experiments.yaml。"
+    echo ">>> 扫描完成：safe_batches 要求该 batch 下所有被扫描组都 ok。"
     exit 0
 fi
 
-echo ">>> 1/4 数据集 + 模型 640 forward（EPRI / power-defects）"
+echo ">>> 1/4 EPRI 数据集 + 模型 640 forward"
 "$PYTHON" scripts/check_env.py \
     --model configs/experiments/method1-epri/models/M1-111-full.yaml \
     --data configs/datasets/EPRI_v11_mirror4.yaml \
     --forward --deep --device "$DEVICE"
-"$PYTHON" scripts/check_env.py \
-    --model configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml \
-    --data configs/datasets/power-defects-9cls.yaml \
-    --forward --deep --device "$DEVICE"
 
-echo ">>> 2/4 七组配置加载 / nc"
-"$PYTHON" scripts/check_formal_models.py --no-backward
+if [[ "$INCLUDE_PD9" == "1" ]]; then
+    echo ">>> 1b/4 power-defects 数据集 + 模型 640 forward"
+    "$PYTHON" scripts/check_env.py \
+        --model configs/experiments/method1-power-defects/models/M1-111-full-9cls.yaml \
+        --data configs/datasets/power-defects-9cls.yaml \
+        --forward --deep --device "$DEVICE"
+fi
 
-echo ">>> 3/4 七组在 batch=$BATCH workers=$WORKERS 下 forward/backward"
+echo ">>> 2/4 $SCOPE_LABEL 加载 / nc"
+"$PYTHON" scripts/check_formal_models.py --no-backward --ids "$SCOPE"
+
+echo ">>> 3/4 $SCOPE_LABEL 在 batch=$BATCH workers=$WORKERS 下 forward/backward"
 if ! "$PYTHON" scripts/check_formal_models.py \
-        --batch "$BATCH" --device "$DEVICE" \
+        --batch "$BATCH" --ids "$SCOPE" --device "$DEVICE" \
         --json-out "runs/server-check/models-b${BATCH}.json"; then
     echo ">>> batch=$BATCH 显存检查未通过；进入备用 batch 扫描"
     "$PYTHON" scripts/check_formal_models.py \
-        --batches 24 16 8 4 --device "$DEVICE" \
+        --batches 8 4 --sweep-ids "$SCOPE" --device "$DEVICE" \
         --json-out runs/server-check/batch-sweep.json
     echo ">>> 请根据 safe_batches 选择统一值，更新 server.env 和 experiments.yaml 后重跑。"
     exit 1
@@ -85,8 +101,11 @@ if [[ "$SMOKE" == "0" ]]; then
     exit 0
 fi
 
-echo ">>> 4/4 七组实际数据 1 epoch 冒烟训练（batch=$BATCH workers=$WORKERS）"
-SMOKE_IDS=("M1-000" "M1-100" "M1-010" "M1-001" "M1-111" "PD9-M1-000" "PD9-M1-111")
+echo ">>> 4/4 实际数据 1 epoch 冒烟训练（$SCOPE_LABEL, batch=$BATCH workers=$WORKERS）"
+SMOKE_IDS=("M1-000" "M1-100" "M1-010" "M1-001" "M1-111")
+if [[ "$INCLUDE_PD9" == "1" ]]; then
+    SMOKE_IDS+=("PD9-M1-000" "PD9-M1-111")
+fi
 SMOKE_OK=1
 for id in "${SMOKE_IDS[@]}"; do
     case "$id" in
@@ -116,19 +135,19 @@ for id in "${SMOKE_IDS[@]}"; do
         --seed 0 --patience 0 --no-amp --deterministic \
         --name "smoke_server_$id" 2>&1 | tee "runs/logs/smoke_server_$id.log"; then
         SMOKE_OK=0
-        echo ">>> smoke [$id] 失败，停止七组冒烟"
+        echo ">>> smoke [$id] 失败，停止冒烟"
         break
     fi
 done
 
 if [[ "$SMOKE_OK" == "1" ]]; then
-    echo ">>> 全部通过：采用 batch=$BATCH workers=$WORKERS，无需扫描其他 batch。"
+    echo ">>> 全部通过：确认 batch=$BATCH workers=$WORKERS 可用于正式实验。"
     exit 0
 fi
 
 echo ">>> batch=$BATCH 实际数据冒烟未通过；进入备用 batch 扫描"
 "$PYTHON" scripts/check_formal_models.py \
-    --batches 24 16 8 4 --device "$DEVICE" \
+    --batches 8 4 --sweep-ids "$SCOPE" --device "$DEVICE" \
     --json-out runs/server-check/batch-sweep.json
 echo ">>> 请根据 safe_batches 选择统一值，更新 server.env 和 experiments.yaml 后重跑。"
 exit 1
