@@ -65,6 +65,8 @@ def build_parser():
     parser.add_argument('--close-mosaic', type=int, default=0)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--patience', type=int, default=0, help='0 表示不早停')
+    parser.add_argument('--val-period', type=int, default=1,
+                        help='每 N 轮验证一次并更新 best.pt；最终轮总是验证')
     parser.add_argument('--amp', action=argparse.BooleanOptionalAction, default=False,
                         help='默认关闭（RT-DETR AMP 容易 NaN）')
     parser.add_argument('--deterministic', action=argparse.BooleanOptionalAction, default=True)
@@ -189,8 +191,8 @@ if __name__ == '__main__':
               f'optimizer={args.optimizer}, lr0={args.lr0}, wd={args.weight_decay}, '
               f'lrf={args.lrf}, momentum={args.momentum}, warmup={args.warmup_epochs} iters, '
               f'warmup_bias_lr={args.warmup_bias_lr}, cos_lr={args.cos_lr}, close_mosaic={args.close_mosaic}, '
-              f'seed={args.seed}, amp={args.amp}, deterministic={args.deterministic}, '
-              f'workers={args.workers}, name={args.name}')
+              f'val_period={args.val_period}, seed={args.seed}, amp={args.amp}, '
+              f'deterministic={args.deterministic}, workers={args.workers}, name={args.name}')
         raise SystemExit(0)
 
     # 现版本保存的权重是 fp32（旧版为 fp16，fp16 在 val 时可能出现精度为 0 的问题）
@@ -213,6 +215,7 @@ if __name__ == '__main__':
         close_mosaic=args.close_mosaic,
         seed=args.seed,
         patience=args.patience,
+        val_period=args.val_period,
         amp=args.amp,
         deterministic=args.deterministic,
         fraction=args.fraction,
