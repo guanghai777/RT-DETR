@@ -25,12 +25,22 @@
 | `duplicate-analysis.json` | 重复分析汇总（含簇统计） |
 | `annotation-review.md` | 标注抽样目视复核记录 |
 | `EPRI_v11_mirror4-report.json` | EPRI v11 四倍镜像增强数据集统计与校验 |
+| `EPRI_v11_mirror4-quality-audit-2026-12-06.md` | 当前 mirror4 全量质量审计、官方 403 实例差异、88 张测试图视觉复核与泄漏证据 |
+| `EPRI_v11_mirror4-quality-summary-2026-12-06.json` | 本轮类别计数、配置、重复候选及审计结论摘要 |
+| `EPRI_v11_mirror4-visual-findings-2026-12-06.json` | 助手视觉发现与证据等级，全部疑似项仅标记，不改标签 |
 | `IDID_v6i-split-leakage.md` | IDID_v6i 跨 split 同图/同场景泄漏分析 |
 | `IDID_v6i-cross-split-duplicates.csv` | IDID_v6i 逐文件重复对照（同图 + 同场景） |
 | `IDID_v6i-valid-clean.txt` | IDID_v6i 无泄漏 valid 清单（82 张） |
 | `../数据集质量审查报告.md` | 最终报告 |
 
 ## 复现命令
+
+2026年12月6日 mirror4 完整审计入口：
+[`EPRI_v11_mirror4-quality-audit-2026-12-06.md`](EPRI_v11_mirror4-quality-audit-2026-12-06.md)。
+全部测试图册与 CSV 保存在
+[`runs/dataset-audit/EPRI_v11_mirror4_2026-12-06/index.html`](../../runs/dataset-audit/EPRI_v11_mirror4_2026-12-06/index.html)。
+本轮含 88 张测试图逐图视觉复核、原图与带框图、109 个整串局部，
+以及 39 个问题或泄漏关联文件清单；完整复现命令见报告。
 
 环境：`/home/pan/miniconda3/envs/mujoco310/bin/python`（Pillow、PyYAML、NumPy、Matplotlib；不含 ultralytics/timm/einops）。
 

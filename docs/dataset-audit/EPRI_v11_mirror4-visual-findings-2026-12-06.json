@@ -1,0 +1,40 @@
+{
+  "review_date": "2026-12-06",
+  "reviewer": "Codex assistant visual review; not a domain-expert gold standard",
+  "coverage": "All 88 test images in test_01.jpg through test_22.jpg; selected raw and annotated high-resolution crops; all 62 cross-split perceptual candidates and all 13 SIFT candidates",
+  "default_test_verdict": "已逐图查看全图标注；本轮未见可确认的明显问题，不等同于专家验收或无漏标保证。",
+  "test_findings": [
+    {"id": 2, "priority": "P1", "kind": "class_conflict", "lines": [3,4,5,6], "certainty": "框重叠事实确定，类别取舍待复核", "note": "同两片伞裙分别被 flash #3/#4 和 good #5/#6 重复覆盖，IoU 0.846/0.874。需确认其正确状态；不应以格式合法认定语义一致。"},
+    {"id": 5, "priority": "P1", "kind": "class_conflict", "lines": [3,4,5,6,7,8,9,10,11,12,13,15,16,17], "certainty": "框重叠事实确定，类别取舍待复核", "note": "7 对 flash/good 框覆盖同片伞裙，IoU 0.771–0.958；不是 string 与子框的正常层级重叠。"},
+    {"id": 6, "priority": "P1", "kind": "class_conflict", "lines": [3,4,6,9], "certainty": "框重叠事实确定，类别取舍待复核", "note": "flash #3/#4 与 good #6/#9 覆盖同片伞裙，IoU 0.781/0.728。"},
+    {"id": 7, "priority": "P1", "kind": "class_conflict", "lines": [3,4,5,6,8,9], "certainty": "框重叠事实确定，类别取舍待复核", "note": "3 对 flash/good 框覆盖同片伞裙，IoU 0.853–0.914。"},
+    {"id": 12, "priority": "P1", "kind": "duplicate_object_annotation", "lines": [3,15], "certainty": "高置信重复目标", "note": "最底部同一片 good 同时标为 #3 和 #15，IoU 0.813；两行数值并非完全相同，因此普通重复行检查无法检出。"},
+    {"id": 23, "priority": "P0", "kind": "train_test_same_photo", "lines": [], "certainty": "已确认同一照片", "note": "与 train/img_296 为同一照片，仅 JPEG 重编码差异；训练集另含该照片的 h/v/d 镜像。对应本地 IDID 原图 170810.JPG。"},
+    {"id": 26, "priority": "P1", "kind": "missing_disc_annotations", "lines": [1,2], "certainty": "明显漏标候选", "note": "整串只有 string #1 与最底部 good #2；上方多片清晰可见的瓷伞裙没有任何 broken/flash/good 框。实际状态逐片待专家判定。"},
+    {"id": 27, "priority": "P1", "kind": "missing_disc_annotations", "lines": [1,2], "certainty": "明显漏标候选", "note": "顶部第一片及 broken #2 下方两片清晰伞裙没有子框；不能把已标整串框当作单盘标注完整。"},
+    {"id": 30, "priority": "P1", "kind": "class_conflict", "lines": [3,5,6,8,10,11], "certainty": "框重叠事实确定，类别取舍待复核", "note": "3 对 flash/good 框覆盖同片伞裙，IoU 0.738–0.854。"},
+    {"id": 35, "priority": "P2", "kind": "bbox_granularity", "lines": [2], "certainty": "框选口径差异候选", "note": "broken #2 主要框住缺失后的局部残件，原图 137×82 px，640 输入短边 14.26 px；与许多 broken 的整片框口径不同。需统一框整片还是可见残件。"},
+    {"id": 39, "priority": "P1", "kind": "duplicate_or_inconsistent_bbox", "lines": [5,6], "certainty": "疑似重复及边界不一致", "note": "good #5 为较窄上缘框，good #6 又覆盖同位置的完整伞裙，疑似同片重复；应检查两框对应对象及边界。与相邻 broken #2 的透视重叠需区分。"},
+    {"id": 46, "priority": "P2", "kind": "annotation_scope", "lines": [2], "certainty": "疑似漏标或范围规则差异", "note": "左侧斜向盘形串有 string #2，但可见多片盘没有 good/缺陷子框；需核实是否属于瓷盘标注范围。聚合物长棒的细小伞裙不能按此规则机械补标。"},
+    {"id": 47, "priority": "P2", "kind": "annotation_scope", "lines": [2], "certainty": "疑似漏标或范围规则差异", "note": "上方斜向盘形串 string #2 没有任何单盘子框；与 img_41 等斜串逐盘标注的范围不一致，材质及截断纳入规则待确认。"},
+    {"id": 48, "priority": "P2", "kind": "annotation_scope", "lines": [1], "certainty": "疑似漏标或范围规则差异", "note": "上方斜向盘形串 string #1 没有任何单盘子框；需确认材质和边缘截断对象纳入规则。"},
+    {"id": 51, "priority": "P2", "kind": "background_annotation_scope", "lines": [], "certainty": "范围规则待明确", "note": "前景盘形串逐盘标注，背景另有可辨但失焦的盘形串未标；需明确背景和失焦目标是否忽略，不能直接断言所有背景均应补标。"},
+    {"id": 54, "priority": "P2", "kind": "truncated_background_scope", "lines": [], "certainty": "范围规则待明确", "note": "右下方另一串红色瓷盘部分入镜，但没有 string 或子框；与 img_53 边缘局部串仍标 string 的做法需要统一。"},
+    {"id": 61, "priority": "P2", "kind": "truncated_disc_scope", "lines": [1], "certainty": "截断规则待明确", "note": "图像上边缘可见部分伞裙没有单盘框；其他图片存在截断 good 框。需统一截断比例阈值，不能由此自动补标。"},
+    {"id": 66, "priority": "P2", "kind": "blur_and_localization", "lines": [2,3,4], "certainty": "低可辨性", "note": "图像失焦，broken #2/#3/#4 缺口与盘片边界辨认困难；需使用原分辨率复核其框是否覆盖同一片完整目标。"},
+    {"id": 69, "priority": "P2", "kind": "truncated_disc_scope", "lines": [2], "certainty": "截断规则待明确", "note": "右下边缘另一局部串有 string #2，但未逐盘标注；与主串的标注范围和其他截断图的处理需统一。"},
+    {"id": 76, "priority": "P2", "kind": "parent_bbox_consistency", "lines": [2,20], "certainty": "几何事实确定，修改需求待复核", "note": "左串末端 good #20 只有 72.2% 面积落入最佳 string 父框；父框边界与子框边界口径不一致。父子包含仅作复核提示，非 YOLO 格式错误。"},
+    {"id": 81, "priority": "P2", "kind": "ambiguous_defect_class", "lines": [2], "certainty": "待专家复核", "note": "broken #2 对应盘片外缘仅有很小缺口，失焦与草叶遮挡降低可辨性；需核实是破损、遮挡还是正常轮廓，不自动改为 good。"},
+    {"id": 83, "priority": "P1", "kind": "missing_disc_annotations", "lines": [1,16], "certainty": "明显漏标候选", "note": "good #16 下方最后一片清晰可见伞裙位于 string #1 内，却没有单盘框；原图与标注对照可直接定位。"},
+    {"id": 86, "priority": "P2", "kind": "parent_bbox_and_visibility", "lines": [1,2,3,13], "certainty": "几何事实确定，类别待复核", "note": "底部 good #13 只有 79.6% 面积落入 string #1，父框偏紧；图像失焦且白盘过曝，broken #2/#3 的细节也需专家复核。"},
+    {"id": 87, "priority": "P2", "kind": "broken_flash_ambiguity", "lines": [2], "certainty": "待专家复核", "note": "broken #2 主要表现为白色圆形斑块，未见与 img_88 同样明确的外缘缺失；需区分釉面闪络损伤、壳破损及反光，不自动改标签。"}
+  ],
+  "additional_findings": [
+    {"split": "valid", "image_prefix": "img_328_", "priority": "P1", "kind": "pathologically_tiny_bbox", "lines": [3], "certainty": "尺寸与位置事实确定，疑似误点", "note": "broken #3 原图仅 2×2 px，位于串顶连接处，不能对应可辨的独立盘片，640 拉伸后约 0.232×0.348 px。归一化数值合法，仍应优先检查是否误点残框。"}
+  ],
+  "confirmed_cross_scene_pairs": [
+    {"split_a": "train", "prefix_a": "img_280_", "split_b": "valid", "prefix_b": "img_279_", "status": "same_scene_high_confidence", "evidence": "SIFT 13 RANSAC 内点；同一串的上段与下段，结合另外两条跨集合关系判定同场景；不声称同一照片。", "visualization": "duplicates/sift_09.jpg"},
+    {"split_a": "train", "prefix_a": "img_280_", "split_b": "valid", "prefix_b": "img_316_", "status": "same_scene_high_confidence", "evidence": "SIFT 39 RANSAC 内点，内点率 88.6%；塔架、串顶部釉面斑纹及背景对应，同场景不同尺度/视角。", "visualization": "duplicates/sift_10.jpg"},
+    {"split_a": "train", "prefix_a": "img_283_", "split_b": "valid", "prefix_b": "img_279_", "status": "same_scene_high_confidence", "evidence": "SIFT 24 RANSAC 内点；连续盘片斑纹及串底部接线对应，同场景不同取景。", "visualization": "duplicates/sift_11.jpg"}
+  ]
+}
