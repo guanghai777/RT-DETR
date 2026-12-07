@@ -1,0 +1,23 @@
+# X-AnyLabeling 自定义模型配置：power-defects 9 类完整模型
+#
+# 权重来源：runs/legacy-9cls/baseline/train-exp/weights/best.pt
+# 训练数据：power-defects-9cls（9 类，RT-DETR r18 基线）
+# 导出：完整的 9 类输出，output0 = 1x300x13（4 个归一化 cxcywh + 9 类分数）
+# 注意：必须用 type: rtdetr（u_rtdetr 在 NumPy 2.x 下会报错）。
+
+type: rtdetr
+name: power-defects-9cls
+display_name: Power defects 9cls
+model_path: /home/pan/project/rtdetr-improve/weights/xanylabeling/power-defects-9cls-rtdetr-r18.onnx
+conf_threshold: 0.35
+
+classes:
+  - insulator
+  - insulator_stringdrop
+  - insulator_breakage
+  - insulator_flashover
+  - damper
+  - damper_defect
+  - nest
+  - junyahuan
+  - junyahuanqingxie

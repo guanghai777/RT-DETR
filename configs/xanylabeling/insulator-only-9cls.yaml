@@ -1,0 +1,18 @@
+# X-AnyLabeling：用 9 类数据集训练的模型，只输出 insulator
+#
+# 来源：runs/legacy-9cls/baseline（power-defects-9cls，9 类，RT-DETR r18）
+# 只保留第 0 类 insulator 的分数，输出维度 1x300x5。
+#
+# 在 insulator-5cls-fixed 的 test 划分（220 张）上实测：
+#   本配置（9 类派生）：AP50 0.7843，conf 0.35 时 P 0.667 / R 0.871
+#   7 类派生模型      ：AP50 0.9988，conf 0.35 时 P 0.954 / R 1.000
+# 9 类模型误检明显更多，仅在确实需要时使用；conf 默认提高到 0.5。
+
+type: rtdetr
+name: insulator-only-9cls-preannotate
+display_name: Insulator only 9cls (pre-annotate)
+model_path: /home/pan/project/rtdetr-improve/weights/xanylabeling/insulator-only-9cls-rtdetr-r18.onnx
+conf_threshold: 0.5
+
+classes:
+  - insulator

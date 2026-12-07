@@ -1,0 +1,35 @@
+# X-AnyLabeling 自定义模型配置：7 类绝缘子 RT-DETR（预标注用）
+#
+# 模型来源：旧项目 RTDETR-20260410 的 rtdetr-r18 基线
+#   shuju2jizhun/train/exp/weights/best.pt
+# 训练数据：旧 7 类绝缘子数据集（与 insulator-5cls-fixed 同源；
+#   5 类数据是它的子集，去掉 110_two_hight_glass 和 Polyme_Dirty）
+# 导出命令（onnx 1.17，输出 IR 8 / opset 17，onnxruntime 可直接加载）：
+#   PYTHONNOUSERSITE=1 TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 \
+#     python export.py --weights <best.pt> --format onnx
+#
+# 注意：用 type: rtdetr，不要用 u_rtdetr。
+# X-AnyLabeling 4.3.4 的 u_rtdetr 在 NumPy 2.x 下会报
+#   "only 0-dimensional arrays can be converted to Python scalars"
+# （postprocess_rtdetr 返回 (N,1) 数组，create_rectangle_shape 里 int(class_id) 失败）。
+# rtdetr 通道输出标量，已验证可以正常推理。
+#
+# classes 必须与模型输出维度一致（7 类），不能只写 5 类。
+# rtdetr 通道不读 filter_classes，需要在 GUI 的 Classes 过滤器里
+# 取消勾选 110_two_hight_glass 和 Polyme_Dirty。
+
+type: rtdetr
+name: insulator-7cls-preannotate
+display_name: Insulator 7cls (pre-annotate)
+model_path: /home/pan/project/rtdetr-improve/weights/xanylabeling/insulator-7cls-rtdetr-r18.onnx
+conf_threshold: 0.35
+
+classes:
+  - insulator
+  - 110_two_hight_glass
+  - broken_disc
+  - Glass_Dirty
+  - Glass_Loss
+  - pollution-flashover
+  - Polyme_Dirty
+

@@ -1,0 +1,18 @@
+# X-AnyLabeling 自定义模型配置：只检测整只绝缘子
+#
+# 由旧项目 7 类绝缘子 RT-DETR 基线（shuju2jizhun best.pt）派生：
+# 保留原模型输出中的 box 列和 insulator（第 0 类）分数，输出维度 1x300x5。
+# 权重文件：weights/xanylabeling/insulator-only-rtdetr-r18.onnx
+#
+# 用途：只需要把完整绝缘子框出来的场景；不会再输出缺陷类。
+# 注意：必须用 type: rtdetr，不能用 u_rtdetr（后者在 NumPy 2.x 下有
+#   "only 0-dimensional arrays..." 报错）。
+
+type: rtdetr
+name: insulator-only-preannotate
+display_name: Insulator only (pre-annotate)
+model_path: /home/pan/project/rtdetr-improve/weights/xanylabeling/insulator-only-rtdetr-r18.onnx
+conf_threshold: 0.35
+
+classes:
+  - insulator
