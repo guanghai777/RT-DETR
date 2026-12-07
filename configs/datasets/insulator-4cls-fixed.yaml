@@ -1,0 +1,26 @@
+# 修复后的 4 类绝缘子派生数据集（从 5 类数据去掉 Glass_Loss）
+#
+# 由 scripts/make_insulator_4cls.py 从 datasets/insulator-5cls-fixed 生成：
+#   python scripts/make_insulator_4cls.py
+#
+# 实体数据：datasets/insulator-4cls-fixed
+# 规模：2,030 张图 / 5,871 个对象
+#   train 1,603 / val 222 / test 205（物理目录名）
+# 丢弃：Glass_Loss 类（原 id=3）及其 145 张只含该类的图片
+#   train 101 / val 29 / test 15；没有图片同时含 Glass_Loss 和其它类
+# 重映射：原 pollution-flashover id=4 -> 3
+# split 采用直观映射：val -> images/val、test -> images/test
+#
+# 本文件不写 `path`，Ultralytics 以本 yaml 所在目录为基准解析相对路径。
+
+train: ../../datasets/insulator-4cls-fixed/images/train
+val: ../../datasets/insulator-4cls-fixed/images/val
+test: ../../datasets/insulator-4cls-fixed/images/test
+
+nc: 4
+names: [
+  'insulator',
+  'broken_disc',
+  'Glass_Dirty',
+  'pollution-flashover',
+]

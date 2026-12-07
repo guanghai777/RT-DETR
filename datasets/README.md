@@ -25,6 +25,7 @@
 | `datasets/insulator` | `/home/pan/datasets/insulator`（软链接） | 7 | 2,828 | [`insulator.yaml`](../configs/datasets/insulator.yaml) |
 | `datasets/insulator-7cls-fixed` | 项目内派生产物 | 7 | 2,828 | [`insulator-7cls-fixed.yaml`](../configs/datasets/insulator-7cls-fixed.yaml) |
 | `datasets/insulator-5cls-fixed` | 项目内派生产物 | 5 | 2,175 | [`insulator-5cls-fixed.yaml`](../configs/datasets/insulator-5cls-fixed.yaml) |
+| `datasets/insulator-4cls-fixed` | 项目内派生产物 | 4 | 2,030 | [`insulator-4cls-fixed.yaml`](../configs/datasets/insulator-4cls-fixed.yaml) |
 | `datasets/power-defects-9cls` | `/home/pan/datasets/power-defects-9cls`（软链接） | 9 | 7,972 | [`power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml) |
 | `datasets/EPRI_v11` | 项目内真实目录 | 4 | 488 | [`EPRI_v11.yaml`](../configs/datasets/EPRI_v11.yaml) |
 | `datasets/EPRI_v11_mirror4` | 项目内派生产物 | 4 | 1,388（train 1,200 / valid 100 / test 88） | [`EPRI_v11_mirror4.yaml`](../configs/datasets/EPRI_v11_mirror4.yaml) |
@@ -93,6 +94,25 @@ python scripts/repair_insulator_labels.py --classes 5 --apply
 - 丢弃：只含 `110_two_hight_glass` / `Polyme_Dirty` 的 653 张图整体丢弃；
 - split：train 1,704 / val 251 / test 220；
 - 未添加 `insulator` 父框。
+
+### 1.3 修复后的 4 类派生数据集
+
+在 5 类基础上去掉 `Glass_Loss`，由
+[`scripts/make_insulator_4cls.py`](../scripts/make_insulator_4cls.py) 生成：
+
+```bash
+python scripts/make_insulator_4cls.py
+```
+
+- 输出：`datasets/insulator-4cls-fixed/`
+- 配置：[`configs/datasets/insulator-4cls-fixed.yaml`](../configs/datasets/insulator-4cls-fixed.yaml)
+- 规模：2,030 张图 / 5,871 个对象；
+- 类别：`insulator`、`broken_disc`、`Glass_Dirty`、`pollution-flashover`；
+- 重映射：原 `pollution-flashover` 4 → 3；
+- 丢弃：只含 `Glass_Loss` 的 145 张图（train 101 / val 29 / test 15），
+  没有图片同时含 `Glass_Loss` 和其它类；
+- split：train 1,603 / val 222 / test 205；
+- split 采用直观映射：`val -> images/val`、`test -> images/test`。
 
 ---
 
