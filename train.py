@@ -1,5 +1,6 @@
 import argparse
 import warnings
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -31,6 +32,45 @@ FORMAL_ARGS = {
     'cos_lr': False,
     'close_mosaic': 0,
 }
+
+
+def _fmt_hms(seconds):
+    seconds = max(0, int(seconds))
+    hours, rem = divmod(seconds, 3600)
+    minutes, secs = divmod(rem, 60)
+    return f'{hours}:{minutes:02d}:{secs:02d}'
+
+
+_ETA_STATE = {'sum': 0.0, 'n': 0, 'last_epoch': None}
+
+
+def _log_epoch_eta(trainer):
+    """在每个 epoch 结束后打印本轮耗时、已用时间、剩余时间和预计完成时间。
+
+    用当前进程内已完成的 epoch 平均耗时估算；续训后不会因为
+    train_time_start 重置而把剩余时间算错。
+    """
+    # final_eval 会对最后一个 epoch 再触发一次 on_fit_epoch_end，这里避免重复打印
+    if _ETA_STATE['last_epoch'] == trainer.epoch:
+        return
+    _ETA_STATE['last_epoch'] = trainer.epoch
+
+    done = trainer.epoch + 1
+    total = trainer.epochs
+    epoch_time = trainer.epoch_time or 0.0
+    if epoch_time > 0:
+        _ETA_STATE['sum'] += epoch_time
+        _ETA_STATE['n'] += 1
+    avg_epoch = _ETA_STATE['sum'] / _ETA_STATE['n'] if _ETA_STATE['n'] else 0.0
+    used_est = avg_epoch * done
+    remaining = avg_epoch * max(0, total - done)
+    eta = datetime.now() + timedelta(seconds=remaining)
+    print(
+        f'[ETA] epoch {done}/{total} | 本轮 {epoch_time:.1f}s | 平均 {avg_epoch:.1f}s | '
+        f'已用约 {_fmt_hms(used_est)} | 剩余约 {_fmt_hms(remaining)} | '
+        f'预计完成 {eta:%Y-%m-%d %H:%M:%S}',
+        flush=True,
+    )
 
 
 def build_parser():
@@ -182,6 +222,10 @@ if __name__ == '__main__':
         print(f'[train] model={args.model}')
         print(f'[train] data={args.data}')
         model = RTDETR(args.model)
+
+    # 每个 epoch 结束后打印本轮耗时与剩余 ETA（写入训练日志）
+    model.add_callback('on_fit_epoch_end', _log_epoch_eta)
+    _ETA_STATE.update({'sum': 0.0, 'n': 0, 'last_epoch': None})
 
     if args.dry_run:
         decoder = model.model.model[-1]
