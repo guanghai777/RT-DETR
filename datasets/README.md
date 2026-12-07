@@ -26,6 +26,7 @@
 | `datasets/insulator-7cls-fixed` | 项目内派生产物 | 7 | 2,828 | [`insulator-7cls-fixed.yaml`](../configs/datasets/insulator-7cls-fixed.yaml) |
 | `datasets/insulator-5cls-fixed` | 项目内派生产物 | 5 | 2,175 | [`insulator-5cls-fixed.yaml`](../configs/datasets/insulator-5cls-fixed.yaml) |
 | `datasets/insulator-4cls-fixed` | 项目内派生产物 | 4 | 2,030 | [`insulator-4cls-fixed.yaml`](../configs/datasets/insulator-4cls-fixed.yaml) |
+| `datasets/insulator-4cls-no-glassdirty` | 项目内派生产物 | 4 | 1,743 | [`insulator-4cls-no-glassdirty.yaml`](../configs/datasets/insulator-4cls-no-glassdirty.yaml) |
 | `datasets/power-defects-9cls` | `/home/pan/datasets/power-defects-9cls`（软链接） | 9 | 7,972 | [`power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml) |
 | `datasets/EPRI_v11` | 项目内真实目录 | 4 | 488 | [`EPRI_v11.yaml`](../configs/datasets/EPRI_v11.yaml) |
 | `datasets/EPRI_v11_mirror4` | 项目内派生产物 | 4 | 1,388（train 1,200 / valid 100 / test 88） | [`EPRI_v11_mirror4.yaml`](../configs/datasets/EPRI_v11_mirror4.yaml) |
@@ -113,6 +114,27 @@ python scripts/make_insulator_4cls.py
   没有图片同时含 `Glass_Loss` 和其它类；
 - split：train 1,603 / val 222 / test 205；
 - split 采用直观映射：`val -> images/val`、`test -> images/test`。
+
+### 1.4 修复后的 4 类派生数据集（去掉 Glass_Dirty）
+
+在 5 类基础上去掉 `Glass_Dirty`，保留 `Glass_Loss`，由
+[`scripts/make_insulator_4cls.py`](../scripts/make_insulator_4cls.py) 生成：
+
+```bash
+python scripts/make_insulator_4cls.py --drop Glass_Dirty \
+  --dst datasets/insulator-4cls-no-glassdirty --force
+```
+
+- 输出：`datasets/insulator-4cls-no-glassdirty/`
+- 配置：[`configs/datasets/insulator-4cls-no-glassdirty.yaml`](../configs/datasets/insulator-4cls-no-glassdirty.yaml)
+- 规模：1,743 张图 / 5,541 个对象；
+- 类别：`insulator`、`broken_disc`、`Glass_Loss`、`pollution-flashover`；
+- 重映射：原 `Glass_Loss` 3 → 2，`pollution-flashover` 4 → 3；
+- 丢弃：只含 `Glass_Dirty` 的 432 张图（train 307 / val 79 / test 46），
+  没有图片同时含 `Glass_Dirty` 和其它类；
+- split：train 1,397 / val 172 / test 174；
+- split 采用直观映射：`val -> images/val`、`test -> images/test`；
+- 与 1.3 的区别：本数据集保留 `Glass_Loss`，1.3 去掉 `Glass_Loss`、保留 `Glass_Dirty`。
 
 ---
 

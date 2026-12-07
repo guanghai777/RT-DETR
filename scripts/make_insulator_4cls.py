@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""从 5 类绝缘子数据集派生 4 类数据集（去掉 Glass_Loss）。
+"""从 5 类绝缘子数据集派生 4 类数据集（默认去掉 Glass_Loss）。
 
 规则：
-  - 删除 class 3 (Glass_Loss) 的标注行；
-  - 原 class 4 (pollution-flashover) 重映射为 class 3；
-  - 过滤后没有剩余标注的图片整体丢弃（Glass_Loss-only 图片），
+  - 删除 --drop 指定类别的标注行（默认 Glass_Loss）；
+  - 其余类别保持相对顺序，重新编号 0..n-1；
+  - 过滤后没有剩余标注的图片整体丢弃（只含被删类别的图片），
     避免它们作为空标签背景图参与训练；
   - 保留原 split 目录结构（train/val/test）。
 
 用法：
   python scripts/make_insulator_4cls.py
-  python scripts/make_insulator_4cls.py --src datasets/insulator-5cls-fixed \
-      --dst datasets/insulator-4cls-fixed --force
+  python scripts/make_insulator_4cls.py --drop Glass_Dirty \
+      --src datasets/insulator-5cls-fixed \
+      --dst datasets/insulator-4cls-no-glassdirty --force
 """
 import argparse
 import shutil
@@ -20,7 +21,7 @@ from pathlib import Path
 
 SRC_DEFAULT = Path("datasets/insulator-5cls-fixed")
 DST_DEFAULT = Path("datasets/insulator-4cls-fixed")
-DROP_NAME = "Glass_Loss"
+DROP_DEFAULT = "Glass_Loss"
 SPLITS = ("train", "val", "test")
 IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
@@ -35,8 +36,8 @@ def read_names(src: Path):
     if not m:
         raise ValueError(f"无法从 {yaml_path} 解析 names")
     names = [x.strip().strip("'\"") for x in m.group(1).split(",") if x.strip()]
-    if len(names) != 5 or DROP_NAME not in names:
-        raise ValueError(f"预期 5 类且包含 {DROP_NAME}，实际: {names}")
+    if len(names) != 5:
+        raise ValueError(f"预期 5 类源数据集，实际: {names}")
     return names
 
 
@@ -62,6 +63,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", default=str(SRC_DEFAULT))
     ap.add_argument("--dst", default=str(DST_DEFAULT))
+    ap.add_argument("--drop", default=DROP_DEFAULT, help="要删除的类别名（默认 Glass_Loss）")
     ap.add_argument("--force", action="store_true", help="目标目录已存在时覆盖")
     args = ap.parse_args()
 
@@ -74,7 +76,9 @@ def main():
         shutil.rmtree(dst)
 
     names = read_names(src)
-    drop_idx = names.index(DROP_NAME)
+    if args.drop not in names:
+        sys.exit(f"源数据集不含类别 {args.drop}: {names}")
+    drop_idx = names.index(args.drop)
     kept_names = [n for i, n in enumerate(names) if i != drop_idx]
     # 保持剩余类别的相对顺序，重新编号 0..n-1
     remap = {}
@@ -86,7 +90,7 @@ def main():
         next_idx += 1
 
     print(f"源: {src}  类别: {names}")
-    print(f"丢弃: {DROP_NAME} (id={drop_idx})")
+    print(f"丢弃: {args.drop} (id={drop_idx})")
     print(f"目标: {dst}  类别: {kept_names}")
     print(f"重映射: {remap}")
 
@@ -121,7 +125,7 @@ def main():
     (dst / "data.yaml").write_text(
         "\n".join(
             [
-                "# 由 5 类数据集派生：去掉 Glass_Loss，剩余类别重新编号",
+                f"# 由 5 类数据集派生：去掉 {args.drop}，剩余类别重新编号",
                 f'path: "{dst.resolve()}"',
                 "train: images/train",
                 "val: images/val",
