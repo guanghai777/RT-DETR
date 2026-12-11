@@ -1,6 +1,6 @@
 # EPRI_v11_mirror4_no_good 方法1本机实验
 
-更新时间：2026-12-11T19:00:43+08:00；队列状态：`running`。
+更新时间：2026-12-12T01:24:18+08:00；队列状态：`running`。
 
 数据：broken / flash / string；train 1200、val(valid) 100、test 88 张。
 
@@ -15,8 +15,8 @@
 | M1-000-local | completed | 本机 | 4 |
 | M1-111-local | completed | 本机 | 4 |
 | M1-100-local | completed | 本机 | 4 |
-| M1-010-local | running | 本机 | 4 |
-| M1-001-local | pending | 本机 | 4 |
+| M1-010-local | completed | 本机 | 4 |
+| M1-001-local | running | 本机 | 4 |
 
 ## val（选权重依据）
 
@@ -26,6 +26,7 @@
 | M1-111-local | best | 148 | 0.8230 | 0.6864 | 0.7422 | 0.7373 | 0.6447 | 0.5657 | -3.26 |
 | M1-111-local | last | 220 | 0.8603 | 0.6613 | 0.7385 | 0.7322 | 0.6327 | 0.5611 | — |
 | M1-100-local | best | 218 | 0.8818 | 0.7104 | 0.7824 | 0.7696 | 0.6557 | 0.5706 | -2.76 |
+| M1-010-local | best | 168 | 0.8736 | 0.6935 | 0.7664 | 0.7646 | 0.6598 | 0.5836 | -1.46 |
 
 ![val comparison](assets/epri-no-good-method1-local/comparison-val.png)
 
@@ -37,6 +38,7 @@
 | M1-111-local | best | 148 | 0.7617 | 0.6868 | 0.7222 | 0.7121 | 0.4427 | 0.3931 | -0.72 |
 | M1-111-local | last | 220 | 0.8008 | 0.6399 | 0.7099 | 0.7125 | 0.4461 | 0.3943 | — |
 | M1-100-local | best | 218 | 0.8300 | 0.6876 | 0.7507 | 0.7439 | 0.4837 | 0.4101 | +0.98 |
+| M1-010-local | best | 168 | 0.7312 | 0.7082 | 0.7190 | 0.7230 | 0.4733 | 0.4111 | +1.08 |
 
 ![test comparison](assets/epri-no-good-method1-local/comparison-test.png)
 
