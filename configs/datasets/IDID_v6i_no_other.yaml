@@ -1,0 +1,10 @@
+# IDID_v6i 四类派生版：删除 other 框；仅含 other 的图片一并删除。
+# 本地原始数据中没有仅含 other 的图片，因此图像划分和数量保持不变。
+# train 4,318 / valid 244 / test 42；共 4,604 张、24,060 个框。
+# 原数据集的镜像、拼接增强和跨划分重复关系仍适用。
+train: ../../datasets/IDID_v6i_no_other/train/images
+val: ../../datasets/IDID_v6i_no_other/valid/images
+test: ../../datasets/IDID_v6i_no_other/test/images
+
+nc: 4
+names: ['damage', 'explosion', 'flashover', 'insulator']

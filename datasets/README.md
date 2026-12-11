@@ -30,8 +30,10 @@
 | `datasets/power-defects-9cls` | `/home/pan/datasets/power-defects-9cls`（软链接） | 9 | 7,972 | [`power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml) |
 | `datasets/EPRI_v11` | 项目内真实目录 | 4 | 488 | [`EPRI_v11.yaml`](../configs/datasets/EPRI_v11.yaml) |
 | `datasets/EPRI_v11_mirror4` | 项目内派生产物 | 4 | 1,388（train 1,200 / valid 100 / test 88） | [`EPRI_v11_mirror4.yaml`](../configs/datasets/EPRI_v11_mirror4.yaml) |
+| `datasets/EPRI_v11_mirror4_no_good` | 项目内派生产物，删除 good 框 | 3 | 1,388（train 1,200 / valid 100 / test 88） | [`EPRI_v11_mirror4_no_good.yaml`](../configs/datasets/EPRI_v11_mirror4_no_good.yaml) |
 | `datasets/IDID_V1.2` | 项目内真实目录 | 1（+3 种壳状态） | 1,600 训练 + 88 测试 | 原始 JSON，无 YOLO 配置 |
 | `datasets/IDID_v6i` | 项目内真实目录 | 5 | 4,604 | [`IDID_v6i.yaml`](../configs/datasets/IDID_v6i.yaml) |
+| `datasets/IDID_v6i_no_other` | 项目内派生产物，删除 other 框 | 4 | 4,604 | [`IDID_v6i_no_other.yaml`](../configs/datasets/IDID_v6i_no_other.yaml) |
 
 ---
 
@@ -298,6 +300,31 @@ datasets/IDID_V1.2/
 
 配置见 [`configs/datasets/IDID_v6i.yaml`](../configs/datasets/IDID_v6i.yaml)。
 
+### 4.3 `IDID_v6i_no_other`（删除 other 的四类派生版）
+
+2026-12-10 从本地 `IDID_v6i` 独立复制生成，原始数据集保留。
+移除类别 ID 4 的全部 793 个框：train 763、valid 30、test 0。
+原数据中没有仅含 other 的图片（138 张 train 和 4 张 valid 均混有其他类别），
+因此没有删除图片。原有 train/valid/test 划分、图片文件名及类别 ID 0–3 保持不变。
+
+| 划分 | 图片数 | 保留框数 |
+| --- | ---: | ---: |
+| train | 4,318 | 23,260 |
+| valid | 244 | 718 |
+| test | 42 | 82 |
+| 合计 | 4,604 | 24,060 |
+
+类别依次为 `damage`、`explosion`、`flashover`、`insulator`。
+根目录包含 `data.yaml`、`classes.txt` 和 `DERIVATION.json`；上游 README 文本保留用于溯源，
+其统计描述原始五类导出。图片为独立副本，已逐文件核对 SHA256。
+本次仅筛除 other 标注，原始数据的镜像、拼接增强和跨 split 重复关系仍然存在。
+
+复现脚本：[`scripts/create_idid_no_other.py`](../scripts/create_idid_no_other.py)。
+运行日志：`runs/logs/IDID_v6i_no_other_creation-local.log`；
+生成命令、逐文件清单及 SHA256、汇总统计保存在
+`runs/train/IDID_v6i_no_other_creation-local/`。
+训练配置：[`configs/datasets/IDID_v6i_no_other.yaml`](../configs/datasets/IDID_v6i_no_other.yaml)。
+
 > 目录下的 `data.yaml` 原为 `../train/images`，已改为 `train/images`。
 
 > 做对比实验时建议按"去掉 h/v/d 后缀的场景 ID"分组划分，
@@ -339,6 +366,31 @@ python scripts/augment_epri_dataset.py --apply --allow-reviewed-overlap
 > 训练样本，脚本记录了 `reviewed_override: true`；因为 test 保持原样，这张图
 > 会同时出现在 train 和 test，评估时需注意。`170810.JPG` 不属于本数据集
 > （属于 IDID）。
+
+### 5.1 `EPRI_v11_mirror4_no_good`（删除 good 的三类派生版）
+
+2026-12-10 从 `EPRI_v11_mirror4` 独立复制生成，原始数据集保留。
+删除全部 10,921 个 good 框，其余框坐标及图像划分不变，类别重编号为
+`0=broken`、`1=flash`、`2=string`（原 string 的 ID 为 3）。
+图片中正常绝缘子的像素仍保留，但不再将单片正常绝缘子作为检测类别。
+
+| 划分 | 图片数 | 删除 good 框数 | 保留 broken | 保留 flash | 保留 string | 保留框总数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| train | 1,200 | 8,892 | 900 | 1,748 | 1,304 | 3,952 |
+| valid | 100 | 1,118 | 70 | 204 | 125 | 399 |
+| test | 88 | 911 | 69 | 95 | 109 | 273 |
+| 合计 | 1,388 | 10,921 | 1,039 | 2,047 | 1,538 | 4,624 |
+
+源数据中没有仅含 good 的图片，转换后也没有空标签。
+所有图片为独立副本，已逐文件核对 SHA256；根目录包含 `data.yaml`、`classes.txt`
+和 `DERIVATION.json`。原始增强清单和配置放在 `source_provenance/` 供溯源，
+其中的类别与统计描述源四类版本。本次转换仅删除 good 类并调整类别编号，
+源数据集已有的标注问题和跨集合重复关系没有在此步骤中修正。
+
+生成脚本：[`scripts/create_epri_no_good.py`](../scripts/create_epri_no_good.py)。
+生成命令、逐文件 SHA256 清单和汇总：`runs/train/EPRI_v11_mirror4_no_good_creation-local/`；
+日志：`runs/logs/EPRI_v11_mirror4_no_good_creation-local.log`。
+训练配置：[`configs/datasets/EPRI_v11_mirror4_no_good.yaml`](../configs/datasets/EPRI_v11_mirror4_no_good.yaml)。
 
 ---
 

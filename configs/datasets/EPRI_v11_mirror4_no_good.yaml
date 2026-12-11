@@ -1,0 +1,10 @@
+# EPRI_v11_mirror4 删除 good 的三类派生版。
+# train 1,200 / valid 100 / test 88；共 1,388 张、4,624 个框。
+# 删除原类别 2=good；原类别 3=string 映射为 2。
+# 保留原图片及划分，本次不修改其余标注。
+train: ../../datasets/EPRI_v11_mirror4_no_good/train/images
+val: ../../datasets/EPRI_v11_mirror4_no_good/valid/images
+test: ../../datasets/EPRI_v11_mirror4_no_good/test/images
+
+nc: 3
+names: ['broken', 'flash', 'string']

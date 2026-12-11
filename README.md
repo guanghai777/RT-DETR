@@ -43,11 +43,13 @@ rtdetr-improve/
 │   ├── datasets/
 │   │   ├── power-defects-9cls.yaml             # ★ 正式数据集1：9 类
 │   │   ├── EPRI_v11_mirror4.yaml               # ★ 正式数据集2：4 类镜像版
+│   │   ├── EPRI_v11_mirror4_no_good.yaml       # EPRI 镜像版删除 good 的 3 类派生版
 │   │   ├── insulator.yaml                      # 旧 7 类绝缘子配置（非正式实验）
 │   │   ├── insulator-7cls-fixed.yaml           # 旧 7 类修复版
 │   │   ├── insulator-5cls-fixed.yaml           # 旧 5 类派生版
 │   │   ├── EPRI_v11.yaml                       # EPRI 原始版
-│   │   └── IDID_v6i.yaml                       # IDID 5 类
+│   │   ├── IDID_v6i.yaml                       # IDID 5 类
+│   │   └── IDID_v6i_no_other.yaml              # IDID 删除 other 的 4 类派生版
 │   └── experiments/
 │       ├── server.env                          # ★ 最终 BATCH=16/WORKERS=4（EPRI 5 组统一；PD9 暂停）
 │       ├── server_check.sh                     # ★ 服务器训练前检查/显存扫描/冒烟
