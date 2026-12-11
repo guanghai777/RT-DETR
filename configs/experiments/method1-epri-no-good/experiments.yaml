@@ -1,0 +1,169 @@
+# 本机 EPRI no-good 方法1五组实验；用户已取消本次每20轮归档。
+dataset:
+  id: EPRI_v11_mirror4_no_good
+  yaml: configs/datasets/EPRI_v11_mirror4_no_good.yaml
+  root: datasets/EPRI_v11_mirror4_no_good
+  nc: 3
+  names:
+  - broken
+  - flash
+  - string
+  defect_classes:
+  - broken
+  - flash
+  non_defect_classes:
+  - string
+  splits:
+    train:
+      images: 1200
+      instances: 3952
+    valid:
+      images: 100
+      instances: 399
+    test:
+      images: 88
+      instances: 273
+  policy: Keep derived dataset images and splits; no additional data or label changes
+status: active
+training:
+  formal: true
+  epochs: 220
+  imgsz: 640
+  batch: 4
+  workers: 1
+  server_env: null
+  batch_policy: all five local experiments fixed batch4 workers1; GPU forward/backward/AdamW
+    preflight passed
+  optimizer: AdamW
+  lr0: 0.0001
+  weight_decay: 0.0001
+  lrf: 1.0
+  momentum: 0.9
+  lr_schedule:
+    type: linear
+    cos_lr: false
+    lrf: 1.0
+  warmup:
+    iterations: 2000
+    momentum: 0.8
+    bias_lr: 0.1
+  seed: 0
+  patience: 0
+  amp: false
+  deterministic: true
+  fraction: 1.0
+  pretrained: true
+  project: runs/train
+  rect: false
+  cache: false
+  single_cls: false
+  label_smoothing: 0.0
+  close_mosaic: 0
+  nbs: batch_size
+  online_augmentation:
+    hsv_h: 0.015
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+    shear: 0.0
+    perspective: 0.0
+    flipud: 0.0
+    fliplr: 0.5
+    mosaic: 0.0
+    mixup: 0.0
+    copy_paste: 0.0
+  location: 本机
+  device: '0'
+  initialization: from scratch via YAML; framework pretrained flag is unused for this
+    YAML path, no weights loaded
+evaluation:
+  split: test
+  batch: 4
+  imgsz: 640
+  workers: 1
+  metrics:
+  - overall P/R/F1, mAP50, mAP75, mAP50-95
+  - broken per-class P/R/F1/mAP50/mAP75/mAP50-95
+  - flash per-class P/R/F1/mAP50/mAP75/mAP50-95
+  - defect macro (broken + flash)
+  - Params, GFLOPs, FPS
+  artifacts:
+  - runs/train/<name>/best-val.json
+  - runs/train/<name>/best-test.json
+  - runs/train/<name>/best-<split>.csv
+  - runs/val/<name>-best-<split>/paper_data.txt
+  - runs/val/<name>-best-<split>/confusion_matrix.png
+  - runs/val/<name>-best-<split>/PR_curve.png
+  additional_split: val
+  weights: best.pt
+experiments:
+- id: M1-000
+  modules:
+    C2f_LGLB: false
+    RFPN: false
+    LRSA: false
+  model: configs/experiments/method1-epri-no-good/models/M1-000-rtdetr-r18.yaml
+  train_output: runs/train/M1-000-EPRI_v11_mirror4_no_good-b4-local
+  val_output: runs/val/M1-000-EPRI_v11_mirror4_no_good-b4-local-best-val
+  weights: runs/train/M1-000-EPRI_v11_mirror4_no_good-b4-local/weights/best.pt
+  display_name: M1-000-local
+  test_output: runs/val/M1-000-EPRI_v11_mirror4_no_good-b4-local-best-test
+- id: M1-111
+  modules:
+    C2f_LGLB: true
+    RFPN: true
+    LRSA: true
+  model: configs/experiments/method1-epri-no-good/models/M1-111-full.yaml
+  train_output: runs/train/M1-111-EPRI_v11_mirror4_no_good-b4-local
+  val_output: runs/val/M1-111-EPRI_v11_mirror4_no_good-b4-local-best-val
+  weights: runs/train/M1-111-EPRI_v11_mirror4_no_good-b4-local/weights/best.pt
+  display_name: M1-111-local
+  test_output: runs/val/M1-111-EPRI_v11_mirror4_no_good-b4-local-best-test
+- id: M1-100
+  modules:
+    C2f_LGLB: true
+    RFPN: false
+    LRSA: false
+  model: configs/experiments/method1-epri-no-good/models/M1-100-c2f-lglb.yaml
+  train_output: runs/train/M1-100-EPRI_v11_mirror4_no_good-b4-local
+  val_output: runs/val/M1-100-EPRI_v11_mirror4_no_good-b4-local-best-val
+  weights: runs/train/M1-100-EPRI_v11_mirror4_no_good-b4-local/weights/best.pt
+  display_name: M1-100-local
+  test_output: runs/val/M1-100-EPRI_v11_mirror4_no_good-b4-local-best-test
+- id: M1-010
+  modules:
+    C2f_LGLB: false
+    RFPN: true
+    LRSA: false
+  model: configs/experiments/method1-epri-no-good/models/M1-010-rfpn.yaml
+  train_output: runs/train/M1-010-EPRI_v11_mirror4_no_good-b4-local
+  val_output: runs/val/M1-010-EPRI_v11_mirror4_no_good-b4-local-best-val
+  weights: runs/train/M1-010-EPRI_v11_mirror4_no_good-b4-local/weights/best.pt
+  display_name: M1-010-local
+  test_output: runs/val/M1-010-EPRI_v11_mirror4_no_good-b4-local-best-test
+- id: M1-001
+  modules:
+    C2f_LGLB: false
+    RFPN: false
+    LRSA: true
+  model: configs/experiments/method1-epri-no-good/models/M1-001-lrsa.yaml
+  train_output: runs/train/M1-001-EPRI_v11_mirror4_no_good-b4-local
+  val_output: runs/val/M1-001-EPRI_v11_mirror4_no_good-b4-local-best-val
+  weights: runs/train/M1-001-EPRI_v11_mirror4_no_good-b4-local/weights/best.pt
+  display_name: M1-001-local
+  test_output: runs/val/M1-001-EPRI_v11_mirror4_no_good-b4-local-best-test
+milestones:
+  enabled: false
+  reason: 用户明确要求本次不用每20轮归档
+queue:
+  script: scripts/run_epri_no_good_series.py
+  status: runs/logs/epri-no-good-method1-local-20261210/status.json
+  serial_order:
+  - M1-000
+  - M1-111
+  - M1-100
+  - M1-010
+  - M1-001
+  stop_on_failure: true

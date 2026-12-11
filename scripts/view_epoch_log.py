@@ -1,6 +1,7 @@
 """只读查看原生日志：每轮保留训练表、验证表和ETA，逐字保留原行。"""
 import argparse
 import codecs
+import json
 import re
 import sys
 import time
@@ -41,17 +42,11 @@ class EpochBlocks:
         return blocks
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('log', type=Path)
-    parser.add_argument('--last', type=int, default=5, help='初始显示最近几轮')
-    parser.add_argument('--follow', '-f', action='store_true')
-    args = parser.parse_args()
-    if args.last < 1:
-        parser.error('--last 必须大于0')
+def open_log(path, last):
     reader = EpochBlocks()
-    recent = deque(maxlen=args.last)
-    with args.log.open('rb') as stream:
+    recent = deque(maxlen=last)
+    stream = path.open('rb')
+    try:
         while True:
             chunk = stream.read(65536)
             if not chunk:
@@ -59,13 +54,95 @@ def main():
             recent.extend(reader.feed(chunk))
         for block in recent:
             print(block, end='', flush=True)
-        while args.follow:
-            chunk = stream.read(65536)
-            if chunk:
-                for block in reader.feed(chunk):
-                    print(block, end='', flush=True)
-            else:
+    except BaseException:
+        stream.close()
+        raise
+    return stream, reader
+
+
+def drain_log(stream, reader):
+    while True:
+        chunk = stream.read(65536)
+        if not chunk:
+            return
+        for block in reader.feed(chunk):
+            print(block, end='', flush=True)
+
+
+def queue_log(state):
+    jobs = state.get('jobs', [])
+    current = next((job for job in jobs if job.get('status') == 'running'), None)
+    if current is None:
+        current = next((job for job in reversed(jobs)
+                        if job.get('stages') or job.get('started_at')), None)
+    if current is None:
+        return None, '等待首个实验开始'
+    stages = current.get('stages', [])
+    training = [stage for stage in stages if stage.get('label') == 'train']
+    log = training[-1].get('log') if training else current.get('log')
+    active = next((stage for stage in reversed(stages) if stage.get('status') == 'running'), None)
+    phase = active.get('label', 'train') if active else current.get('status', '等待')
+    return log, f'{current.get("id", "实验")} / {phase}'
+
+
+def view_queue(status, last, follow):
+    stream = reader = current_path = None
+    previous_notice = None
+    try:
+        while True:
+            # 队列以原子替换方式写状态；同时容忍启动时尚未生成状态文件。
+            try:
+                state = json.loads(status.read_text())
+            except (FileNotFoundError, json.JSONDecodeError):
+                if not follow:
+                    raise
                 time.sleep(0.25)
+                continue
+            log, phase = queue_log(state)
+            notice = (state.get('status'), phase)
+            if notice != previous_notice:
+                print(f'\n[队列] {phase} | {state.get("status", "unknown")}', flush=True)
+                previous_notice = notice
+            if stream is not None:
+                drain_log(stream, reader)
+            if log:
+                path = Path(log)
+                if not path.is_absolute() and not path.exists():
+                    path = status.parent / path
+                if path != current_path and path.is_file():
+                    if stream is not None:
+                        stream.close()
+                    print(f'[日志] {path}', flush=True)
+                    stream, reader = open_log(path, last)
+                    current_path = path
+            if not follow or state.get('status') in {
+                    'completed', 'completed_with_failures', 'failed', 'interrupted'}:
+                return
+            time.sleep(0.25)
+    finally:
+        if stream is not None:
+            stream.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('log', type=Path, help='原始日志、队列目录或队列 status.json；队列模式自动切换实验')
+    parser.add_argument('--last', type=int, default=5, help='初始显示最近几轮；切换实验时同样生效')
+    parser.add_argument('--follow', '-f', action='store_true')
+    args = parser.parse_args()
+    if args.last < 1:
+        parser.error('--last 必须大于0')
+    if args.log.is_dir() or args.log.suffix == '.json':
+        status = args.log / 'status.json' if args.log.is_dir() else args.log
+        view_queue(status, args.last, args.follow)
+        return
+    stream, reader = open_log(args.log, args.last)
+    try:
+        while args.follow:
+            drain_log(stream, reader)
+            time.sleep(0.25)
+    finally:
+        stream.close()
 
 
 if __name__ == '__main__':
