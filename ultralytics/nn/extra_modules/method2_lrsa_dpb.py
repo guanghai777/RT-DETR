@@ -36,7 +36,6 @@ def _adaptive_pool_centers(input_size, output_size, device, dtype):
     ends = torch.div((torch.arange(output_size, device=device) + 1) * input_size + output_size - 1,
                      output_size, rounding_mode="floor")
     centers = (starts.to(torch.float32) + ends.to(torch.float32) - 1.0) * 0.5
-    denom = max(input_size - 1, 1)
     return centers.to(dtype=dtype)
 
 
