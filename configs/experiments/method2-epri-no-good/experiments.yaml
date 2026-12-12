@@ -1,0 +1,51 @@
+dataset:
+  id: EPRI_v11_mirror4_no_good
+  yaml: configs/datasets/EPRI_v11_mirror4_no_good.yaml
+  nc: 3
+  names: [broken, flash, string]
+  splits: {train: 1200, val: 100, test: 88}
+training:
+  formal: true
+  epochs: 220
+  imgsz: 640
+  batch: 16
+  workers: server_measured
+  device: "0"
+  optimizer: AdamW
+  lr0: 0.0001
+  weight_decay: 0.0001
+  lrf: 1.0
+  momentum: 0.9
+  warmup_iterations: 2000
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.1
+  cos_lr: false
+  seed: 0
+  amp: false
+  deterministic: true
+  patience: 0
+  close_mosaic: 0
+  pretrained: false
+  augmentations: {mosaic: 0.0, mixup: 0.0, copy_paste: 0.0}
+experiments:
+  - id: M2-S1
+    model: configs/experiments/method2-epri-no-good/models/M2-S1-lrsa.yaml
+    backbone: {P2: C2f, P3: C2f_LSBlock, P4: C2f_LGLB, P5: C2f_LGLB_x3}
+    encoder: LRSA
+    neck: RFPN
+    decoder: RTDETRDecoder
+  - id: M2-S2
+    model: configs/experiments/method2-epri-no-good/models/M2-S2-lrsa-dpb.yaml
+    backbone: {P2: C2f, P3: C2f_LSBlock, P4: C2f_LGLB, P5: C2f_LGLB_x3}
+    encoder: LRSA_DPB
+    neck: RFPN
+    decoder: RTDETRDecoder
+  - id: M2-S3
+    model: configs/experiments/method2-epri-no-good/models/M2-S3-p2-lsblock-lrsa-dpb.yaml
+    backbone: {P2: C2f_LSBlock, P3: C2f_LSBlock, P4: C2f_LGLB, P5: C2f_LGLB_x3}
+    encoder: LRSA_DPB
+    neck: RFPN
+    decoder: RTDETRDecoder
+preflight:
+  command: python scripts/check_method2_models.py --batch 16 --device 0
+  required: all_three_status_ok
