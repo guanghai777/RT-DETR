@@ -8,7 +8,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .transformer import TransformerEncoderLayer_LRSA as _LRSAEncoder
 from .transformer import LRSA as _LRSA
 
 
@@ -31,14 +30,14 @@ class DynamicPosBias(nn.Module):
 
 
 def _adaptive_pool_centers(input_size, output_size, device, dtype):
-    """Return centers of PyTorch adaptive_avg_pool bins in normalized [0, 1] coords."""
+    """Return geometric centers of PyTorch adaptive_avg_pool bins in feature-grid units."""
     starts = torch.div(torch.arange(output_size, device=device) * input_size,
                        output_size, rounding_mode="floor")
     ends = torch.div((torch.arange(output_size, device=device) + 1) * input_size + output_size - 1,
                      output_size, rounding_mode="floor")
     centers = (starts.to(torch.float32) + ends.to(torch.float32) - 1.0) * 0.5
     denom = max(input_size - 1, 1)
-    return (centers / denom).to(dtype=dtype)
+    return centers.to(dtype=dtype)
 
 
 def _grid_coordinates(input_hw, output_hw, device, dtype):
@@ -57,7 +56,7 @@ class LRSAWithDPB(_LRSA):
                  proj_drop=0.0, pooled_sizes=(11, 8, 6, 4), q_pooled_size=16, q_conv=False):
         super().__init__(dim, num_heads, qkv_bias, qk_scale, attn_drop, proj_drop,
                          list(pooled_sizes), q_pooled_size, q_conv)
-        self.dynamic_pos_bias = DynamicPosBias(dim, num_heads)
+        self.dynamic_pos_bias = DynamicPosBias(dim // 4, num_heads)
 
     def forward(self, x):
         b, c, h, w = x.shape
