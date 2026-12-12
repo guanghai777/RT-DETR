@@ -1,6 +1,6 @@
 # 绝缘子四类服务器与本机实验统一分析
 
-指标和参数的通俗说明见[实验指标与训练参数说明](实验指标与训练参数说明.md)。
+指标和参数的通俗说明见[实验指标与训练参数说明](../reference/metrics-and-training.md)。
 
 更新日期：2026-12-09。数据集为 `insulator-4cls-no-glassdirty`。服务器与本机实验合并在同一份分析中；**本机实验统一增加 `-local` 后缀**。所有精度结果按 **val 与 test 分表**，每张表同时列出可用的服务器和本机实验。
 
@@ -44,7 +44,7 @@ A为轻量主干，B为RFPN，C为LRSA-AIFI。共同设置为640输入、AdamW�
 
 本机编号的后缀只用于报告与导出表的显示名，原始训练目录映射保留在文末。原M1-000和M1-111补评均在1号机进行，训练位置分别为2号机和1号机；新增M1-111-server2的训练、评价与测速均在2号机进行。
 
-![val曲线统一对比](assets/insulator-combined/val-training.png)
+![val曲线统一对比](../assets/insulator-combined/val-training.png)
 
 ## 3 test 最佳权重统一对比
 
@@ -241,7 +241,7 @@ A为轻量主干，B为RFPN，C为LRSA-AIFI。共同设置为640输入、AdamW�
 
 服务器M1-111下降主要集中在broken_disc和Glass_Loss，AP50分别约低3.9和4.6点。
 
-![val逐类对比](assets/insulator-combined/val-per-class.png)
+![val逐类对比](../assets/insulator-combined/val-per-class.png)
 
 ## 8 test 逐类最佳权重统一对比
 
@@ -321,7 +321,7 @@ A为轻量主干，B为RFPN，C为LRSA-AIFI。共同设置为640输入、AdamW�
 
 新增实验的best test逐类AP50-95变化：M1-001-local四类均低于本机基线（insulator −0.36、broken_disc −1.07、Glass_Loss −1.77、pollution-flashover −0.53点）；M1-111-local的Glass_Loss提高6.59点，insulator下降1.63点，其他两类变化较小。2号机111复跑主要仍在Glass_Loss下降3.93点。类别结论均相对同batch基线，test的Glass_Loss仅16个GT。
 
-![test逐类对比](assets/insulator-combined/test-per-class.png)
+![test逐类对比](../assets/insulator-combined/test-per-class.png)
 
 ## 9 固定阈值混淆计数
 
@@ -453,42 +453,42 @@ A为轻量主干，B为RFPN，C为LRSA-AIFI。共同设置为640输入、AdamW�
 
 | 内容 | 文件 |
 |---|---|
-| overall | [overall-val.csv](../runs/analysis/insulator-combined-20261208/overall-val.csv) |
-| per_class | [per_class-val.csv](../runs/analysis/insulator-combined-20261208/per_class-val.csv) |
-| defect | [defect-val.csv](../runs/analysis/insulator-combined-20261208/defect-val.csv) |
-| confusion | [confusion-val.csv](../runs/analysis/insulator-combined-20261208/confusion-val.csv) |
+| overall | [overall-val.csv](../../runs/analysis/insulator-combined-20261208/overall-val.csv) |
+| per_class | [per_class-val.csv](../../runs/analysis/insulator-combined-20261208/per_class-val.csv) |
+| defect | [defect-val.csv](../../runs/analysis/insulator-combined-20261208/defect-val.csv) |
+| confusion | [confusion-val.csv](../../runs/analysis/insulator-combined-20261208/confusion-val.csv) |
 
 ### 13.2 test 独立导出
 
 | 内容 | 文件 |
 |---|---|
-| overall | [overall-test.csv](../runs/analysis/insulator-combined-20261208/overall-test.csv) |
-| per_class | [per_class-test.csv](../runs/analysis/insulator-combined-20261208/per_class-test.csv) |
-| defect | [defect-test.csv](../runs/analysis/insulator-combined-20261208/defect-test.csv) |
-| confusion | [confusion-test.csv](../runs/analysis/insulator-combined-20261208/confusion-test.csv) |
+| overall | [overall-test.csv](../../runs/analysis/insulator-combined-20261208/overall-test.csv) |
+| per_class | [per_class-test.csv](../../runs/analysis/insulator-combined-20261208/per_class-test.csv) |
+| defect | [defect-test.csv](../../runs/analysis/insulator-combined-20261208/defect-test.csv) |
+| confusion | [confusion-test.csv](../../runs/analysis/insulator-combined-20261208/confusion-test.csv) |
 
 ### 13.3 原始实验映射
 
 | 统一实验名 | 原始训练目录 |
 |---|---|
-| M1-000 | [M1-000-4cls-no-gd](../runs/train/M1-000-4cls-no-gd/results.csv) |
-| M1-111 | [M1-111-4cls-no-gd](../runs/train/M1-111-4cls-no-gd/results.csv) |
-| M1-000-local | [local-M1-000-insulator-4cls-no-glassdirty-b4](../runs/train/local-M1-000-insulator-4cls-no-glassdirty-b4/results.csv) |
-| M1-100-local | [local-M1-100-insulator-4cls-no-glassdirty-b4](../runs/train/local-M1-100-insulator-4cls-no-glassdirty-b4/results.csv) |
-| M1-010-local | [local-M1-010-insulator-4cls-no-glassdirty-b4](../runs/train/local-M1-010-insulator-4cls-no-glassdirty-b4/results.csv) |
-| M1-001-local | [local-M1-001-insulator-4cls-no-glassdirty-b4](../runs/train/local-M1-001-insulator-4cls-no-glassdirty-b4/results.csv) |
-| M1-111-local | [local-M1-111-insulator-4cls-no-glassdirty-b4](../runs/train/local-M1-111-insulator-4cls-no-glassdirty-b4/results.csv) |
-| M1-111-server2 | [M1-111-4cls-no-gd-server2](../runs/train/M1-111-4cls-no-gd-server2/results.csv) |
+| M1-000 | [M1-000-4cls-no-gd](../../runs/train/M1-000-4cls-no-gd/results.csv) |
+| M1-111 | [M1-111-4cls-no-gd](../../runs/train/M1-111-4cls-no-gd/results.csv) |
+| M1-000-local | [local-M1-000-insulator-4cls-no-glassdirty-b4](../../runs/train/local-M1-000-insulator-4cls-no-glassdirty-b4/results.csv) |
+| M1-100-local | [local-M1-100-insulator-4cls-no-glassdirty-b4](../../runs/train/local-M1-100-insulator-4cls-no-glassdirty-b4/results.csv) |
+| M1-010-local | [local-M1-010-insulator-4cls-no-glassdirty-b4](../../runs/train/local-M1-010-insulator-4cls-no-glassdirty-b4/results.csv) |
+| M1-001-local | [local-M1-001-insulator-4cls-no-glassdirty-b4](../../runs/train/local-M1-001-insulator-4cls-no-glassdirty-b4/results.csv) |
+| M1-111-local | [local-M1-111-insulator-4cls-no-glassdirty-b4](../../runs/train/local-M1-111-insulator-4cls-no-glassdirty-b4/results.csv) |
+| M1-111-server2 | [M1-111-4cls-no-gd-server2](../../runs/train/M1-111-4cls-no-gd-server2/results.csv) |
 
-服务器数据与配置核验：[data-integrity.json](../runs/analysis/insulator-4cls-no-glassdirty-20261208/data-integrity.json)。本机12次评价与3次测速命令：[status.json](../runs/analysis/insulator-local-b4-20261208/status.json)。完整合并数据：[combined.json](../runs/analysis/insulator-combined-20261208/combined.json)。
+服务器数据与配置核验：[data-integrity.json](../../runs/analysis/insulator-4cls-no-glassdirty-20261208/data-integrity.json)。本机12次评价与3次测速命令：[status.json](../../runs/analysis/insulator-local-b4-20261208/status.json)。完整合并数据：[combined.json](../../runs/analysis/insulator-combined-20261208/combined.json)。
 
-关键权重保存在 [weights/insulator-4cls-no-glassdirty](../weights/insulator-4cls-no-glassdirty/)，以统一实验名区分服务器与本机，best/last均保留。SHA256及下载状态见 [archive-manifest.json](../runs/analysis/insulator-combined-20261208/archive-manifest.json)。
+关键权重保存在 [weights/insulator-4cls-no-glassdirty](../../weights/insulator-4cls-no-glassdirty)，以统一实验名区分服务器与本机，best/last均保留。SHA256及下载状态见 [archive-manifest.json](../../runs/analysis/insulator-combined-20261208/archive-manifest.json)。
 
-第20、40……220轮的88条训练与val记录（含日志舍入AP75与当轮耗时）见 [milestones-val.csv](../runs/analysis/insulator-combined-20261208/milestones-val.csv)，另按实验和轮次保存CSV与原生日志片段在 [milestones](../runs/analysis/insulator-combined-20261208/milestones/) 中。首批5组原训练未保存中间权重；本次M1-001-local、M1-111-local与M1-111-server2通过回调各保存了11份真实检查点，按完成轮次20至220命名，并含优化器状态。未保存的历史权重不能事后恢复。
+第20、40……220轮的88条训练与val记录（含日志舍入AP75与当轮耗时）见 [milestones-val.csv](../../runs/analysis/insulator-combined-20261208/milestones-val.csv)，另按实验和轮次保存CSV与原生日志片段在 [milestones](../../runs/analysis/insulator-combined-20261208/milestones) 中。首批5组原训练未保存中间权重；本次M1-001-local、M1-111-local与M1-111-server2通过回调各保存了11份真实检查点，按完成轮次20至220命名，并含优化器状态。未保存的历史权重不能事后恢复。
 
-服务器补评原始命令、完整指标和日志见 [insulator-server-eval-20261208](../runs/analysis/insulator-server-eval-20261208/)。M1-000的训练机为2号机，本次评估机为1号机；评估前按原训练归档SHA256逐一核对best/last。
+服务器补评原始命令、完整指标和日志见 [insulator-server-eval-20261208](../../runs/analysis/insulator-server-eval-20261208)。M1-000的训练机为2号机，本次评估机为1号机；评估前按原训练归档SHA256逐一核对best/last。
 
-新增本机8次评价、测速和关键权重清单见 [insulator-local-followup-20261208](../runs/analysis/insulator-local-followup-20261208/)。新增2号机111复跑原始结果与同步状态见 [sync-status.json](../runs/analysis/insulator-server2-M1-111-20261208/sync-status.json)。
+新增本机8次评价、测速和关键权重清单见 [insulator-local-followup-20261208](../../runs/analysis/insulator-local-followup-20261208)。新增2号机111复跑原始结果与同步状态见 [sync-status.json](../../runs/analysis/insulator-server2-M1-111-20261208/sync-status.json)。
 
 归档核验：49/49份权重已在本地通过SHA256校验。16份best/last与33份每20轮检查点全部已归档。
 
@@ -521,4 +521,4 @@ A为轻量主干，B为RFPN，C为LRSA-AIFI。共同设置为640输入、AdamW�
 
 后续选择：若要求严格逐次一致，需为这些算子提供经验证的确定性反向实现；单把warn_only改为False会报错停止。若保留当前RT-DETR训练算法，应在统一环境、同一服务器上对基线与改进模型使用匹配的多个seed，报告均值和标准差；当前单次1点左右的增益不能直接认定稳定。此处未安排新的长训练。
 
-原始JSON、命令与日志：[repro-audit-20261209](../runs/analysis/repro-audit-20261209/)，结论与机器可读核验：[summary.json](../runs/analysis/repro-audit-20261209/summary.json)。
+原始JSON、命令与日志：[repro-audit-20261209](../../runs/analysis/repro-audit-20261209)，结论与机器可读核验：[summary.json](../../runs/analysis/repro-audit-20261209/summary.json)。

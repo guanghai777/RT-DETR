@@ -21,6 +21,6 @@ export LD_LIBRARY_PATH=/home/pan/.cache/rtdetr-nvidia-595.91.07/extracted/usr/li
 - 队列状态、各阶段命令和日志：`runs/logs/epri-no-good-method1-local-20261210/`。
 - 本次按用户要求取消每20轮权重和指标归档；保留完整原生 results.csv。训练结束后仅将 best/last 另存到 `weights/EPRI_v11_mirror4_no_good/`，记录并核验 SHA256。
 - best.pt 使用同一数据配置、640 输入分别重评 val 和 test，保存 JSON、CSV、原生指标表及曲线。
-- 报告：`docs/EPRI_v11_mirror4_no_good-方法1-本机实验.md`；val/test 表格及 CSV 独立，增益相对本机同配置 M1-000-local。
+- 报告：`docs/reports/method1-epri-no-good-local.md`；val/test 表格及 CSV 独立，增益相对本机同配置 M1-000-local。
 
 此脚本拒绝覆盖已有训练、队列状态、评价目录或归档文件。中断后保留现场，使用 `--continue-queue` 从未剥离优化器的 last.pt 恢复模型、优化器、EMA 和 epoch，原始日志追加保留。

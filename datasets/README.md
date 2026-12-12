@@ -7,7 +7,7 @@
 > 其他数据集暂不用于正式实验。
 
 > 7 类数据集的 `insulator` 语义、XML/YOLO 标注不一致、类别混合粒度问题，
-> 详细分析和修复方案见 [`docs/数据集问题与对齐方案.md`](../docs/数据集问题与对齐方案.md)。
+> 详细分析和修复方案见 [`docs/dataset-audit/insulator-label-alignment.md`](../docs/dataset-audit/insulator-label-alignment.md)。
 >
 > **重要**：7 类数据集的原始 YOLO 标签缺了 `broken_disc`（XML 中有 1,092 个对象），
 > 原因是 XML 类名 `broken disc`（空格）没有映射到 YOLO 的 `broken_disc`（下划线）。

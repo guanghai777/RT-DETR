@@ -2,6 +2,15 @@
 
 You are working in guanghai777/RT-DETR on the frozen three-group M2 design.
 
+## Shared execution rules
+
+Follow the repository-root `AGENTS.md` for environment checks, command records,
+log locations, background processes, collaboration and delivery. These rules also
+apply when working on the M2 runner, preflight scripts and framework modules
+outside this configuration directory. This file adds M2-specific constraints;
+the current design and execution instructions are maintained in
+`docs/plans/method2-epri-no-good.md`. Historical plans are not execution authority.
+
 ## Hard constraints
 
 - Only formal experiments: M2-S1, M2-S2, M2-S3; one 220-epoch formal training per group.

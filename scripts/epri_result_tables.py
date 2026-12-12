@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 QUEUE = ROOT / 'runs/logs/epri-no-good-method1-local-20261210'
-REPORT = ROOT / 'docs/EPRI_v11_mirror4_no_good-方法1-本机实验.md'
+REPORT = ROOT / 'docs/reports/method1-epri-no-good-local.md'
 METRICS = ['P', 'R', 'F1', 'mAP50', 'mAP75', 'mAP50-95']
 
 
@@ -81,6 +81,10 @@ def replace_table(text, heading, table, index=0):
 def sync_main():
     state = json.loads((QUEUE / 'status.json').read_text())
     text = REPORT.read_text()
+    if state.get('ended_at'):
+        text = re.sub(r'^更新时间：.*$',
+                      f'更新时间：{state["ended_at"]}；队列状态：`{state["status"]}`。',
+                      text, count=1, flags=re.M)
     # 原队列写文件不是原子替换；完整报告尚未写完时等下一次检查。
     if '## 复现与归档' not in text:
         return state

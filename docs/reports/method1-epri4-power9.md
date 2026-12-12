@@ -57,7 +57,7 @@ EPRI 数据：train 1200 / valid 100 / test 88；val 用于选 best.pt，test �
 
 val 数值来自五组 `results.csv` 中 best.pt 对应的 epoch，与 2.2 节的检查点轮次一致；best 按 `fitness = 0.1 × mAP50 + 0.9 × mAP50-95` 选择，不能分别取各指标的历史最大值拼表。Δ 为相对 M1-000 的百分点变化，先用日志原值计算，再保留两位小数。上述 CSV 未保存 F1、mAP75 和分类别 AP，因此本表仅列出其中可核对的指标；2.3 节另据 `.log` 末尾的 best.pt 最终验证摘要补充分类别结果。本次未重新运行验证。
 
-来源：[M1-000](../runs/train/M1-000/results.csv)、[M1-100](../runs/train/M1-100/results.csv)、[M1-010](../runs/train/M1-010/results.csv)、[M1-001](../runs/train/M1-001/results.csv)、[M1-111](../runs/train/M1-111/results.csv)。
+来源：[M1-000](../../runs/train/M1-000/results.csv)、[M1-100](../../runs/train/M1-100/results.csv)、[M1-010](../../runs/train/M1-010/results.csv)、[M1-001](../../runs/train/M1-001/results.csv)、[M1-111](../../runs/train/M1-111/results.csv)。
 
 **test（88 张 / 1184 实例，best.pt 独立评价）：**
 
@@ -104,7 +104,7 @@ M1-000 和 M1-010 对检查点选择敏感；M1-100/M1-001 的 best.pt 就是最
 | M1-001 | **0.673** | 0.399 | 0.829 | **0.942** | ≈0.536 |
 | M1-111 | 0.669 | 0.461 | 0.838 | 0.912 | **≈0.565** |
 
-来源为五组训练日志最后一段 `Validating .../weights/best.pt...` 后的分类别结果：[M1-000](../runs/logs/M1-000-20261202-210656.log)、[M1-100](../runs/logs/M1-100-20261203-220309.log)、[M1-010](../runs/logs/M1-010-20261204-012305.log)、[M1-001](../runs/logs/M1-001-20261204-043738.log)、[M1-111](../runs/logs/M1-111-20261202-201810.log)。四类实例数依次为 70、204、1118、125。日志仅保留约三位有效数字，此处保留原始精度；缺陷宏平均按 `(broken + flash) / 2` 用已舍入数值计算，因此标为近似值。这里的最终验证摘要与 2.1 的训练期 CSV 记录分别注明来源，不从摘要反推更高精度。
+来源为五组训练日志最后一段 `Validating .../weights/best.pt...` 后的分类别结果：[M1-000](../../runs/logs/M1-000-20261202-210656.log)、[M1-100](../../runs/logs/M1-100-20261203-220309.log)、[M1-010](../../runs/logs/M1-010-20261204-012305.log)、[M1-001](../../runs/logs/M1-001-20261204-043738.log)、[M1-111](../../runs/logs/M1-111-20261202-201810.log)。四类实例数依次为 70、204、1118、125。日志仅保留约三位有效数字，此处保留原始精度；缺陷宏平均按 `(broken + flash) / 2` 用已舍入数值计算，因此标为近似值。这里的最终验证摘要与 2.1 的训练期 CSV 记录分别注明来源，不从摘要反推更高精度。
 
 val 上各类别的最优组不同：broken / string 为 M1-001，flash 为 M1-100，good 为基线；缺陷宏平均则是 M1-111 最高（≈0.565）。M1-100 的 val 缺陷宏平均与基线接近，其 test 上的显著缺陷类收益并未在 val 上同幅出现。
 
@@ -118,7 +118,7 @@ val 上各类别的最优组不同：broken / string 为 M1-001，flash 为 M1-1
 | M1-001 | 0.5898 | 0.4618 | 0.8532 | 0.8818 | 0.5258 |
 | M1-111 | 0.6149 | 0.4960 | 0.8771 | 0.8778 | 0.5555 |
 
-![EPRI 五组消融 test mAP50](assets/method1-results/epri-ablation-map50.png)
+![EPRI 五组消融 test mAP50](../assets/method1-results/epri-ablation-map50.png)
 
 ### 2.4 效率与 FPS
 
@@ -137,8 +137,8 @@ val 上各类别的最优组不同：broken / string 为 M1-001，flash 为 M1-1
 
 | M1-100（test 最优） | M1-111（完整方法） |
 |---|---|
-| ![M1-100 训练曲线](assets/method1-results/epri-m1-100-curves.png) | ![M1-111 训练曲线](assets/method1-results/epri-m1-111-curves.png) |
-| ![M1-100 归一化混淆矩阵](assets/method1-results/epri-m1-100-confusion.png) | ![M1-111 归一化混淆矩阵](assets/method1-results/epri-m1-111-confusion.png) |
+| ![M1-100 训练曲线](../assets/method1-results/epri-m1-100-curves.png) | ![M1-111 训练曲线](../assets/method1-results/epri-m1-111-curves.png) |
+| ![M1-100 归一化混淆矩阵](../assets/method1-results/epri-m1-100-confusion.png) | ![M1-111 归一化混淆矩阵](../assets/method1-results/epri-m1-111-confusion.png) |
 
 ### 2.6 分析
 

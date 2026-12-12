@@ -206,7 +206,8 @@ python -u scripts/run_method2_series.py --skip-preflight --preflight-json runs/s
 若服务器预检 batch=16 不通过，可在命令行显式覆盖，例如：
 
 ```bash
-python scripts/check_method2_models.py --batch 8 --device 0
+python scripts/check_method2_models.py --batch 8 --device 0 \
+  --json-out runs/server-check/method2-b8.json
 python scripts/run_method2_series.py --dry-run --batch 8
 python -u scripts/run_method2_series.py --batch 8 --skip-preflight --preflight-json runs/server-check/method2-b8.json
 ```

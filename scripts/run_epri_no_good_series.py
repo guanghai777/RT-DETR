@@ -16,13 +16,15 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from experiment_names import make_evaluation_name, make_run_name
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 CONFIG = ROOT / 'configs/experiments/method1-epri-no-good'
 DATA = ROOT / 'configs/datasets/EPRI_v11_mirror4_no_good.yaml'
 QUEUE = ROOT / 'runs/logs/epri-no-good-method1-local-20261210'
 ARCHIVE = ROOT / 'weights/EPRI_v11_mirror4_no_good'
-REPORT = ROOT / 'docs/EPRI_v11_mirror4_no_good-方法1-本机实验.md'
+REPORT = ROOT / 'docs/reports/method1-epri-no-good-local.md'
 FIGURES = ROOT / 'docs/assets/epri-no-good-method1-local'
 EXPERIMENTS = [
     ('M1-000', 'M1-000-rtdetr-r18.yaml'),
@@ -61,7 +63,7 @@ def write_csv(path, rows):
 
 
 def run_dir(exp):
-    return ROOT / 'runs/train' / f'{exp}-EPRI_v11_mirror4_no_good-b4-local'
+    return ROOT / 'runs/train' / make_run_name(exp, DATA.stem, 4, 'local')
 
 
 def archive_file(source, target):
@@ -103,7 +105,7 @@ def evaluate(exp, split):
     default_callbacks['on_val_end'].append(collect)
     run = run_dir(exp)
     weights = run / 'weights/best.pt'
-    output = ROOT / 'runs/val' / f'{run.name}-best-{split}'
+    output = ROOT / 'runs/val' / make_evaluation_name(run.name, 'best', split)
     if output.exists():
         raise FileExistsError(output)
     sys.argv = [str(ROOT / 'val.py'), '--weights', str(weights), '--data', str(DATA),
@@ -188,7 +190,7 @@ def update_report(state):
         fig.tight_layout()
         fig.savefig(FIGURES / f'comparison-{split}.png', dpi=160)
         plt.close(fig)
-        lines += ['', f'![{split} comparison](assets/epri-no-good-method1-local/comparison-{split}.png)']
+        lines += ['', f'![{split} comparison](../assets/epri-no-good-method1-local/comparison-{split}.png)']
     lines += ['', '## 复现与归档', '',
               '- 队列命令、各阶段命令、日志、状态与数据检查：`runs/logs/epri-no-good-method1-local-20261210/`。',
               '- 每组 CSV、args.yaml、原生曲线、独立 val/test JSON/CSV：`runs/train/<实验名>/`。',

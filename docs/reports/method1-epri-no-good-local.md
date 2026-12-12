@@ -1,6 +1,6 @@
 # EPRI_v11_mirror4_no_good 方法1本机实验
 
-更新时间：2026-12-12T07:41:17+08:00；队列状态：`running`。
+更新时间：2026-12-12T07:41:17+08:00；队列状态：`completed`。
 
 数据：broken / flash / string；train 1200、val(valid) 100、test 88 张。
 
@@ -29,7 +29,7 @@
 | M1-010-local | best | 168 | 0.8736 | 0.6935 | 0.7664 | 0.7646 | 0.6598 | 0.5836 | -1.46 |
 | M1-001-local | best | 144 | 0.8327 | 0.7037 | 0.7597 | 0.7683 | 0.6508 | 0.5758 | -2.24 |
 
-![val comparison](assets/epri-no-good-method1-local/comparison-val.png)
+![val comparison](../assets/epri-no-good-method1-local/comparison-val.png)
 
 ## test（最终评价）
 
@@ -42,7 +42,7 @@
 | M1-010-local | best | 168 | 0.7312 | 0.7082 | 0.7190 | 0.7230 | 0.4733 | 0.4111 | +1.08 |
 | M1-001-local | best | 144 | 0.8372 | 0.6676 | 0.7418 | 0.7226 | 0.4772 | 0.4134 | +1.31 |
 
-![test comparison](assets/epri-no-good-method1-local/comparison-test.png)
+![test comparison](../assets/epri-no-good-method1-local/comparison-test.png)
 
 ## 复现与归档
 

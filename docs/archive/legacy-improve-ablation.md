@@ -1,5 +1,8 @@
 # 消融实验计划（improve.yaml）
 
+> 历史归档（2026-12-12 整理）：已停止采用的 MFM/MANet 消融草案，下面的组数、参数和命令仅为历史记录。当前执行 [三组 M2 方案](../plans/method2-epri-no-good.md)。
+
+
 > 对象：`ultralytics/cfg/models/rt-detr/improve/improve.yaml`
 > 参考：`/home/pan/Documents/论文材料/方法1/基于改进RT-DETR的轻量化绝缘子检测0718.docx` 表 3 的消融做法
 > 日期：2026-11-23
@@ -223,7 +226,7 @@ SKA 是 Triton kernel，CPU / 无编译器不可用。本机 `gcc/cc` 不在 PAT
 - `detect` 环境没有 torch；
 - 没有 `gcc/cc`。
 
-不要直接用这两个环境开跑。按 `docs/部署指南.md` 建完整环境，至少通过：
+不要直接用这两个环境开跑。按 `docs/guides/deployment.md` 建完整环境，至少通过：
 
 ```bash
 python -c "from ultralytics import RTDETR; print('framework OK')"

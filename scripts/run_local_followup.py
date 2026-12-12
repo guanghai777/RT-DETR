@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'configs/datasets/insulator-4cls-no-glassdirty.yaml'
 MODELS = ROOT / 'configs/experiments/method1-epri/models'
 EXPERIMENTS = [('M1-001', 'M1-001-lrsa.yaml'), ('M1-111', 'M1-111-full.yaml')]
-OUT = ROOT / 'runs/local-series-20261208-001-111'
+OUT = ROOT / 'runs/logs/local-series-20261208-001-111'
 ANALYSIS = ROOT / 'runs/analysis/insulator-local-followup-20261208'
 
 
@@ -75,7 +75,7 @@ def main():
                    '--imgsz', '640', '--batch', '4', '--workers', '1', '--device', '0',
                    '--val-period', '1', '--name', name]
         jobs.append({'id': exp, 'status': 'pending', 'command': command, 'output': str(run),
-                     'log': str(ROOT / 'runs/logs' / (name + '.log')), 'stages': []})
+                     'log': str(OUT / f'{exp}-train.log'), 'stages': []})
         print(shlex.join(command), flush=True)
     if args.dry_run:
         return
@@ -139,7 +139,7 @@ def main():
             for split in ['val', 'test']:
                 label = f"{job['id']}-{checkpoint}-{split}"
                 cmd = [sys.executable, '-u', str(ROOT / 'scripts/evaluate_local_insulator.py'), job['id'], checkpoint, split, '--output', str(ANALYSIS)]
-                ok = execute(job, label, cmd, ANALYSIS / f'{label}.log') and ok
+                ok = execute(job, label, cmd, OUT / f'{label}.log') and ok
         if ok:
             archive(job)
         job.update(status='completed' if ok else 'evaluation_failed', ended_at=now())

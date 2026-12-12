@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | 实体路径 | `/home/pan/datasets/insulator` | `/home/pan/datasets/power-defects-9cls` |
 | 项目内链接 | `datasets/insulator` | `datasets/power-defects-9cls` |
-| 配置文件 | [`configs/datasets/insulator.yaml`](../configs/datasets/insulator.yaml) | [`configs/datasets/power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml) |
+| 配置文件 | [`configs/datasets/insulator.yaml`](../../configs/datasets/insulator.yaml) | [`configs/datasets/power-defects-9cls.yaml`](../../configs/datasets/power-defects-9cls.yaml) |
 | 图像数 | 2,828 | 7,972 |
 | 标签数 | 2,828 | 7,972 |
 | 实例数（YOLO / XML） | **5,669 / 6,761** | 26,345 |
@@ -88,7 +88,7 @@
 - XML 类名是 `broken disc`（空格），YOLO 类名是 `broken_disc`（下划线）；**当前 YOLO 导出没有映射上，导致 1,092 个 `broken disc` 对象全部丢失**；
 - 如果要训练检测模型，应从 XML 重新生成 YOLO 标签并修正类名映射；如果要训练分割模型，应使用 XML 多边形或重新导出 YOLO-seg/COCO polygon。
 
-![多边形与矩形示例](assets/dataset_polygon_examples.png)
+![多边形与矩形示例](../assets/dataset_polygon_examples.png)
 
 上图中绿线是多边形，矩形是 bbox；`broken disc` 只有 bbox，没有多边形。
 
@@ -164,7 +164,7 @@
 | `pollution-flashover` | 96.9% | 99.9% | 100% | 几乎全是局部缺陷框 |
 | `Polyme_Dirty` | 5.1% | 10.3% | 13.4% | 以整串为主，少量局部框 |
 
-这意味着：**不能无条件把 `Glass_Dirty` / `Glass_Loss` / `Polyme_Dirty` 的每个框都复制成 `insulator` 父框**。其中约 10%–20% 的框只覆盖局部缺陷，复制后会得到过小、错误的父框。小框示例见 [附录 9.2](assets/dataset_small_boxes_7cls.jpg)。
+这意味着：**不能无条件把 `Glass_Dirty` / `Glass_Loss` / `Polyme_Dirty` 的每个框都复制成 `insulator` 父框**。其中约 10%–20% 的框只覆盖局部缺陷，复制后会得到过小、错误的父框。小框示例见 [附录 9.2](../assets/dataset_small_boxes_7cls.jpg)。
 
 ### 2.4 语义结论
 
@@ -259,7 +259,7 @@
 
 下面三张是**原图分辨率裁剪，未缩放**：
 
-![insulator_stringdrop 示例](assets/dataset_stringdrop_examples.png)
+![insulator_stringdrop 示例](../assets/dataset_stringdrop_examples.png)
 
 观察要点：
 
@@ -298,7 +298,7 @@
 
 ### P0：`val.py` 的逐类类别名错位
 
-[`val.py:48-49`](../val.py#L48-L49)：
+[`val.py:48-49`](../../val.py#L48-L49)：
 
 ```python
 length = result.box.p.size          # 当前 YOLO 标签有 GT 的 6 类
@@ -409,7 +409,7 @@ for i, cls_idx in enumerate(ap_idx):
 **局限**：
 
 - 对面积 ≥0.03 的整串框，父框和子框坐标相同；面积 <0.03 的局部框需要人工补父框，不能同框复制；
-- `Glass_Dirty` 中约 8.8%、`Glass_Loss` 中约 9.4% 的框小于 0.01，只覆盖局部污秽/缺失区域；直接复制会得到错误父框（示例见 [附录 9.2](assets/dataset_small_boxes_7cls.jpg)）；
+- `Glass_Dirty` 中约 8.8%、`Glass_Loss` 中约 9.4% 的框小于 0.01，只覆盖局部污秽/缺失区域；直接复制会得到错误父框（示例见 [附录 9.2](../assets/dataset_small_boxes_7cls.jpg)）；
 - 这不等同于 9 类的“整串父框 + 局部缺陷子框”，即使人工补齐，粒度也更粗；
 - 论文中要写清楚：这些是“整串级状态/类型标签”，不是局部缺陷定位；
 - `110_two_hight_glass` 是类型，`Glass_Dirty` / `Polyme_Dirty` 是状态，不全是缺陷；
@@ -462,7 +462,7 @@ for i, cls_idx in enumerate(ap_idx):
 
 ## 8. 修复后的 7 类数据集（已生成）
 
-脚本 [`scripts/repair_insulator_labels.py`](../scripts/repair_insulator_labels.py) 已从 XML 重新生成 7 类 YOLO 标签。
+脚本 [`scripts/repair_insulator_labels.py`](../../scripts/repair_insulator_labels.py) 已从 XML 重新生成 7 类 YOLO 标签。
 
 **用法**：
 
@@ -482,7 +482,7 @@ python scripts/repair_insulator_labels.py --strict
 | 项 | 结果 |
 | --- | --- |
 | 输出目录 | `datasets/insulator-7cls-fixed/` |
-| 配置 | [`configs/datasets/insulator-7cls-fixed.yaml`](../configs/datasets/insulator-7cls-fixed.yaml) |
+| 配置 | [`configs/datasets/insulator-7cls-fixed.yaml`](../../configs/datasets/insulator-7cls-fixed.yaml) |
 | 图像 | 2,828（train 2,150 / val 391 / test 287） |
 | 对象 | 6,761 |
 | `broken_disc` | 1,092（已恢复） |
@@ -525,7 +525,7 @@ python scripts/repair_insulator_labels.py --classes 5 --apply
 | 项 | 结果 |
 | --- | --- |
 | 输出目录 | `datasets/insulator-5cls-fixed/` |
-| 配置 | [`configs/datasets/insulator-5cls-fixed.yaml`](../configs/datasets/insulator-5cls-fixed.yaml) |
+| 配置 | [`configs/datasets/insulator-5cls-fixed.yaml`](../../configs/datasets/insulator-5cls-fixed.yaml) |
 | 图像 | 2,175（train 1,704 / val 251 / test 220） |
 | 对象 | 6,042 |
 | 类别 | `insulator`、`broken_disc`、`Glass_Dirty`、`Glass_Loss`、`pollution-flashover` |
@@ -545,7 +545,7 @@ python scripts/repair_insulator_labels.py --classes 5 --apply
 
 ### 9.1 7 类数据集
 
-![7 类抽样可视化](assets/dataset_contact_7cls.jpg)
+![7 类抽样可视化](../assets/dataset_contact_7cls.jpg)
 
 观察要点：
 
@@ -557,13 +557,13 @@ python scripts/repair_insulator_labels.py --classes 5 --apply
 
 ### 9.2 7 类中的局部小框示例
 
-![7 类局部小框](assets/dataset_small_boxes_7cls.jpg)
+![7 类局部小框](../assets/dataset_small_boxes_7cls.jpg)
 
 这些框只覆盖局部污秽/玻璃缺失/聚合物污渍，不是整串绝缘子。它们属于“局部缺陷/状态框”，**不能直接复制成 `insulator` 父框**；对应图像需要人工补整串父框，或按方案 B 重新标注。
 
 ### 9.3 9 类数据集
 
-![9 类抽样可视化](assets/dataset_contact_9cls.jpg)
+![9 类抽样可视化](../assets/dataset_contact_9cls.jpg)
 
 观察要点：
 
@@ -577,8 +577,8 @@ python scripts/repair_insulator_labels.py --classes 5 --apply
 
 ## 10. 参考资料
 
-- 数据集配置：[`configs/datasets/insulator.yaml`](../configs/datasets/insulator.yaml)、[`configs/datasets/power-defects-9cls.yaml`](../configs/datasets/power-defects-9cls.yaml)
-- 数据集说明：[`datasets/README.md`](../datasets/README.md)
-- 验证脚本：[`val.py`](../val.py)
-- 指标实现：[`ultralytics/utils/metrics.py`](../ultralytics/utils/metrics.py)
-- 相关分析：[`docs/improve模型分析.md`](improve模型分析.md)、[`docs/消融实验计划.md`](消融实验计划.md)
+- 数据集配置：[`configs/datasets/insulator.yaml`](../../configs/datasets/insulator.yaml)、[`configs/datasets/power-defects-9cls.yaml`](../../configs/datasets/power-defects-9cls.yaml)
+- 数据集说明：[`datasets/README.md`](../../datasets/README.md)
+- 验证脚本：[`val.py`](../../val.py)
+- 指标实现：[`ultralytics/utils/metrics.py`](../../ultralytics/utils/metrics.py)
+- 相关分析：[`docs/archive/legacy-improve-model-analysis.md`](../archive/legacy-improve-model-analysis.md)、[`docs/archive/legacy-improve-ablation.md`](../archive/legacy-improve-ablation.md)

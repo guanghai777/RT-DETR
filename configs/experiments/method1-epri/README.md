@@ -1,6 +1,8 @@
 # 方法1 · EPRI_v11_mirror4 实验配置
 
-完整背景、验收与风险见 [`docs/方法1-数据集2实验计划.md`](../../../docs/方法1-数据集2实验计划.md)。
+> EPRI 四分类方法一的历史复现配置；已完成结果见[结果报告](../../../docs/reports/method1-epri4-power9.md)。当前 M2 三分类方案见[文档导航](../../../docs/README.md)。下文命令仅适用于本目录的数据与模型。
+
+完整背景、验收与风险见 [`docs/archive/method1-epri4-plan.md`](../../../docs/archive/method1-epri4-plan.md)。
 
 ## 文件
 

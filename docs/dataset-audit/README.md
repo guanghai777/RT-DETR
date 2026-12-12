@@ -1,6 +1,6 @@
 # 数据集审查轻量结果
 
-本目录只保留可入库的统计结果；大体量原始输出在 `runs/dataset-audit/`，不入库。
+本目录保留数据质量报告、逐项复核证据与可入库的轻量统计；大体量原始输出在 `runs/dataset-audit/`，不入库。
 
 ## 文件
 
@@ -31,7 +31,8 @@
 | `IDID_v6i-split-leakage.md` | IDID_v6i 跨 split 同图/同场景泄漏分析 |
 | `IDID_v6i-cross-split-duplicates.csv` | IDID_v6i 逐文件重复对照（同图 + 同场景） |
 | `IDID_v6i-valid-clean.txt` | IDID_v6i 无泄漏 valid 清单（82 张） |
-| `../数据集质量审查报告.md` | 最终报告 |
+| [多数据集质量报告](multi-dataset-quality-2026-11-29.md) | 2026-11-29 三数据集审查，保留原始审计范围 |
+| [绝缘子标签问题与对齐](insulator-label-alignment.md) | 标签修复与派生方案依据 |
 
 ## 复现命令
 

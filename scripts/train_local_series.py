@@ -40,13 +40,15 @@ def main():
     parser.add_argument('--batch', type=int, default=4)
     parser.add_argument('--workers', type=int, default=1)
     parser.add_argument('--device', default='0')
-    parser.add_argument('--output', type=Path, required=True, help='队列日志与状态目录')
+    parser.add_argument('--output', type=Path, required=True, help='runs/logs/ 下的队列日志与状态目录')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
     if args.batch <= 0 or args.workers < 0:
         parser.error('batch 必须 >0，workers 必须 >=0')
 
     output = args.output.resolve()
+    if not output.is_relative_to((ROOT / 'runs/logs').resolve()):
+        parser.error('--output 必须位于 runs/logs/ 下，参见 docs/reference/project-layout.md')
     data_nc = yaml.safe_load(DATA.read_text())['nc']
     jobs = []
     for exp_id, filename in EXPERIMENTS:

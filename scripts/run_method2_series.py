@@ -17,6 +17,8 @@ from pathlib import Path
 
 import yaml
 
+from experiment_names import make_evaluation_name, make_run_name
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/experiments/method2-epri-no-good/experiments.yaml"
 SERVER_ENV = ROOT / "configs/experiments/server.env"
@@ -189,7 +191,7 @@ def main():
                 sys.executable, "-u", "train.py",
                 *common_train_args,
                 "--model", exp["model"],
-                "--name", f"dry-run-{exp['id']}",
+                "--name", make_run_name(exp['id'], DATA_YAML.stem, batch, 'server', purpose='dry-run'),
                 "--dry-run",
             ]
             run_command(command)
@@ -234,7 +236,7 @@ def main():
     run_tag = f"method2-epri-no-good-b{batch}-server"
     log_root = ROOT / "runs/logs" / run_tag
     output_names = {
-        exp["id"]: f"{exp['id']}-EPRI_v11_mirror4_no_good-b{batch}-server"
+        exp["id"]: make_run_name(exp['id'], DATA_YAML.stem, batch, 'server')
         for exp in experiments
     }
     planned_paths = []
@@ -374,7 +376,7 @@ def main():
             item["state"] = "evaluating_val"
             save_json(status_path, status)
 
-            val_name = f"{run_name}-best-val"
+            val_name = make_evaluation_name(run_name, 'best', 'val')
             val_log = log_root / f"{exp_id}-val.log"
             val_command = [
                 sys.executable, "-u", "val.py",
@@ -394,7 +396,7 @@ def main():
 
             item["state"] = "evaluating_test"
             save_json(status_path, status)
-            test_name = f"{run_name}-best-test"
+            test_name = make_evaluation_name(run_name, 'best', 'test')
             test_log = log_root / f"{exp_id}-test.log"
             test_command = [
                 sys.executable, "-u", "val.py",

@@ -1,6 +1,9 @@
 # improve.yaml 模型结构分析与实验建议
 
-> 分析对象：[ultralytics/cfg/models/rt-detr/improve/improve.yaml](../ultralytics/cfg/models/rt-detr/improve/improve.yaml)
+> 历史归档（2026-12-12 整理）：旧 improve.yaml 的结构分析，保留历史技术依据；当前三组 M2 方案见 [现行方案](../plans/method2-epri-no-good.md)。旧结构与风险判断不能直接套用于当前 M2。
+
+
+> 分析对象：[ultralytics/cfg/models/rt-detr/improve/improve.yaml](../../ultralytics/cfg/models/rt-detr/improve/improve.yaml)
 > 分析日期：2026-11-19
 > 结论速览：640 输入下 **15.29M 参数 / 46.6 GFLOPs**；结构连通性正确，但存在两个会直接卡住训练/部署的硬约束（只支持 640、主干依赖 Triton CUDA kernel），另有若干实验设计问题。下文按"结构 → 数据 → 问题 → 建议"组织。
 
@@ -90,27 +93,27 @@ improve.yaml 是把四个模块组合到 RT-DETR-r18 骨架上的改进模型：
 ## 3. 模块说明
 
 ### 3.1 C2f_LSBlock
-`C2f` 的内部块被替换为 LSNet 的 `Block(depth=1)`（[block.py:11744](../ultralytics/nn/extra_modules/block.py#L11744)），包含：
+`C2f` 的内部块被替换为 LSNet 的 `Block(depth=1)`（[block.py:11744](../../ultralytics/nn/extra_modules/block.py#L11744)），包含：
 - `LSConv`：7×7 大核深度卷积 `LKP` 生成逐像素权重，再由 `SKA` 做局部加权求和；
 - 残差 FFN（`ed → 2·ed → ed`）。
 
-注意 `SKA` 的实现是 **Triton kernel**（[lsnet.py:126](../ultralytics/nn/backbone/lsnet.py#L126)），不是普通 PyTorch 算子，这带来了第 5.2 节的限制。
+注意 `SKA` 的实现是 **Triton kernel**（[lsnet.py:126](../../ultralytics/nn/backbone/lsnet.py#L126)），不是普通 PyTorch 算子，这带来了第 5.2 节的限制。
 
 ### 3.2 TransformerEncoderLayer_DPB
 单层全局自注意力 + 动态位置偏置，只作用于 P5（400 token）：
 
 - 注意力维度 = 输入通道 256，8 头；FFN 隐层 = yaml 里的 `[1024]`；
 - 参数量 0.79M，与 r18 的 AIFI 持平，但注意力维度从 1024 降到 256；
-- `DPB_Attention` 的 `group_size` 在 [transformer.py:993](../ultralytics/nn/extra_modules/transformer.py#L993) 写死为 `(20, 20)`。
+- `DPB_Attention` 的 `group_size` 在 [transformer.py:993](../../ultralytics/nn/extra_modules/transformer.py#L993) 写死为 `(20, 20)`。
 
 ### 3.3 MFM
-对两路特征求和后做通道门控加权，再按权重混合（[DCMPNet.py:214](../ultralytics/nn/extra_modules/DCMPNet.py#L214)），替代 `Concat`：
+对两路特征求和后做通道门控加权，再按权重混合（[DCMPNet.py:214](../../ultralytics/nn/extra_modules/DCMPNet.py#L214)），替代 `Concat`：
 - 每个仅 24.6k 参数；
 - 输出保持 256 通道（Concat 会翻倍到 512）；
 - 代价是下一级无法分别看到两路特征。
 
 ### 3.4 MANet
-Hyper-YOLO 的多分支块（[block.py:9357](../ultralytics/nn/extra_modules/block.py#L9357)）：
+Hyper-YOLO 的多分支块（[block.py:9357](../../ultralytics/nn/extra_modules/block.py#L9357)）：
 - 1×1 分支、1×1→DWConv→1×1 分支、`chunk(2)` 的两路，再加 n=3 个 Bottleneck；
 - 拼接后 `(4+n)·c → c2`，内部宽度 `c = c2·e`，默认 `e=0.5`；
 - 256 通道单块约 1.42M 参数，r18 的 RepC3 约 0.66M。
@@ -147,7 +150,7 @@ improve.yaml 的参数分布（fuse 前逐层统计）：
 
 ### 5.1 P0：模型只在 640×640 下能跑
 
-`TransformerEncoderLayer_DPB` 把 group_size 硬编码为 `(20, 20)`，相对位置偏置按 400 个 token 预生成（[transformer.py:924-948](../ultralytics/nn/extra_modules/transformer.py#L924-L948)）。实测：
+`TransformerEncoderLayer_DPB` 把 group_size 硬编码为 `(20, 20)`，相对位置偏置按 400 个 token 预生成（[transformer.py:924-948](../../ultralytics/nn/extra_modules/transformer.py#L924-L948)）。实测：
 
 ```
 forward 640 ×640 : OK
@@ -160,7 +163,7 @@ forward 1280×1280: RuntimeError: The size of tensor a (1600) must match the siz
 
 ### 5.2 P0：C2f_LSBlock 依赖 Triton CUDA kernel，兼容性有坑
 
-[lsnet.py:12-20](../ultralytics/nn/backbone/lsnet.py#L12-L20) 先尝试 `from torch.amp import custom_fwd`，`SkaFn` 只在这个 try 成功时才定义；失败时裸 `except` 只定义空壳 `SKA`，**首次 forward 才会报 `NameError: name 'SkaFn' is not defined`**（本机 torch 2.11 实测）。
+[lsnet.py:12-20](../../ultralytics/nn/backbone/lsnet.py#L12-L20) 先尝试 `from torch.amp import custom_fwd`，`SkaFn` 只在这个 try 成功时才定义；失败时裸 `except` 只定义空壳 `SKA`，**首次 forward 才会报 `NameError: name 'SkaFn' is not defined`**（本机 torch 2.11 实测）。
 
 触发条件：
 - torch ≥ 2.4：`torch.amp.custom_fwd` 要求 `device_type` 关键字参数，`@custom_fwd` 直接装饰会抛 TypeError。`requirements.txt` 允许 `torch<2.6`，2.4/2.5 正好中招。
@@ -171,11 +174,11 @@ forward 1280×1280: RuntimeError: The size of tensor a (1600) must match the siz
 - **CPU 训练 / 验证 / 推理不可用**（Triton kernel 需要 GPU）；
 - **ONNX / TensorRT 导出不可用**（Ultralytics 导出在 CPU 上执行模型）；
 - `scripts/check_env.py` 只构建默认模型 improve-method1.yaml 且不做 forward，检查不出以上问题；
-- `docs/部署指南.md` 的 CUDA 扩展表格未提及 Triton。
+- `docs/guides/deployment.md` 的 CUDA 扩展表格未提及 Triton。
 
 ### 5.3 P1：默认模型不是 improve.yaml
 
-[project_paths.py:11](../project_paths.py#L11)、[train.py](../train.py) 与 [README.md](../README.md) 默认使用 `improve-method1.yaml`（方法1，已发表），README 还把 improve.yaml 称为"对照模型"。直接 `python train.py` 训练的是方法1而不是当前方法，需显式指定：
+[project_paths.py:11](../../project_paths.py#L11)、[train.py](../../train.py) 与 [README.md](../../README.md) 默认使用 `improve-method1.yaml`（方法1，已发表），README 还把 improve.yaml 称为"对照模型"。直接 `python train.py` 训练的是方法1而不是当前方法，需显式指定：
 
 ```bash
 python train.py --model ultralytics/cfg/models/rt-detr/improve/improve.yaml --name exp_improve

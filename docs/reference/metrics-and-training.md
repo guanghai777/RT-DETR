@@ -2,7 +2,7 @@
 
 本文解释本工程报告和训练日志中的常用名称，以 `insulator-4cls-no-glassdirty` 四类实验为例。阅读结果时，先区分三个问题：**检测效果如何、模型开销多大、训练设置是否一致**。
 
-具体实验结果见[绝缘子四类实验统一分析](insulator-4cls-no-glassdirty-实验分析.md)。
+具体实验结果见[绝缘子四类实验统一分析](../reports/method1-insulator-combined.md)。
 
 ## 1 检测效果指标
 
@@ -62,7 +62,7 @@
 
 **参数减少24%，不代表FPS也提高24%。** 算子类型、访存、硬件和运行环境都会影响实际速度。
 
-本工程同时记录纯推理FPS与评价过程的前处理、推理、后处理耗时。这些是不同口径，不能混用。纯推理基准见[`tools/get_FPS.py`](../tools/get_FPS.py)，报告中使用FP32、batch=1、640输入、200次预热和1,000次同步计时。
+本工程同时记录纯推理FPS与评价过程的前处理、推理、后处理耗时。这些是不同口径，不能混用。纯推理基准见[`tools/get_FPS.py`](../../tools/get_FPS.py)，报告中使用FP32、batch=1、640输入、200次预热和1,000次同步计时。
 
 每20轮保存的完整训练检查点包含优化器等状态，可能比最终精简后的best/last大很多；不能直接用这两种文件的大小判断模型是否更轻量。
 
@@ -86,7 +86,7 @@
 | val_period | 每隔多少轮执行一次验证 | 当前1，即每轮验证 |
 | patience | 用于控制早停 | 当前0，在本工程中表示关闭早停，按220轮运行 |
 
-正式参数入口见[`train.py`](../train.py)。本工程训练时将内部`nbs`设为实际batch，因此这些实验的梯度累积步数为1；不能套用其他版本框架的默认梯度累积规则解释结果。
+正式参数入口见[`train.py`](../../train.py)。本工程训练时将内部`nbs`设为实际batch，因此这些实验的梯度累积步数为1；不能套用其他版本框架的默认梯度累积规则解释结果。
 
 ## 4 图片是不是随机送入的
 
@@ -103,9 +103,9 @@
 
 同一张原图在不同轮次还可能发生随机翻转、颜色变化、缩放和平移，因此模型看到的像素和框不一定完全相同。当前Mosaic、MixUp均关闭；随机几何变换也可能过滤部分标注框，所以“原图被取到一次”不等于“每个标注框都原样保留一次”。
 
-**val/test不随机打乱，也不使用这些训练随机增强。** 当前代码的训练加载设置为`shuffle=True`，验证为`False`，见[`get_dataloader`](../ultralytics/models/yolo/detect/train.py)和[`build_dataloader`](../ultralytics/data/build.py)。
+**val/test不随机打乱，也不使用这些训练随机增强。** 当前代码的训练加载设置为`shuffle=True`，验证为`False`，见[`get_dataloader`](../../ultralytics/models/yolo/detect/train.py)和[`build_dataloader`](../../ultralytics/data/build.py)。
 
-相同seed、相同batch和相同加载设置可以控制采样随机性，但不等于控制了所有数值计算。此次短诊断中，两台服务器前两个batch的输入完全一致，梯度仍从第一次反向传播开始不同；详细证据见[统一分析报告第14节](insulator-4cls-no-glassdirty-实验分析.md#14-跨机器复现诊断2026-12-09)。
+相同seed、相同batch和相同加载设置可以控制采样随机性，但不等于控制了所有数值计算。此次短诊断中，两台服务器前两个batch的输入完全一致，梯度仍从第一次反向传播开始不同；详细证据见[统一分析报告第14节](../reports/method1-insulator-combined.md#14-跨机器复现诊断2026-12-09)。
 
 ## 5 数据划分与权重文件
 
@@ -149,7 +149,7 @@ val和test结果分别展示，权重继续按val选取。test上某个last或�
 
 训练损失通常希望下降，但不同模型的损失不能直接当成最终精度排名，仍要结合val/test指标。
 
-查看日志时使用[`scripts/view_epoch_log.py`](../scripts/view_epoch_log.py)，每轮保留一块原生训练表、验证表和ETA：
+查看日志时使用[`scripts/view_epoch_log.py`](../../scripts/view_epoch_log.py)，每轮保留一块原生训练表、验证表和ETA：
 
 ```bash
 python -u scripts/view_epoch_log.py <原始日志路径> --last 5 --follow

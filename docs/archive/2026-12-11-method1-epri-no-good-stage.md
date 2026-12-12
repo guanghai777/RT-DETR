@@ -1,5 +1,8 @@
 # EPRI_v11_mirror4_no_good 方法1阶段分析
 
+> 历史归档（2026-12-12 整理）：阶段快照，保留当时三组完成时的分析；后续五组结果见 [本机结果总表](../reports/method1-epri-no-good-local.md)。本文件不再更新。
+
+
 快照时间：2026-12-11T19:34:36+08:00（北京时间，已合并111 last的val/test结果）。
 
 已完成 M1-000-local、M1-111-local、M1-100-local，均为 220 轮且 best.pt 的 val/test 独立评价正常结束；M1-010 尚在训练，M1-001 等待。此处只分析已经完成的三组。
@@ -46,7 +49,7 @@ M1-111 的 best 相对基线：mAP50 仅 **+0.56 pp**，但 mAP75 **−1.44 pp**
 
 val 上 100 和 111 的 best mAP50-95 分别比基线低 **2.76 pp**、**3.26 pp**。100 的 val mAP50 几乎持平（+0.02 pp），高 IoU 综合指标下降；所以不能据 test 上的改善倒推 val 上也有改善。111 last 的 val mAP50-95 为56.11%，比其 best 低0.46 pp；P为86.03%、R为66.13%，F1为73.85%。
 
-![val 与 test 分开对比](assets/epri-no-good-method1-local/stage-analysis/val-test-comparison.png)
+![val 与 test 分开对比](../assets/epri-no-good-method1-local/stage-analysis/val-test-comparison.png)
 
 ## 缺陷类别：100 的收益来自 broken 与 flash
 
@@ -79,7 +82,7 @@ val 上 100 和 111 的 best mAP50-95 分别比基线低 **2.76 pp**、**3.26 pp
 - **100 / string**：AP50-95 −0.78 pp。因此总体增益确实来自缺陷类别，未被 string 的改善所驱动。
 - **111 best / broken 与 flash**：AP50-95 分别 −2.11 pp、−0.93 pp；string +0.88 pp。完整组合改善了整串类别的一部分表现，却未改善当前重点缺陷类别的综合 AP。flash 的 AP50 +4.30 pp 与 AP75 −6.29 pp 进一步表明，不能仅看宽松定位指标。
 
-![test 各类别增益（best.pt，同权重类型比较）](assets/epri-no-good-method1-local/stage-analysis/test-per-class-gains.png)
+![test 各类别增益（best.pt，同权重类型比较）](../assets/epri-no-good-method1-local/stage-analysis/test-per-class-gains.png)
 
 ## 收敛情况
 
@@ -93,7 +96,7 @@ val 上 100 和 111 的 best mAP50-95 分别比基线低 **2.76 pp**、**3.26 pp
 
 100 的分类验证损失整体较低，但 val GIoU 损失与训练 GIoU 损失高于另外两组，和其 val 严格定位 AP 不占优的现象一致。其 best 在第218轮，接近训练末尾；仅凭这次曲线不能断定延长训练一定会改善最终 test。
 
-![训练与验证曲线，细线为原始值、粗线为过去10轮均值，圆点为best轮次](assets/epri-no-good-method1-local/stage-analysis/training-curves.png)
+![训练与验证曲线，细线为原始值、粗线为过去10轮均值，圆点为best轮次](../assets/epri-no-good-method1-local/stage-analysis/training-curves.png)
 
 ## 参数、计算量与训练代价
 
@@ -113,11 +116,11 @@ val 上 100 和 111 的 best mAP50-95 分别比基线低 **2.76 pp**、**3.26 pp
 2. **不把test当调参集**：这次test用于阶段性报告，各组仍使用val选择的best.pt。若以后据这些test结果更改结构或超参，当前test便已参与模型开发，不能再把反复挑选后的最高值视为完全独立的最终结论。
 3. **单seed、小测试集**：100的+0.98 pp尚无重复实验或置信区间支持；不能宣称统计显著或稳定提升。
 4. **val/test差距较大**：三组mAP50-95差距分别为19.79、17.26、16.06 pp。排序不同和差距提示划分难度、样本构成或标注质量的影响；仅凭这些差距不能把原因全部归为过拟合。
-5. **已有数据集问题仍需注明**：派生版仅删除good并保留原图片与划分，所以原审查已确认的 train/img_296 与 test/img_23 同照片问题及关联镜像仍被继承。相关事实见[原数据集质量审查](dataset-audit/EPRI_v11_mirror4-quality-audit-2026-12-06.md)。本次没有修改数据或重启在跑的实验。
+5. **已有数据集问题仍需注明**：派生版仅删除good并保留原图片与划分，所以原审查已确认的 train/img_296 与 test/img_23 同照片问题及关联镜像仍被继承。相关事实见[原数据集质量审查](../dataset-audit/EPRI_v11_mirror4-quality-audit-2026-12-06.md)。本次没有修改数据或重启在跑的实验。
 
 ## 文件与复现
 
-- [自动更新的队列结果总表](EPRI_v11_mirror4_no_good-方法1-本机实验.md)。本文件是独立的阶段分析快照，避免被训练队列自动重写。
+- [自动更新的队列结果总表](../reports/method1-epri-no-good-local.md)。本文件是独立的阶段分析快照，避免被训练队列自动重写。
 - 完整精度汇总与分类CSV按split分开：`runs/train/EPRI_v11_mirror4_no_good-analysis-local/overall-val.csv`、`overall-test.csv`、`per-class-val.csv`、`per-class-test.csv`。
 - 同目录还包括 `summary.json`、`common-args.yaml`、`convergence.csv`、`efficiency.csv`、`archive-verification.csv`；每组原始CSV、参数、JSON与曲线仍在各自训练目录。
 - 分析日志：`runs/logs/epri-no-good-method1-local-20261210/stage-analysis-20261211.log`。评价命令保存在各组 best-val.json / best-test.json，并在汇总summary.json中保留。

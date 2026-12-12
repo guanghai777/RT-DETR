@@ -1,6 +1,6 @@
 # 方法1-EPRI_v11_mirror4 实验清单
 # 用途：固定模型路径、数据配置、超参、随机种子和输出目录；正式训练/评价按此执行。
-# 详细说明见 docs/方法1-数据集2实验计划.md
+# 详细说明见 docs/archive/method1-epri4-plan.md
 
 dataset:
   id: EPRI_v11_mirror4

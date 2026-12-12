@@ -1,5 +1,8 @@
 ### Loss系列
 
+> 历史归档（2026-12-12 整理）：原框架附带的 Loss 材料索引，未纳入当前实验方案；链接和内容未逐项核验，不作为现行执行依据。
+
+
 1. IoU,GIoU,DIoU,CIoU,EIoU,SIoU(百度云视频-20231126更新说明)
 2. MPDIoU[论文链接](https://arxiv.org/pdf/2307.07662.pdf)(百度云视频-20231126更新说明)
 3. Inner-IoU,Inner-GIoU,Inner-DIoU,Inner-CIoU,Inner-EIoU,Inner-SIoU[论文链接](https://arxiv.org/abs/2311.02877)(百度云视频-20231126更新说明)

@@ -1,0 +1,15 @@
+old_path,new_path,action
+docs/EPRI_v11_mirror4_no_good-方法1-本机实验.md,docs/reports/method1-epri-no-good-local.md,moved
+docs/EPRI_v11_mirror4_no_good-方法1-阶段分析.md,docs/archive/2026-12-11-method1-epri-no-good-stage.md,moved
+docs/LOSS改进系列.md,docs/archive/legacy-loss-notes.md,moved
+docs/improve模型分析.md,docs/archive/legacy-improve-model-analysis.md,moved
+docs/insulator-4cls-no-glassdirty-实验分析.md,docs/reports/method1-insulator-combined.md,moved
+docs/insulator-4cls-no-glassdirty-本机三组完整对比.md,docs/reports/method1-insulator-combined.md,merged_redirect_removed
+docs/实验指标与训练参数说明.md,docs/reference/metrics-and-training.md,moved
+docs/数据集质量审查报告.md,docs/dataset-audit/multi-dataset-quality-2026-11-29.md,moved
+docs/数据集问题与对齐方案.md,docs/dataset-audit/insulator-label-alignment.md,moved
+docs/方法1-实验结果统计分析.md,docs/reports/method1-epri4-power9.md,moved
+docs/方法1-数据集2实验计划.md,docs/archive/method1-epri4-plan.md,moved
+docs/方法2-实验方案.md,docs/plans/method2-epri-no-good.md,moved
+docs/消融实验计划.md,docs/archive/legacy-improve-ablation.md,moved
+docs/部署指南.md,docs/guides/deployment.md,moved

@@ -1,5 +1,8 @@
 # 方法1 在 EPRI_v11_mirror4（数据集2）上的实验计划
 
+> 历史归档（2026-12-12 整理）：EPRI 四分类方法一的历史实验计划。已有结果见 [方法一结果](../reports/method1-epri4-power9.md)；配置说明见 [配置目录](../../configs/experiments/method1-epri/README.md)。历史准备状态不代表当前任务。
+
+
 > 日期：2026-11-30
 > 方法1：0718 已发表论文《基于改进 RT-DETR 的轻量化绝缘子检测》
 > 数据集2：`datasets/EPRI_v11_mirror4`（Roboflow EPRI Insulators v11 + 训练集四向镜像）
