@@ -122,19 +122,20 @@ def main():
         raise SystemExit("CUDA requested but torch.cuda.is_available() is False")
 
     # Isolated attention-level check catches DPB coordinate/broadcast errors early.
-    from ultralytics.nn.extra_modules.method2_lrsa_dpb import LRSAWithDPB
-    attention = LRSAWithDPB(256, num_heads=8).to(device).train()
-    probe = torch.randn(2, 256, 20, 20, device=device, requires_grad=True)
-    probe_out = attention(probe)
-    if probe_out.shape != probe.shape or not torch.isfinite(probe_out).all():
-        raise RuntimeError("LRSA-DPB attention shape/finite check failed")
-    probe_out.mean().backward()
-    if probe.grad is None or not torch.isfinite(probe.grad).all():
-        raise RuntimeError("LRSA-DPB attention backward check failed")
-    del attention, probe, probe_out
-    gc.collect()
-    if torch.cuda.is_available():
-        torch.cuda.empty_cache()
+    if not args.no_backward:
+        from ultralytics.nn.extra_modules.method2_lrsa_dpb import LRSAWithDPB
+        attention = LRSAWithDPB(256, num_heads=8).to(device).train()
+        probe = torch.randn(2, 256, 20, 20, device=device, requires_grad=True)
+        probe_out = attention(probe)
+        if probe_out.shape != probe.shape or not torch.isfinite(probe_out).all():
+            raise RuntimeError("LRSA-DPB attention shape/finite check failed")
+        probe_out.mean().backward()
+        if probe.grad is None or not torch.isfinite(probe.grad).all():
+            raise RuntimeError("LRSA-DPB attention backward check failed")
+        del attention, probe, probe_out
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     results = []
     for exp_id, path in MODELS.items():
