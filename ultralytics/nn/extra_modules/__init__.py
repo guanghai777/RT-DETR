@@ -29,3 +29,7 @@ from .SFSFusion import SFSFusion
 from .FAAFusion import FAAFusion
 from .sparse_state_space import SparseStateSpace
 from .sparse_mamba_block import SparseMambaBlock
+
+# Method 2: override the baseline LRSA encoder symbol with a YAML-compatible
+# implementation that supports use_dpb=False/True.
+from .method2_lrsa_dpb import TransformerEncoderLayer_LRSA, TransformerEncoderLayer_LRSA_DPB
