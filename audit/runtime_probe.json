@@ -1,0 +1,1316 @@
+{
+  "python": "3.10.22",
+  "python_executable": "<python-env>/bin/python",
+  "ultralytics_file": "<repo>/ultralytics/__init__.py",
+  "ultralytics_version": "8.0.201",
+  "tasks_file": "<repo>/ultralytics/nn/tasks.py",
+  "packages": {
+    "torch": "2.1.0+cu121",
+    "torchvision": "0.16.0+cu121",
+    "timm": "1.0.31",
+    "triton": "2.1.0",
+    "numpy": "1.26.4",
+    "einops": "0.8.2",
+    "PyYAML": "6.0.4",
+    "pytorch-wavelets": "1.3.0",
+    "scipy": "1.15.3",
+    "thop": "0.1.1-2209072238",
+    "mmcv": "not installed as a distribution",
+    "mmengine": "not installed as a distribution",
+    "ultralytics": "not installed as a distribution"
+  },
+  "symbols": {
+    "ultralytics.nn.extra_modules.block.C2f_LGLB": {
+      "module": "ultralytics.nn.extra_modules.block",
+      "name": "C2f_LGLB",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "definition_lines": [
+        13343
+      ],
+      "signature": "(c1, c2, n=1, shortcut=False, g=1, e=0.5)"
+    },
+    "ultralytics.nn.extra_modules.block.C2f_LSBlock": {
+      "module": "ultralytics.nn.extra_modules.block",
+      "name": "C2f_LSBlock",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "definition_lines": [
+        11744
+      ],
+      "signature": "(c1, c2, n=1, shortcut=False, g=1, e=0.5)"
+    },
+    "ultralytics.nn.extra_modules.block.LSBlock": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "Block",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        407
+      ],
+      "signature": "(ed, kd=16, nh=8, ar=4, resolution=14, stage=-1, depth=-1)"
+    },
+    "ultralytics.nn.extra_modules.block.SNI": {
+      "module": "ultralytics.nn.extra_modules.block",
+      "name": "SNI",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "definition_lines": [
+        12073
+      ],
+      "signature": "(up_f=2)"
+    },
+    "ultralytics.nn.extra_modules.block.GSConvE": {
+      "module": "ultralytics.nn.extra_modules.block",
+      "name": "GSConvE",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "definition_lines": [
+        12088
+      ],
+      "signature": "(c1, c2, k=1, s=1, g=1, d=1, act=True)"
+    },
+    "ultralytics.nn.extra_modules.block.C2f": {
+      "module": "ultralytics.nn.modules.block",
+      "name": "C2f",
+      "source": "<repo>/ultralytics/nn/modules/block.py",
+      "definition_lines": [
+        189
+      ],
+      "signature": "(c1, c2, n=1, shortcut=False, g=1, e=0.5)"
+    },
+    "ultralytics.nn.extra_modules.MobileUViT.LGLBlock": {
+      "module": "ultralytics.nn.extra_modules.MobileUViT",
+      "name": "LGLBlock",
+      "source": "<repo>/ultralytics/nn/extra_modules/MobileUViT.py",
+      "definition_lines": [
+        204
+      ],
+      "signature": "(dim, num_heads=8, mlp_ratio=4.0, qkv_bias=False, qk_scale=None, drop=0.0, attn_drop=0.0, drop_path=0.0, act_layer=<class 'torch.nn.modules.activation.GELU'>, norm_layer=<class 'torch.nn.modules.normalization.LayerNorm'>, sr_ratio=2)"
+    },
+    "ultralytics.nn.extra_modules.MobileUViT.LocalAgg": {
+      "module": "ultralytics.nn.extra_modules.MobileUViT",
+      "name": "LocalAgg",
+      "source": "<repo>/ultralytics/nn/extra_modules/MobileUViT.py",
+      "definition_lines": [
+        159
+      ],
+      "signature": "(dim, mlp_ratio=4.0, drop=0.0, drop_path=0.0, act_layer=<class 'torch.nn.modules.activation.GELU'>)"
+    },
+    "ultralytics.nn.extra_modules.MobileUViT.CMlp": {
+      "module": "ultralytics.nn.extra_modules.MobileUViT",
+      "name": "CMlp",
+      "source": "<repo>/ultralytics/nn/extra_modules/MobileUViT.py",
+      "definition_lines": [
+        93
+      ],
+      "signature": "(in_features, hidden_features=None, out_features=None, act_layer=<class 'torch.nn.modules.activation.GELU'>, drop=0.0)"
+    },
+    "ultralytics.nn.extra_modules.MobileUViT.SelfAttn": {
+      "module": "ultralytics.nn.extra_modules.MobileUViT",
+      "name": "SelfAttn",
+      "source": "<repo>/ultralytics/nn/extra_modules/MobileUViT.py",
+      "definition_lines": [
+        180
+      ],
+      "signature": "(dim, num_heads, mlp_ratio=4.0, qkv_bias=False, qk_scale=None, drop=0.0, attn_drop=0.0, drop_path=0.0, act_layer=<class 'torch.nn.modules.activation.GELU'>, norm_layer=<class 'torch.nn.modules.normalization.LayerNorm'>, sr_ratio=1.0)"
+    },
+    "ultralytics.nn.extra_modules.MobileUViT.GlobalSparseAttn": {
+      "module": "ultralytics.nn.extra_modules.MobileUViT",
+      "name": "GlobalSparseAttn",
+      "source": "<repo>/ultralytics/nn/extra_modules/MobileUViT.py",
+      "definition_lines": [
+        112
+      ],
+      "signature": "(dim, num_heads=8, qkv_bias=False, qk_scale=None, attn_drop=0.0, proj_drop=0.0, sr_ratio=1.0)"
+    },
+    "ultralytics.nn.extra_modules.MobileUViT.Mlp": {
+      "module": "ultralytics.nn.extra_modules.MobileUViT",
+      "name": "Mlp",
+      "source": "<repo>/ultralytics/nn/extra_modules/MobileUViT.py",
+      "definition_lines": [
+        74
+      ],
+      "signature": "(in_features, hidden_features=None, out_features=None, act_layer=<class 'torch.nn.modules.activation.GELU'>, drop=0.0)"
+    },
+    "ultralytics.nn.backbone.lsnet.Block": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "Block",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        407
+      ],
+      "signature": "(ed, kd=16, nh=8, ar=4, resolution=14, stage=-1, depth=-1)"
+    },
+    "ultralytics.nn.backbone.lsnet.LSConv": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "LSConv",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        397
+      ],
+      "signature": "(dim)"
+    },
+    "ultralytics.nn.backbone.lsnet.LKP": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "LKP",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        376
+      ],
+      "signature": "(dim, lks, sks, groups)"
+    },
+    "ultralytics.nn.backbone.lsnet.SKA": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "SKA",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        203,
+        207
+      ],
+      "signature": "(*args, **kwargs) -> None"
+    },
+    "ultralytics.nn.backbone.lsnet.SkaFn": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "SkaFn",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        126
+      ],
+      "signature": "(*args, **kwargs)"
+    },
+    "ultralytics.nn.backbone.lsnet._grid": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "_grid",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        18
+      ],
+      "signature": "(numel: int, bs: int) -> tuple"
+    },
+    "ultralytics.nn.backbone.lsnet._idx": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "_idx",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        22,
+        176
+      ],
+      "signature": "(i, n: int, c: int, h: int, w: int)"
+    },
+    "ultralytics.nn.backbone.lsnet.ska_fwd": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "ska_fwd",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        31,
+        179
+      ],
+      "signature": "(x_ptr, w_ptr, o_ptr, n, ic, h, w, ks, pad, wc, BS: triton.language.core.constexpr, CT: triton.language.core.constexpr, AT: triton.language.core.constexpr)"
+    },
+    "ultralytics.nn.backbone.lsnet.ska_bwd_x": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "ska_bwd_x",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        61,
+        187
+      ],
+      "signature": "(go_ptr, w_ptr, gi_ptr, n, ic, h, w, ks, pad, wc, BS: triton.language.core.constexpr, CT: triton.language.core.constexpr, AT: triton.language.core.constexpr)"
+    },
+    "ultralytics.nn.backbone.lsnet.ska_bwd_w": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "ska_bwd_w",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        91,
+        195
+      ],
+      "signature": "(go_ptr, x_ptr, gw_ptr, n, wc, h, w, ic, ks, pad, BS: triton.language.core.constexpr, CT: triton.language.core.constexpr, AT: triton.language.core.constexpr)"
+    },
+    "ultralytics.nn.backbone.lsnet.Conv2d_BN": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "Conv2d_BN",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        211
+      ],
+      "signature": "(a, b, ks=1, stride=1, pad=0, dilation=1, groups=1, bn_weight_init=1)"
+    },
+    "ultralytics.nn.backbone.lsnet.FFN": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "FFN",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        274
+      ],
+      "signature": "(ed, h)"
+    },
+    "ultralytics.nn.backbone.lsnet.Residual": {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "name": "Residual",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "definition_lines": [
+        261
+      ],
+      "signature": "(m, drop=0.0)"
+    },
+    "ultralytics.nn.extra_modules.transformer.LRSA": {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "name": "LRSA",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "definition_lines": [
+        2519
+      ],
+      "signature": "(dim, num_heads=4, qkv_bias=False, qk_scale=None, attn_drop=0.0, proj_drop=0.0, pooled_sizes=[11, 8, 6, 4], q_pooled_size=16, q_conv=False)"
+    },
+    "ultralytics.nn.extra_modules.transformer.TransformerEncoderLayer_LRSA": {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "name": "TransformerEncoderLayer_LRSA",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "definition_lines": [
+        2616
+      ],
+      "signature": "(c1, cm=2048, num_heads=8, dropout=0.0, act=GELU(approximate='none'), normalize_before=False)"
+    },
+    "ultralytics.nn.extra_modules.transformer.DynamicPosBias": {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "name": "DynamicPosBias",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "definition_lines": [
+        860
+      ],
+      "signature": "(dim, num_heads, residual)"
+    },
+    "ultralytics.nn.extra_modules.transformer.DPB_Attention": {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "name": "DPB_Attention",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "definition_lines": [
+        896
+      ],
+      "signature": "(dim, group_size, num_heads=8, qkv_bias=True, qk_scale=None, attn_drop=0.0, proj_drop=0.0, position_bias=True)"
+    },
+    "ultralytics.nn.extra_modules.transformer.TransformerEncoderLayer_DPB": {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "name": "TransformerEncoderLayer_DPB",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "definition_lines": [
+        987
+      ],
+      "signature": "(c1, cm=2048, num_heads=8, dropout=0.0, act=GELU(approximate='none'), normalize_before=False)"
+    },
+    "ultralytics.nn.extra_modules.transformer.LayerNorm": {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "name": "LayerNorm",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "definition_lines": [
+        94
+      ],
+      "signature": "(normalized_shape, eps=1e-06, data_format='channels_first')"
+    },
+    "ultralytics.nn.tasks.Concat": {
+      "module": "ultralytics.nn.modules.conv",
+      "name": "Concat",
+      "source": "<repo>/ultralytics/nn/modules/conv.py",
+      "definition_lines": [
+        315
+      ],
+      "signature": "(dimension=1)"
+    },
+    "ultralytics.nn.tasks.RepC3": {
+      "module": "ultralytics.nn.modules.block",
+      "name": "RepC3",
+      "source": "<repo>/ultralytics/nn/modules/block.py",
+      "definition_lines": [
+        242
+      ],
+      "signature": "(c1, c2, n=3, e=1.0)"
+    },
+    "ultralytics.nn.tasks.AIFI": {
+      "module": "ultralytics.nn.modules.transformer",
+      "name": "AIFI",
+      "source": "<repo>/ultralytics/nn/modules/transformer.py",
+      "definition_lines": [
+        74
+      ],
+      "signature": "(c1, cm=2048, num_heads=8, dropout=0, act=GELU(approximate='none'), normalize_before=False)"
+    },
+    "ultralytics.nn.tasks.parse_model": {
+      "module": "ultralytics.nn.tasks",
+      "name": "parse_model",
+      "source": "<repo>/ultralytics/nn/tasks.py",
+      "definition_lines": [
+        722
+      ],
+      "signature": "(d, ch, verbose=True, warehouse_manager=None)"
+    },
+    "ultralytics.nn.tasks.yaml_model_load": {
+      "module": "ultralytics.nn.tasks",
+      "name": "yaml_model_load",
+      "source": "<repo>/ultralytics/nn/tasks.py",
+      "definition_lines": [
+        1119
+      ],
+      "signature": "(path)"
+    }
+  },
+  "cuda": {
+    "torch_build": "12.1",
+    "available": true,
+    "device_count": 1,
+    "gpu": "NVIDIA GeForce RTX 2060",
+    "nvidia_smi_returncode": 18,
+    "nvidia_smi": "Failed to initialize NVML: Driver/library version mismatch\nNVML library version: 595.99"
+  },
+  "registry": {
+    "C2f_LGLB": {
+      "module": "ultralytics.nn.extra_modules.block",
+      "name": "C2f_LGLB",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "definition_lines": [
+        13343
+      ],
+      "signature": "(c1, c2, n=1, shortcut=False, g=1, e=0.5)"
+    },
+    "C2f_LSBlock": {
+      "module": "ultralytics.nn.extra_modules.block",
+      "name": "C2f_LSBlock",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "definition_lines": [
+        11744
+      ],
+      "signature": "(c1, c2, n=1, shortcut=False, g=1, e=0.5)"
+    },
+    "TransformerEncoderLayer_LRSA": {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "name": "TransformerEncoderLayer_LRSA",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "definition_lines": [
+        2616
+      ],
+      "signature": "(c1, cm=2048, num_heads=8, dropout=0.0, act=GELU(approximate='none'), normalize_before=False)"
+    },
+    "TransformerEncoderLayer_DPB": {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "name": "TransformerEncoderLayer_DPB",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "definition_lines": [
+        987
+      ],
+      "signature": "(c1, cm=2048, num_heads=8, dropout=0.0, act=GELU(approximate='none'), normalize_before=False)"
+    },
+    "SNI": {
+      "module": "ultralytics.nn.extra_modules.block",
+      "name": "SNI",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "definition_lines": [
+        12073
+      ],
+      "signature": "(up_f=2)"
+    },
+    "GSConvE": {
+      "module": "ultralytics.nn.extra_modules.block",
+      "name": "GSConvE",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "definition_lines": [
+        12088
+      ],
+      "signature": "(c1, c2, k=1, s=1, g=1, d=1, act=True)"
+    },
+    "Concat": {
+      "module": "ultralytics.nn.modules.conv",
+      "name": "Concat",
+      "source": "<repo>/ultralytics/nn/modules/conv.py",
+      "definition_lines": [
+        315
+      ],
+      "signature": "(dimension=1)"
+    },
+    "RepC3": {
+      "module": "ultralytics.nn.modules.block",
+      "name": "RepC3",
+      "source": "<repo>/ultralytics/nn/modules/block.py",
+      "definition_lines": [
+        242
+      ],
+      "signature": "(c1, c2, n=3, e=1.0)"
+    },
+    "AIFI": {
+      "module": "ultralytics.nn.modules.transformer",
+      "name": "AIFI",
+      "source": "<repo>/ultralytics/nn/modules/transformer.py",
+      "definition_lines": [
+        74
+      ],
+      "signature": "(c1, cm=2048, num_heads=8, dropout=0, act=GELU(approximate='none'), normalize_before=False)"
+    }
+  },
+  "lsblock_alias_is_lsnet_Block": true,
+  "internal_symbols_exported_by_tasks": {
+    "LRSA": false,
+    "DynamicPosBias": false,
+    "DPB_Attention": false,
+    "LSBlock": false
+  },
+  "checks": {
+    "lrsa_20x20": {
+      "projections": {
+        "q": {
+          "input": [
+            1,
+            256,
+            256
+          ],
+          "output": [
+            1,
+            256,
+            256
+          ]
+        },
+        "kv": {
+          "input": [
+            1,
+            237,
+            256
+          ],
+          "output": [
+            1,
+            237,
+            512
+          ]
+        }
+      },
+      "output": [
+        1,
+        256,
+        20,
+        20
+      ],
+      "heads": 8
+    },
+    "lrsa_20x30": {
+      "projections": {
+        "q": {
+          "input": [
+            1,
+            384,
+            256
+          ],
+          "output": [
+            1,
+            384,
+            256
+          ]
+        },
+        "kv": {
+          "input": [
+            1,
+            361,
+            256
+          ],
+          "output": [
+            1,
+            361,
+            512
+          ]
+        }
+      },
+      "output": [
+        1,
+        256,
+        20,
+        30
+      ],
+      "heads": 8
+    },
+    "dpb_20x20": {
+      "output": [
+        1,
+        256,
+        20,
+        20
+      ],
+      "requested_heads": 4,
+      "actual_heads": 8,
+      "group_size": [
+        20,
+        20
+      ],
+      "bias_input": [
+        1521,
+        2
+      ],
+      "bias_output": [
+        1521,
+        8
+      ],
+      "pos_hidden_dim": 16,
+      "relative_position_index": [
+        400,
+        400
+      ]
+    },
+    "dpb_16x16": {
+      "expected_error": "The size of tensor a (256) must match the size of tensor b (400) at non-singleton dimension 3"
+    },
+    "C2f_LGLB": {
+      "output": [
+        1,
+        32,
+        8,
+        8
+      ]
+    },
+    "SNI": {
+      "output": [
+        1,
+        32,
+        16,
+        16
+      ]
+    },
+    "GSConvE": {
+      "output": [
+        1,
+        32,
+        8,
+        8
+      ]
+    },
+    "RepC3": {
+      "output": [
+        1,
+        32,
+        8,
+        8
+      ]
+    },
+    "Concat": {
+      "output": [
+        1,
+        32,
+        4,
+        4
+      ]
+    },
+    "parse_C2f_LGLB": {
+      "type": "C2f_LGLB",
+      "parameters": 19136,
+      "internal_repeats": 2
+    },
+    "parse_C2f_LSBlock": {
+      "type": "C2f_LSBlock",
+      "parameters": 7164,
+      "internal_repeats": 2
+    },
+    "parse_RepC3": {
+      "type": "RepC3",
+      "parameters": 6912,
+      "internal_repeats": 2
+    },
+    "parse_GSConvE": {
+      "type": "GSConvE",
+      "parameters": 2992,
+      "internal_repeats": null
+    },
+    "parse_SNI": {
+      "type": "SNI",
+      "parameters": 0,
+      "internal_repeats": null
+    },
+    "parse_TransformerEncoderLayer_LRSA": {
+      "type": "TransformerEncoderLayer_LRSA",
+      "parameters": 9792,
+      "internal_repeats": null
+    },
+    "parse_TransformerEncoderLayer_DPB": {
+      "type": "TransformerEncoderLayer_DPB",
+      "parameters": 8598,
+      "internal_repeats": null
+    },
+    "SKA_cuda": {
+      "forward_and_gradients_match_unfold": true
+    },
+    "C2f_LSBlock_cuda": {
+      "output": [
+        1,
+        32,
+        8,
+        8
+      ]
+    }
+  },
+  "loaded_nn_modules": [
+    {
+      "module": "ultralytics.nn",
+      "source": "<repo>/ultralytics/nn/__init__.py",
+      "sha256": "ed3fc65b762c3e0d6403eef8524945d9471a6dc472b6d45962b08e5e236726a5"
+    },
+    {
+      "module": "ultralytics.nn.autobackend",
+      "source": "<repo>/ultralytics/nn/autobackend.py",
+      "sha256": "b055d0bc5412dcf0641bcb3cb5387a8c9d9aef264908a176ea13be75e814b36a"
+    },
+    {
+      "module": "ultralytics.nn.backbone.CSwimTramsformer",
+      "source": "<repo>/ultralytics/nn/backbone/CSwimTramsformer.py",
+      "sha256": "64ddf0c2375a2981dfb57a003e643b2f04e8c160410f6b4fe0cb90c98a1d0656"
+    },
+    {
+      "module": "ultralytics.nn.backbone.EfficientFormerV2",
+      "source": "<repo>/ultralytics/nn/backbone/EfficientFormerV2.py",
+      "sha256": "68458d40da2bb8c4b8e70079db0db9506a14cee148009544d339ccde97dd5d8f"
+    },
+    {
+      "module": "ultralytics.nn.backbone.MambaOut",
+      "source": "<repo>/ultralytics/nn/backbone/MambaOut.py",
+      "sha256": "a98bd0d31966ca25a2dd0d29c3cbc78d24fd51db5e9f0ebebdb154f5bb0a65a7"
+    },
+    {
+      "module": "ultralytics.nn.backbone.SwinTransformer",
+      "source": "<repo>/ultralytics/nn/backbone/SwinTransformer.py",
+      "sha256": "8b645f60c5b11b73860658c69ba3d193dfdedd8dbcb49b7e28c82e39a659cdf9"
+    },
+    {
+      "module": "ultralytics.nn.backbone.TransNeXt.TransNext_native",
+      "source": "<repo>/ultralytics/nn/backbone/TransNeXt/TransNext_native.py",
+      "sha256": "1ed4e20d7ce1c503396820cb502e16acfc05fa1a54d0b9c52b5bd3d9e803ef4e"
+    },
+    {
+      "module": "ultralytics.nn.backbone.TransNext",
+      "source": "<repo>/ultralytics/nn/backbone/TransNext.py",
+      "sha256": "4874906c6a1aaae268b04d36cb97181e07981cfb3340d207781939464869ed3b"
+    },
+    {
+      "module": "ultralytics.nn.backbone.UniRepLKNet",
+      "source": "<repo>/ultralytics/nn/backbone/UniRepLKNet.py",
+      "sha256": "f55a98255c818ce06adfa94f92516e459f22e9b69d4e89561aacc3132911ab89"
+    },
+    {
+      "module": "ultralytics.nn.backbone.VanillaNet",
+      "source": "<repo>/ultralytics/nn/backbone/VanillaNet.py",
+      "sha256": "522793bc741148cb48cb4abb5505318982076e16a20719da6f3ffdd4f9786195"
+    },
+    {
+      "module": "ultralytics.nn.backbone.convnextv2",
+      "source": "<repo>/ultralytics/nn/backbone/convnextv2.py",
+      "sha256": "65e069b21a8bce6eeb417b26cb759135a6b12422b52650e7862a369c3a30fe3c"
+    },
+    {
+      "module": "ultralytics.nn.backbone.efficientViT",
+      "source": "<repo>/ultralytics/nn/backbone/efficientViT.py",
+      "sha256": "63ecb151724031526aaf385030e17c417fcf9505928fbd70749d2f64e9e5f1ff"
+    },
+    {
+      "module": "ultralytics.nn.backbone.fasternet",
+      "source": "<repo>/ultralytics/nn/backbone/fasternet.py",
+      "sha256": "ded75b5f22bcbb38b8369130ea971e0e71d1663e786a839620318d758b9db7a5"
+    },
+    {
+      "module": "ultralytics.nn.backbone.lsknet",
+      "source": "<repo>/ultralytics/nn/backbone/lsknet.py",
+      "sha256": "494909f7e7ddeebb5f3025fd26157e0fbda645c724bc3a80c866baae98d154bc"
+    },
+    {
+      "module": "ultralytics.nn.backbone.lsnet",
+      "source": "<repo>/ultralytics/nn/backbone/lsnet.py",
+      "sha256": "a8e29751217a943b6e3f937c3b5e8b1926af03cb3739f28bd3d75b754f75a555"
+    },
+    {
+      "module": "ultralytics.nn.backbone.mobilenetv4",
+      "source": "<repo>/ultralytics/nn/backbone/mobilenetv4.py",
+      "sha256": "592ddfaa9c781a5fe961a8d38889c0ceb37e143b33b40effc51d37eb84490215"
+    },
+    {
+      "module": "ultralytics.nn.backbone.overlock",
+      "source": "<repo>/ultralytics/nn/backbone/overlock.py",
+      "sha256": "ff935a1c60fe49533bcee620bf18124d39a8d81b646f94385ec81787fbcfcb69"
+    },
+    {
+      "module": "ultralytics.nn.backbone.pkinet",
+      "source": "<repo>/ultralytics/nn/backbone/pkinet.py",
+      "sha256": "4462a9bfab147f2c16dfdba30d55f977b6167de01d4f5bc64e2111a12f80b718"
+    },
+    {
+      "module": "ultralytics.nn.backbone.repvit",
+      "source": "<repo>/ultralytics/nn/backbone/repvit.py",
+      "sha256": "3e0d52c56c0daa6c83b3af0ccb44e15267dea585b03ef5dcc48164d7117e90ca"
+    },
+    {
+      "module": "ultralytics.nn.backbone.rmt",
+      "source": "<repo>/ultralytics/nn/backbone/rmt.py",
+      "sha256": "2149f441c5e5151b7f30670764d231874ce765ac316c7bb307cc507fbbe6a69a"
+    },
+    {
+      "module": "ultralytics.nn.backbone.starnet",
+      "source": "<repo>/ultralytics/nn/backbone/starnet.py",
+      "sha256": "54b1217d4c1c19078ad79cf99c9f79bd9778ad8938d8e690296752abf5bc1539"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules",
+      "source": "<repo>/ultralytics/nn/extra_modules/__init__.py",
+      "sha256": "e92caf47c05e150342074c331baad8fc5663e75f4c74fe401203bfbb5fe5b7c8"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.BinaryAttention",
+      "source": "<repo>/ultralytics/nn/extra_modules/BinaryAttention.py",
+      "sha256": "0e4862d6a3310678476ea9936b55d108c50ff2070e15c4cd50dd874c959e155d"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.CAFM",
+      "source": "<repo>/ultralytics/nn/extra_modules/CAFM.py",
+      "sha256": "74377b3d2eb98b9902fb19dbfe6e7990dfd40df459f96910b6d5518ce8504158"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.CFBlock",
+      "source": "<repo>/ultralytics/nn/extra_modules/CFBlock.py",
+      "sha256": "151172688d010cbe6f67e635a3bdd4be137cb643094b28f228a7f735dd0758b3"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.CGTA",
+      "source": "<repo>/ultralytics/nn/extra_modules/CGTA.py",
+      "sha256": "4397415073e4753f72005f3fafee01a28e8fafcb869a18cc88d770ba3725c441"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.CSI",
+      "source": "<repo>/ultralytics/nn/extra_modules/CSI.py",
+      "sha256": "5487e76a49d1b3b8ccae7a23b33ad7e46cf38df8159a3a4413facdc215adfa6a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.CSSC",
+      "source": "<repo>/ultralytics/nn/extra_modules/CSSC.py",
+      "sha256": "3110fb25b58b1d578f6d1b7b2276ff059ad22e39f62d4b3c1049520ef608b747"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.CTrans",
+      "source": "<repo>/ultralytics/nn/extra_modules/CTrans.py",
+      "sha256": "df69ab68ebbbbac0f04fa7ecbf93ca3772c18f7c59e3c0506a7c327fcc6f7703"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.ConverseNet",
+      "source": "<repo>/ultralytics/nn/extra_modules/ConverseNet.py",
+      "sha256": "76a5578ab9fc97d6cbd160a002cd004a0974891bc7f2606a9863d3c1a38c4fbe"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.DCMPNet",
+      "source": "<repo>/ultralytics/nn/extra_modules/DCMPNet.py",
+      "sha256": "24d6b7b03388699a6943eb72cc52cfacc4e2f159ed9eacc8e8ef53aff3640841"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.DEGConv",
+      "source": "<repo>/ultralytics/nn/extra_modules/DEGConv.py",
+      "sha256": "c617087627dec68c0c5a7d5e5317da0fd6ff80027d7106eace42802bfe8aa68d"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.DWM_MSA",
+      "source": "<repo>/ultralytics/nn/extra_modules/DWM_MSA.py",
+      "sha256": "e359213ebf388e404a4d40037752e95769b645aa4344c854d191a9923dcb53fc"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.DarkIR",
+      "source": "<repo>/ultralytics/nn/extra_modules/DarkIR.py",
+      "sha256": "40ad293c0146f242383f2247550985bdc1e914f82c3fc5a799f59b86d5ecce39"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.EVA",
+      "source": "<repo>/ultralytics/nn/extra_modules/EVA.py",
+      "sha256": "03699681d40f76bc04e51485b1d95b54188233c861c9a722173483025584090e"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.EVSSM",
+      "source": "<repo>/ultralytics/nn/extra_modules/EVSSM.py",
+      "sha256": "d7ad6df498942f8d66eacac33b49a7aa214bb8834e0f47afee90cdc771f6c3f8"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.FAAFusion",
+      "source": "<repo>/ultralytics/nn/extra_modules/FAAFusion.py",
+      "sha256": "1e9a554905abb89ba8c65014ee4c88d8d7b1e0d5005556ad806b504527a64676"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.FAENet",
+      "source": "<repo>/ultralytics/nn/extra_modules/FAENet.py",
+      "sha256": "553ecf9e24ec58beae6b3cd45019ea1398ada0c8f2ba4c833993d53d2ab8bf8b"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.FDConv_initialversion",
+      "source": "<repo>/ultralytics/nn/extra_modules/FDConv_initialversion.py",
+      "sha256": "72663a7952bc7619b43b141c6739ac3d9433e0587d2d48e7a958263560fa2b17"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.FreqFusion",
+      "source": "<repo>/ultralytics/nn/extra_modules/FreqFusion.py",
+      "sha256": "82475bfd37734b999fe823be06b21faae3a03bfa2dc8fc3d71a609d9cef2407f"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.GLGM",
+      "source": "<repo>/ultralytics/nn/extra_modules/GLGM.py",
+      "sha256": "659f89489b04ff46e7abf3647af918ec384c4df4ba685df99ab69854b0324dbc"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.GLSS2D",
+      "source": "<repo>/ultralytics/nn/extra_modules/GLSS2D.py",
+      "sha256": "cd111bf05d4fed6647748c220d6e64473c30f75345a43c413b625df0c2a5e239"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.GroupMamba",
+      "source": "<repo>/ultralytics/nn/extra_modules/GroupMamba/__init__.py",
+      "sha256": "8f045f2038db626093de99e7898fd268c5a7ccebd15185a13f01bb5ad932cc63"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.GroupMamba.csms6s",
+      "source": "<repo>/ultralytics/nn/extra_modules/GroupMamba/csms6s.py",
+      "sha256": "13d2d4307985a94a9a9e5b36b5b97af1c54aaba1733c0302284cc643ca4bd306"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.GroupMamba.groupmamba",
+      "source": "<repo>/ultralytics/nn/extra_modules/GroupMamba/groupmamba.py",
+      "sha256": "ff05387c4feefef66efe3db657ab3f7def1b1574f06ceda26163d18de51faf14"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.GroupMamba.ss2d",
+      "source": "<repo>/ultralytics/nn/extra_modules/GroupMamba/ss2d.py",
+      "sha256": "2c575b1c2f86ea20225c38054bf642ff0ae6585e40049d39d7039c3b9d18f646"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.HFFE",
+      "source": "<repo>/ultralytics/nn/extra_modules/HFFE.py",
+      "sha256": "a04147e89990c2af000415950d99af0d97afc4c8de0be25f0c4d6f4c4585e29a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.HFRB",
+      "source": "<repo>/ultralytics/nn/extra_modules/HFRB.py",
+      "sha256": "965f678552b9a8b3e514012f02146d86cc7d79db82e8d51518533affd34770db"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.HSFPN",
+      "source": "<repo>/ultralytics/nn/extra_modules/HSFPN.py",
+      "sha256": "6b5cfd420ea7050b04a06a6cb152f88e43d28db8ad611e380c8dcfda8347e648"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.LCA",
+      "source": "<repo>/ultralytics/nn/extra_modules/LCA.py",
+      "sha256": "f66a9e75e704b0f608fb459917306d573d7dc5e7225da247470111491e1bbe16"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.LCGA",
+      "source": "<repo>/ultralytics/nn/extra_modules/LCGA.py",
+      "sha256": "63cbf4b04b8a1f70742cf3e9dcbdf06be04df347d940056b039dc2ca5c9ca2ba"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.LFP",
+      "source": "<repo>/ultralytics/nn/extra_modules/LFP.py",
+      "sha256": "b4501595cdf91d4628f0487f5f8abf624c7c843df42039c64543d63e8fb5d6fa"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.LWGANet",
+      "source": "<repo>/ultralytics/nn/extra_modules/LWGANet.py",
+      "sha256": "e1b75127f403b32021e49f0841be94c537023e889462970403c74606bed71e98"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.MAC",
+      "source": "<repo>/ultralytics/nn/extra_modules/MAC.py",
+      "sha256": "367fac786770cd96100ef50e9101edc6761ecd09b277c334b1ca96e4a1420c54"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.MSInit",
+      "source": "<repo>/ultralytics/nn/extra_modules/MSInit.py",
+      "sha256": "b751e04d4d621a52d2fa126793662c278ee363201f6b53dfd087be530c6d6956"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.MaIR",
+      "source": "<repo>/ultralytics/nn/extra_modules/MaIR.py",
+      "sha256": "e0f5a34268e651fe5e64cea5705b4600dd8eb4b7fda4dbe54cfb020d789a35f7"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.MambaVision",
+      "source": "<repo>/ultralytics/nn/extra_modules/MambaVision.py",
+      "sha256": "d9041e173464e18de9b075e1f2c412bb90c9f616f20b1d023903bc5b9dba1d92"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.MobileUViT",
+      "source": "<repo>/ultralytics/nn/extra_modules/MobileUViT.py",
+      "sha256": "21c300c5f2b5f5350c55019edbab6f533b38fa82db91e65a3492a1c4abdf121b"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.PFG",
+      "source": "<repo>/ultralytics/nn/extra_modules/PFG.py",
+      "sha256": "e9ebf55a5e61a31682125ce5ae327c62aeea348c3dcce053277af201ba08a111"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.PartialNetBlock",
+      "source": "<repo>/ultralytics/nn/extra_modules/PartialNetBlock.py",
+      "sha256": "37e07058acc8b2a8910d1627de6487e8b26e56135bca2f9976620f84cc3af058"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.PlainUSR",
+      "source": "<repo>/ultralytics/nn/extra_modules/PlainUSR.py",
+      "sha256": "2a49e4f5a6cfb9a3803d01322e2122a6ebda943796862be7805e44921cdcb62a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.RFAConv",
+      "source": "<repo>/ultralytics/nn/extra_modules/RFAConv.py",
+      "sha256": "27c5be101eab1bd31e79e557ae026512b3530aee53654515409ccdd3466ef5a9"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.RepStem",
+      "source": "<repo>/ultralytics/nn/extra_modules/RepStem.py",
+      "sha256": "1a2a8089740a4c39b83dd9aaa34719707c90e22565e52ebb5683c69e9b0be2b9"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.SFMB",
+      "source": "<repo>/ultralytics/nn/extra_modules/SFMB.py",
+      "sha256": "f02bb42f3b941a7aac6366485daa568da6e35e48a7adf618147049d9790f7b15"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.SFSConv",
+      "source": "<repo>/ultralytics/nn/extra_modules/SFSConv.py",
+      "sha256": "4e3eb0c29ec20eb5d563e99ad8dfcea055285423aa31195f2dec22bd7d27c852"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.SFSFusion",
+      "source": "<repo>/ultralytics/nn/extra_modules/SFSFusion.py",
+      "sha256": "d790fbc898f0db91d7cbdf80c30ebda2ab179369a7db15a50779adbcd018afa0"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.SMPConv",
+      "source": "<repo>/ultralytics/nn/extra_modules/SMPConv.py",
+      "sha256": "ae27eecbca94e740e7f6b8812b976c5e11c55d79793ad414b5466fe0b99a0501"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.SPJFB",
+      "source": "<repo>/ultralytics/nn/extra_modules/SPJFB.py",
+      "sha256": "a582cb68539991c3b18dea96e27c54f2b142cd47a8f7a6d35d9abb49b3f6f044"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.TinyVIM",
+      "source": "<repo>/ultralytics/nn/extra_modules/TinyVIM.py",
+      "sha256": "678776cba4876ff1ab8e96e8fc4aabd60929276b3a2ef81747ba8a9bd0d3cf92"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.TransMixer",
+      "source": "<repo>/ultralytics/nn/extra_modules/TransMixer.py",
+      "sha256": "a90a48ba78db3da8298ed52b5155f0f5746a46179f678b266ae8fb315228e7bc"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.UMFormer",
+      "source": "<repo>/ultralytics/nn/extra_modules/UMFormer.py",
+      "sha256": "438e0dbb353ec653f4efe0566e5ca05f507bc9ba7e7f92152254728231dbdfb6"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.UniConvNet",
+      "source": "<repo>/ultralytics/nn/extra_modules/UniConvNet.py",
+      "sha256": "c1a8e265fce5590a4efd29ae8dfa8b8b875e8dd1fc87684faee4c99a5f2f23da"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.VSSD",
+      "source": "<repo>/ultralytics/nn/extra_modules/VSSD.py",
+      "sha256": "8baa997d901208fe684a12678cb9a7d961726252c2d045e0f5861186c3b2bccb"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.ast",
+      "source": "<repo>/ultralytics/nn/extra_modules/ast.py",
+      "sha256": "0496ac6a4c2f5af03bf1a80a38fb45d079810864c7f5be7cf80d8145d7c8ecde"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.attention",
+      "source": "<repo>/ultralytics/nn/extra_modules/attention.py",
+      "sha256": "928204bf285bcf184e55b046a5beca5f5c0e32a0e734bd3f0889f881d8a7bc8d"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.block",
+      "source": "<repo>/ultralytics/nn/extra_modules/block.py",
+      "sha256": "34fc287c91bd4e26b9715ef19daf67c83952e3d499a2e848a75e1e53ef4e1a93"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.camixer",
+      "source": "<repo>/ultralytics/nn/extra_modules/camixer.py",
+      "sha256": "4ca81f463a21b47c75c5acbab148f4e9911a03d3124a5fc564723d72a753f0f7"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.cfpt",
+      "source": "<repo>/ultralytics/nn/extra_modules/cfpt.py",
+      "sha256": "82c951bc27157213323d0f1aed30d0d40879d00ae941661d55c100858c558eb6"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.deconv",
+      "source": "<repo>/ultralytics/nn/extra_modules/deconv.py",
+      "sha256": "499f5a1c22c35744f6f7b6b757fe86c8749006283593cbf27ce1d9eb35dcd05b"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.dsan",
+      "source": "<repo>/ultralytics/nn/extra_modules/dsan.py",
+      "sha256": "1b39e54820466650d00aa5d7ec27975fd04ab4907f688a0bdaf105ea7099827b"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.dynamic_snake_conv",
+      "source": "<repo>/ultralytics/nn/extra_modules/dynamic_snake_conv.py",
+      "sha256": "70db86a39e7379764a34dce186ec8ca9b0ed8540dcf2cff1d1ac29cfe20adcc7"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.eca",
+      "source": "<repo>/ultralytics/nn/extra_modules/eca.py",
+      "sha256": "a79a32f1ca04d4947f02fa9726e8c4cf5e439bd0d877c270dbb944b24ddd4bee"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.efficientvim",
+      "source": "<repo>/ultralytics/nn/extra_modules/efficientvim.py",
+      "sha256": "a1636a2f4c08724f1426f0e3404d8b6dd18228dbc4dccaea1b1e87bc22748744"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.esc",
+      "source": "<repo>/ultralytics/nn/extra_modules/esc.py",
+      "sha256": "89f7bcabca9a75b9758a4dd4f23fc5820fe6e2df2c61541c1d8ee1fb546d5466"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.fadc",
+      "source": "<repo>/ultralytics/nn/extra_modules/fadc.py",
+      "sha256": "fe80df27008e608ecc1d1e01ffb0d77ef95beb99bce1ccb9fedad4d5282c5fd6"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.filc",
+      "source": "<repo>/ultralytics/nn/extra_modules/filc.py",
+      "sha256": "8b1321089b2943960e2ddccb0f9d81acc4896e85a4180355777f157107221896"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.gcconv",
+      "source": "<repo>/ultralytics/nn/extra_modules/gcconv.py",
+      "sha256": "2c4eb6c92dba09db4081dfc2402428e82876469df634aaf2718c997f47bbf804"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.hcfnet",
+      "source": "<repo>/ultralytics/nn/extra_modules/hcfnet.py",
+      "sha256": "ae58adbba59d89d5d4a76ed58686e07dd94a3f0108bd14dd69be0fd5aaa656d3"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.kan_convs",
+      "source": "<repo>/ultralytics/nn/extra_modules/kan_convs/__init__.py",
+      "sha256": "7d8dab41ff5de1b921bfe912e5d04a5054bfb37db4b2a3397508f8c510191eb7"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.kan_convs.fast_kan_conv",
+      "source": "<repo>/ultralytics/nn/extra_modules/kan_convs/fast_kan_conv.py",
+      "sha256": "2a13b1d797d2e61686f77b3304c783c8fbee4d0e1e1f721554a05c8048059e40"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.kan_convs.kacn_conv",
+      "source": "<repo>/ultralytics/nn/extra_modules/kan_convs/kacn_conv.py",
+      "sha256": "85cace02b7d23d52d1e3e1d546670170be34a7b5d802297af22a7ea2792be87d"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.kan_convs.kagn_conv",
+      "source": "<repo>/ultralytics/nn/extra_modules/kan_convs/kagn_conv.py",
+      "sha256": "b0cb5b272d02b92725794efd4650dbae52ba07309f60d071c445aba1f2c384ca"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.kan_convs.kaln_conv",
+      "source": "<repo>/ultralytics/nn/extra_modules/kan_convs/kaln_conv.py",
+      "sha256": "e7dfbd67c34cafd89a34c255fb409fc2387ef01d4856748930c4429fafc355ae"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.kan_convs.kan_conv",
+      "source": "<repo>/ultralytics/nn/extra_modules/kan_convs/kan_conv.py",
+      "sha256": "3ed9fdbfc0e21b0baf5ae6fda4839e743d57823cfc3e218de0eac53f0f80f3b1"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mambaIR",
+      "source": "<repo>/ultralytics/nn/extra_modules/mambaIR.py",
+      "sha256": "3b4f0caf324a3ae8bc3a80fdde0b452028ec35893fd3f390dd2247a59993558a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mamba_vss",
+      "source": "<repo>/ultralytics/nn/extra_modules/mamba_vss.py",
+      "sha256": "87229cfba0266655d4cbff0290109b3c057961b50c3c00b8078dcc6060469617"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mamba_yolo",
+      "source": "<repo>/ultralytics/nn/extra_modules/mamba_yolo.py",
+      "sha256": "695231e58b91d5b449b419d107ddac7ff0dbe4b3db13840252413f209fe8fc34"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.metaformer",
+      "source": "<repo>/ultralytics/nn/extra_modules/metaformer.py",
+      "sha256": "8a9281c37a6f7e2ae6458351d9dd45be894298771209df21bc5932e81db68db6"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mhafyolo",
+      "source": "<repo>/ultralytics/nn/extra_modules/mhafyolo.py",
+      "sha256": "33b140a5763e77c9e008566a7cb616fed72347524fe6ff654a8f1e742f1c75d1"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mobileMamba.csm_triton",
+      "source": "<repo>/ultralytics/nn/extra_modules/mobileMamba/csm_triton.py",
+      "sha256": "e7a3513452eb7319f58936ac8b4d6f6c880125cf48d7971522d73a4386c1fe85"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mobileMamba.csm_tritonk2",
+      "source": "<repo>/ultralytics/nn/extra_modules/mobileMamba/csm_tritonk2.py",
+      "sha256": "5b4a0e1fe994412b445546975eafe35477270a13595a5572829a62ea95c645ad"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mobileMamba.csms6s",
+      "source": "<repo>/ultralytics/nn/extra_modules/mobileMamba/csms6s.py",
+      "sha256": "74cef35fe3eb7d3e1975954bd100990e691166fc235af39ac91632cda708d370"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mobileMamba.mobilemamba",
+      "source": "<repo>/ultralytics/nn/extra_modules/mobileMamba/mobilemamba.py",
+      "sha256": "f3fb4dac25649c98fad52c13441b043404503ecbb89e82974c8788301507d7eb"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mobileMamba.vmambanew",
+      "source": "<repo>/ultralytics/nn/extra_modules/mobileMamba/vmambanew.py",
+      "sha256": "9db070090df4ba24ace0cfaf254d440854d101557dafbbd2b8a391df28c598fb"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.moe.experts",
+      "source": "<repo>/ultralytics/nn/extra_modules/moe/experts.py",
+      "sha256": "b11e3b0830b7dedffc3dbd9d3081c068f3035a6ac90dec5bac8d938c1fcbf552"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.moe.loss",
+      "source": "<repo>/ultralytics/nn/extra_modules/moe/loss.py",
+      "sha256": "49d4746882b30d1e35bf76ca9595894f88144507e44880167c666c57d984236a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.moe.moe_module",
+      "source": "<repo>/ultralytics/nn/extra_modules/moe/moe_module.py",
+      "sha256": "60690da216e17452f6dfe63e133902303c9432f6683905e958db26674697a2fa"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.moe.routers",
+      "source": "<repo>/ultralytics/nn/extra_modules/moe/routers.py",
+      "sha256": "c208d383c309827fd51c6965537b0d96ad4b8af12608dd1f98ed6833b6a91a04"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.mona",
+      "source": "<repo>/ultralytics/nn/extra_modules/mona.py",
+      "sha256": "7a536b759c114f2eae875f2e6660e02cb04f54a10e0f95f48cbbb34da722ed99"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.ops_dcnv3.functions",
+      "source": "<repo>/ultralytics/nn/extra_modules/ops_dcnv3/functions/__init__.py",
+      "sha256": "ab5f62919fbf3a27ee0c1492137a2fe003318c4c950e29d2bc4a82a4cd798aba"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.ops_dcnv3.functions.dcnv3_func",
+      "source": "<repo>/ultralytics/nn/extra_modules/ops_dcnv3/functions/dcnv3_func.py",
+      "sha256": "c9b63d814d2f3e498bec780a1f310fd2a2ab6a2443b5ed77320c39c65ded3dc6"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.ops_dcnv3.modules",
+      "source": "<repo>/ultralytics/nn/extra_modules/ops_dcnv3/modules/__init__.py",
+      "sha256": "b35a0081446e46935ff6b98113655bb8ebc273070f9eaf2bf0822b2d5b36092a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.ops_dcnv3.modules.dcnv3",
+      "source": "<repo>/ultralytics/nn/extra_modules/ops_dcnv3/modules/dcnv3.py",
+      "sha256": "338630814e35c415b77ddcf774795bf4370e2ad1db3ba163923247e27c2db75a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.orepa",
+      "source": "<repo>/ultralytics/nn/extra_modules/orepa.py",
+      "sha256": "1701e078079b554a0affaadd2371ac68e3ca0a22da6c92b5b2ed5350025a0d98"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.prepbn",
+      "source": "<repo>/ultralytics/nn/extra_modules/prepbn.py",
+      "sha256": "fe8c0c3c9d656f223fe883fb620c5a363ac354f9b815c7a338a9dbd31ddd138a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.rep_block",
+      "source": "<repo>/ultralytics/nn/extra_modules/rep_block.py",
+      "sha256": "a32181851ab2d13ad39c35eb45d580a6a71311e054b4907d8941b365c2745001"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.savss",
+      "source": "<repo>/ultralytics/nn/extra_modules/savss.py",
+      "sha256": "5bbd5e2013318b0380dcca9b6dfcf6be7ea0a1c556b6d754849b9e2ed35839b9"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.semnet",
+      "source": "<repo>/ultralytics/nn/extra_modules/semnet.py",
+      "sha256": "3b78e3ba6e051bba5006b5431e64ff2899afdf606530d50fa825cf74f84a92c5"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.shiftwise_conv",
+      "source": "<repo>/ultralytics/nn/extra_modules/shiftwise_conv.py",
+      "sha256": "a1f310b6aec85bc861f37442eea8e19bd829e07045abef42172b84927177e5b1"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.sparse_mamba_block",
+      "source": "<repo>/ultralytics/nn/extra_modules/sparse_mamba_block.py",
+      "sha256": "64b6cfc88deddc99d97a054c80b31664e0b236d39472f9a6105ac40b80ca200a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.sparse_state_space",
+      "source": "<repo>/ultralytics/nn/extra_modules/sparse_state_space.py",
+      "sha256": "78c45591bc3ab36389eeddcabdd28caa3f88a46094df2ff4c37de9228b028a60"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.srconvnet",
+      "source": "<repo>/ultralytics/nn/extra_modules/srconvnet.py",
+      "sha256": "06e7f478e468f94a07950d0aabb2bfdc81ff331a00eb908b644daa709ca62c5a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.transMamba",
+      "source": "<repo>/ultralytics/nn/extra_modules/transMamba.py",
+      "sha256": "3cf4ca0967224176af15359ccc709cc1102385d920f491f7f15fa190e8d35083"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.transformer",
+      "source": "<repo>/ultralytics/nn/extra_modules/transformer.py",
+      "sha256": "d6bcd8e0ac35fb85e225aa68a06ad9c227bd91093e9537fa0aa1e02fed08088a"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.tsdn",
+      "source": "<repo>/ultralytics/nn/extra_modules/tsdn.py",
+      "sha256": "41b7ec9ac50071249d64048308de30a8d04f6a2cd3f553a4111addafcda0a28e"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.wca",
+      "source": "<repo>/ultralytics/nn/extra_modules/wca.py",
+      "sha256": "71d97722e8833e9a075e30638792081d3900e8920c2983b7ef2d79db1c4e8175"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.wtconv2d",
+      "source": "<repo>/ultralytics/nn/extra_modules/wtconv2d.py",
+      "sha256": "2f030c240ba7bbcdc21c8c0d250ef3b3ffe9b78f516938648f39ac155ef7641f"
+    },
+    {
+      "module": "ultralytics.nn.extra_modules.yolov13",
+      "source": "<repo>/ultralytics/nn/extra_modules/yolov13.py",
+      "sha256": "e765c8c345581090a868590f650d84d198a36f6d689398ca07ebe905878b9e36"
+    },
+    {
+      "module": "ultralytics.nn.modules",
+      "source": "<repo>/ultralytics/nn/modules/__init__.py",
+      "sha256": "f61a59291544c7eff8bf9081dd28f0a6d66638c11d71c1b896fe5438db34bb5d"
+    },
+    {
+      "module": "ultralytics.nn.modules.block",
+      "source": "<repo>/ultralytics/nn/modules/block.py",
+      "sha256": "4ac3491f755f3da1e47cfdd0a2231a39b63c2f5a406a6ea63c82ad5026dc7ed5"
+    },
+    {
+      "module": "ultralytics.nn.modules.conv",
+      "source": "<repo>/ultralytics/nn/modules/conv.py",
+      "sha256": "13ef4725ca231b305ecd2e05eb5521714f7de480791d7b54d70f7bca113e0232"
+    },
+    {
+      "module": "ultralytics.nn.modules.head",
+      "source": "<repo>/ultralytics/nn/modules/head.py",
+      "sha256": "aed0a42d770d60aa082681eaebc8589a82481f542307d73e306aa2d0df964257"
+    },
+    {
+      "module": "ultralytics.nn.modules.transformer",
+      "source": "<repo>/ultralytics/nn/modules/transformer.py",
+      "sha256": "2a8906995d3b9e8dedfc97a63a405a7b25c820c26c0860a7adeee950541d91e0"
+    },
+    {
+      "module": "ultralytics.nn.modules.utils",
+      "source": "<repo>/ultralytics/nn/modules/utils.py",
+      "sha256": "abea9f79b9cc0f68aa6724ec9594c7b19616ee1cab5fad954605261d7ebcdfe5"
+    },
+    {
+      "module": "ultralytics.nn.tasks",
+      "source": "<repo>/ultralytics/nn/tasks.py",
+      "sha256": "bcfd2af6f559f7f6f65e0d64294f88c1335d16157813e02fea2b8a701660c535"
+    }
+  ]
+}

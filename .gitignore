@@ -27,18 +27,11 @@ nohup.out
 *.log
 
 # ============================================================
-# ultralytics 魔改框架源码（仅 cfg/models 入库）
-# 框架文件随当前机器环境存在，换服务器时按 docs/部署指南.md 重新拷贝
+# ultralytics 魔改框架及安装、构建源码纳入 Git
+# 数据、权重、训练产物及编译产物仍由各自规则排除
 # ============================================================
-/ultralytics/*
-!/ultralytics/cfg/
-/ultralytics/cfg/*
-!/ultralytics/cfg/models/
-
-# 框架安装文件（本地可选拷贝，不入库）
-/setup.py
-/setup.cfg
-/MANIFEST.in
+# 第三方示例含硬编码私人路径，保留本地原文件但不发布
+/ultralytics/nn/extra_modules/mamba/benchmarks/benchmark_generation_mamba_simple.py
 
 # ============================================================
 # Python 缓存与编辑器
@@ -46,6 +39,12 @@ nohup.out
 __pycache__/
 *.py[cod]
 *.so
+*.whl
+*.o
+*.obj
+*.a
+*.dll
+*.dylib
 *.cache
 .ipynb_checkpoints/
 .pytest_cache/
