@@ -1,0 +1,93 @@
+# 方法二三组主体实验；正式训练在服务器运行。
+dataset:
+  id: EPRI_v11_mirror4_no_good
+  yaml: configs/datasets/EPRI_v11_mirror4_no_good.yaml
+  root: datasets/EPRI_v11_mirror4_no_good
+  nc: 3
+  names: [broken, flash, string]
+  defect_classes: [broken, flash]
+  non_defect_classes: [string]
+  splits:
+    train: {images: 1200, instances: 3952}
+    valid: {images: 100, instances: 399}
+    test: {images: 88, instances: 273}
+  policy: Keep existing images, annotations and split; no additional data changes.
+
+status: ready_for_server_preflight
+
+training:
+  formal: true
+  epochs: 220
+  imgsz: 640
+  batch: 16
+  workers: 4
+  server_env: configs/experiments/server.env
+  batch_policy: Read server.env as starting values; run all-three model forward/backward preflight; if OOM, lower one shared batch for all groups.
+  device: "0"
+  optimizer: AdamW
+  lr0: 0.0001
+  weight_decay: 0.0001
+  lrf: 1.0
+  momentum: 0.9
+  warmup_iterations: 2000
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.1
+  cos_lr: false
+  seed: 0
+  patience: 0
+  amp: false
+  deterministic: true
+  fraction: 1.0
+  close_mosaic: 0
+  save_period: 20
+  initialization: YAML random initialization; no pretrained .pt weights.
+  online_augmentation: Inherit ultralytics/cfg/default.yaml unchanged for all groups.
+  formal_runs_per_group: 1
+  staged_150_to_220: false
+
+evaluation:
+  selection_split: val
+  final_split: test
+  imgsz: 640
+  metrics:
+    - overall P/R/F1, mAP50, mAP75, mAP50-95
+    - per-class broken/flash/string P/R/F1/AP50/AP75/AP50-95
+    - defect macro (broken + flash)
+    - Params, GFLOPs, FPS, model size, peak memory
+  artifacts:
+    - runs/train/<run-name>/args.yaml
+    - runs/train/<run-name>/results.csv
+    - runs/val/<run-name>-best-val/paper_data.txt
+    - runs/val/<run-name>-best-test/paper_data.txt
+    - weights/EPRI_v11_mirror4_no_good/<run-name>/archive.json
+    - weights/EPRI_v11_mirror4_no_good/<run-name>/best.pt
+    - weights/EPRI_v11_mirror4_no_good/<run-name>/last.pt
+    - weights/EPRI_v11_mirror4_no_good/<run-name>/epoch20.pt ... epoch220.pt
+    - weights/EPRI_v11_mirror4_no_good/<run-name>/milestones.csv
+
+experiments:
+  - id: M2-S1
+    backbone: {P2: C2f, P3: C2f_LSBlock, P4: C2f_LGLB_x1, P5: C2f_LGLB_x3}
+    encoder: LRSA
+    neck: RFPN
+    decoder: RTDETRDecoder
+    model: configs/experiments/method2-epri-no-good/models/M2-S1-lsblock-lrsa.yaml
+  - id: M2-S2
+    backbone: {P2: C2f, P3: C2f_LSBlock, P4: C2f_LGLB_x1, P5: C2f_LGLB_x3}
+    encoder: LRSA_DPB
+    neck: RFPN
+    decoder: RTDETRDecoder
+    model: configs/experiments/method2-epri-no-good/models/M2-S2-lsblock-lrsa-dpb.yaml
+  - id: M2-S3
+    backbone: {P2: C2f_LSBlock, P3: C2f_LSBlock, P4: C2f_LGLB_x1, P5: C2f_LGLB_x3}
+    encoder: LRSA_DPB
+    neck: RFPN
+    decoder: RTDETRDecoder
+    model: configs/experiments/method2-epri-no-good/models/M2-S3-p2-p3-lsblock-lrsa-dpb.yaml
+
+queue:
+  script: scripts/run_method2_series.py
+  order: [M2-S1, M2-S2, M2-S3]
+  stop_on_failure: true
+  one_formal_training_per_group: true
+  evaluate_val_and_test_after_each_training: true

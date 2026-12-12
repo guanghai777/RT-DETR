@@ -463,8 +463,11 @@ class BaseTrainer:
         if (self.fitness is not None and self.best_fitness == self.fitness
                 and getattr(self, '_val_this_epoch', True)):
             torch.save(ckpt, self.best)
-        if (self.save_period > 0) and (self.epoch > 0) and (self.epoch % self.save_period == 0):
-            torch.save(ckpt, self.wdir / f'epoch{self.epoch}.pt')
+        # Use completed-epoch numbering (1-based) so save_period=20 writes
+        # epoch20.pt, epoch40.pt, ..., epoch220.pt without an off-by-one shift.
+        completed_epoch = self.epoch + 1
+        if self.save_period > 0 and completed_epoch % self.save_period == 0:
+            torch.save(ckpt, self.wdir / f'epoch{completed_epoch}.pt')
 
     @staticmethod
     def get_dataset(data):

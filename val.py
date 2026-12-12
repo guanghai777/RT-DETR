@@ -32,8 +32,8 @@ def parse_args():
     parser.add_argument('--split', default='test', choices=['train', 'val', 'test'])
     parser.add_argument('--batch', type=int, default=4)
     parser.add_argument('--imgsz', type=int, default=640)
-    parser.add_argument('--workers', type=int, default=1,
-                        help='本机 14GiB/0 swap，建议 0 或 1，避免 oomd 杀桌面')
+    parser.add_argument('--workers', type=int, default=1, help='DataLoader workers')
+    parser.add_argument('--device', default=None, help="如 '0'、'1' 或 'cpu'")
     parser.add_argument('--name', default='exp', help='输出目录名，位于 runs/val/ 下')
     return parser.parse_args()
 
@@ -69,6 +69,7 @@ if __name__ == '__main__':
                        imgsz=args.imgsz,
                        batch=args.batch,
                        workers=args.workers,
+                       device=args.device,
                        project=str(ROOT / 'runs/val'),
                        name=args.name,
                        )

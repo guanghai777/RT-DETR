@@ -37,7 +37,7 @@ __all__ = ['TransformerEncoderLayer_ECA','TransformerEncoderLayer_LocalWindowAtt
            'AIFI_SEFN', 'TransformerEncoderLayer_Pola_SEFN', 'TransformerEncoderLayer_ASSA_SEFN', 'AIFI_Mona', 'TransformerEncoderLayer_ASSA_SEFN_Mona',
            'TransformerEncoderLayer_Pola_SEFN_Mona', 'AIFI_DyT', 'TransformerEncoderLayer_ASSA_SEFN_Mona_DyT', 'TransformerEncoderLayer_Pola_SEFN_Mona_DyT',
            'AIFI_SEFFN', 'TransformerEncoderLayer_Pola_SEFFN_Mona_DyT', 'AIFI_EDFFN', 'TransformerEncoderLayer_Pola_EDFFN_Mona_DyT', 'TransformerEncoderLayer_MSLA',
-           'TransformerEncoderLayer_EPGO', 'TransformerEncoderLayer_SHSA', 'TransformerEncoderLayer_SHSA_EPGO', 'AIFI_DML', 'TransformerEncoderLayer_LRSA', 
+           'TransformerEncoderLayer_EPGO', 'TransformerEncoderLayer_SHSA', 'TransformerEncoderLayer_SHSA_EPGO', 'AIFI_DML', 'TransformerEncoderLayer_LRSA', 'TransformerEncoderLayer_LRSA_DPB', 
            'TransformerEncoderLayer_MALA', 'TransformerEncoderLayer_EGSA', 'TransformerEncoderLayer_SWSA', 'TransformerEncoderLayer_DWMMSA', 
            'TransformerEncoderLayer_BinaryAttn', 'TransformerEncoderLayer_WCA', 'TransformerEncoderLayer_LCGA', 'TransformerEncoderLayer_CGTA']
 ######################################## TransformerEncoderLayer_ECA########################################
@@ -2612,6 +2612,122 @@ class LRSA(nn.Module):
             x = F.interpolate(x, size=(H, W), mode='bilinear', align_corners=False)
 
         return x
+
+
+class LRSA_DPB(LRSA):
+    """LRSA with dynamic relative-position bias for pooled query/key tokens."""
+
+    def __init__(self, dim, num_heads=4, qkv_bias=False, qk_scale=None, attn_drop=0., proj_drop=0.,
+                 pooled_sizes=(11, 8, 6, 4), q_pooled_size=16, q_conv=False):
+        super().__init__(
+            dim=dim, num_heads=num_heads, qkv_bias=qkv_bias, qk_scale=qk_scale,
+            attn_drop=attn_drop, proj_drop=proj_drop, pooled_sizes=pooled_sizes,
+            q_pooled_size=q_pooled_size, q_conv=q_conv,
+        )
+        self.pos = DynamicPosBias(dim // 4, num_heads, residual=False)
+
+    def _pool_hw(self, height, width, pooled_size):
+        if width >= height:
+            return pooled_size, round(width * float(pooled_size) / height + self.eps)
+        return round(height * float(pooled_size) / width + self.eps), pooled_size
+
+    @staticmethod
+    def _adaptive_pool_centers(height, width, out_h, out_w, device):
+        y_idx = torch.arange(out_h, device=device, dtype=torch.long)
+        x_idx = torch.arange(out_w, device=device, dtype=torch.long)
+        y_start = (y_idx * height) // out_h
+        y_end = ((y_idx + 1) * height + out_h - 1) // out_h
+        x_start = (x_idx * width) // out_w
+        x_end = ((x_idx + 1) * width + out_w - 1) // out_w
+        y_centers = (y_start + y_end - 1).to(torch.float32) * 0.5
+        x_centers = (x_start + x_end - 1).to(torch.float32) * 0.5
+        grid_y, grid_x = torch.meshgrid(y_centers, x_centers, indexing="ij")
+        return torch.stack((grid_y, grid_x), dim=-1).reshape(-1, 2)
+
+    def build_position_bias(self, height, width, device=None, dtype=None):
+        weight = self.pos.pos_proj.weight
+        device = weight.device if device is None else torch.device(device)
+        q_hw = self._pool_hw(height, width, self.q_pooled_size) if self.q_pooled_size > 1 else (height, width)
+        q_coords = self._adaptive_pool_centers(height, width, q_hw[0], q_hw[1], device)
+        kv_coords = []
+        for pooled_size in self.pooled_sizes:
+            kv_hw = self._pool_hw(height, width, pooled_size)
+            kv_coords.append(self._adaptive_pool_centers(height, width, kv_hw[0], kv_hw[1], device))
+        relative_coords = q_coords[:, None, :] - torch.cat(kv_coords, dim=0)[None, :, :]
+        bias = self.pos(relative_coords.to(dtype=weight.dtype)).permute(2, 0, 1).contiguous().unsqueeze(0)
+        return bias.to(dtype=dtype or weight.dtype)
+
+    def forward(self, x):
+        B, C, H, W = x.size()
+        x = x.flatten(2).permute(0, 2, 1)
+        if self.q_pooled_size > 1:
+            q_hw = self._pool_hw(H, W, self.q_pooled_size)
+            q = F.adaptive_avg_pool2d(x.transpose(1, 2).reshape(B, C, H, W), q_hw)
+            _, _, H1, W1 = q.shape
+            if self.q_conv is not None:
+                q = q + self.q_conv(q)
+                q = self.q_norm(q.view(B, C, -1).transpose(1, 2))
+            else:
+                q = q.view(B, C, -1).transpose(1, 2)
+            q = self.q(q).reshape(B, -1, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3).contiguous()
+        else:
+            H1, W1 = H, W
+            if self.q_conv is not None:
+                x1 = x.transpose(1, 2).reshape(B, C, H1, W1)
+                q = x1 + self.q_conv(x1)
+                q = self.q_norm(q.view(B, C, -1).transpose(1, 2))
+                q = self.q(q).reshape(B, -1, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3).contiguous()
+            else:
+                q = self.q(x).reshape(B, -1, self.num_heads, C // self.num_heads).permute(0, 2, 1, 3).contiguous()
+
+        x_ = x.transpose(1, 2).reshape(B, C, H, W)
+        pools = []
+        for pooled_size, depthwise_conv in zip(self.pooled_sizes, self.d_convs):
+            pooled_hw = self._pool_hw(H, W, pooled_size)
+            pool = F.adaptive_avg_pool2d(x_, pooled_hw)
+            pool = pool + depthwise_conv(pool)
+            pools.append(pool.view(B, C, -1))
+        pools = self.norm(torch.cat(pools, dim=2).permute(0, 2, 1))
+        kv = self.kv(pools).reshape(B, -1, 2, self.num_heads, C // self.num_heads).permute(2, 0, 3, 1, 4)
+        k, v = kv[0], kv[1]
+
+        position_bias = self.build_position_bias(H, W, device=q.device, dtype=q.dtype)
+        attn = ((q @ k.transpose(-2, -1)) * self.scale + position_bias).softmax(dim=-1)
+        out = (attn @ v).transpose(1, 2).reshape(B, -1, C)
+        out = self.proj(out).transpose(1, 2).reshape(B, C, H1, W1)
+        if self.q_pooled_size > 1:
+            out = F.interpolate(out, size=(H, W), mode="bilinear", align_corners=False)
+        return out
+
+
+class TransformerEncoderLayer_LRSA_DPB(nn.Module):
+    """Transformer encoder layer with LRSA and adaptive-pooling-aware DPB."""
+
+    def __init__(self, c1, cm=2048, num_heads=8, dropout=0.0,
+                 act=nn.GELU(), normalize_before=False):
+        super().__init__()
+        self.attn = LRSA_DPB(c1, num_heads=num_heads)
+        self.fc1 = nn.Conv2d(c1, cm, 1)
+        self.fc2 = nn.Conv2d(cm, c1, 1)
+        self.norm1 = LayerNorm(c1)
+        self.norm2 = LayerNorm(c1)
+        self.dropout = nn.Dropout(dropout)
+        self.dropout1 = nn.Dropout(dropout)
+        self.dropout2 = nn.Dropout(dropout)
+        self.act = act
+        self.normalize_before = normalize_before
+
+    def forward_post(self, src, src_mask=None, src_key_padding_mask=None, pos=None):
+        src2 = self.attn(src)
+        src = src + self.dropout1(src2)
+        src = self.norm1(src)
+        src2 = self.fc2(self.dropout(self.act(self.fc1(src))))
+        src = src + self.dropout2(src2)
+        return self.norm2(src)
+
+    def forward(self, src, src_mask=None, src_key_padding_mask=None, pos=None):
+        return self.forward_post(src, src_mask, src_key_padding_mask, pos)
+
 
 class TransformerEncoderLayer_LRSA(nn.Module):
     """Defines a single layer of the transformer encoder."""

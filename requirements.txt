@@ -28,6 +28,9 @@ thop>=0.1.1
 # 本仓库脚本依赖
 prettytable>=3.0.0
 
+# 方法二 C2f_LSBlock 运行时需要 Triton；请按服务器 PyTorch/CUDA 版本安装匹配版本。
+# 已审计的 torch 2.1.0+cu121 环境对应 triton 2.1.0，见 requirements-method2.txt。
+
 # 魔改 ultralytics 框架导入时需要的第三方库
 # （以下均在全新 Python 3.10 环境中实测可正常 import 并构建 improve-Copy1.yaml）
 einops>=0.6.0
