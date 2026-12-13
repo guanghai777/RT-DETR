@@ -13,6 +13,7 @@
 | 查 EPRI 去 good 方法一结果 | [本机五组结果](docs/reports/method1-epri-no-good-local.md) |
 | 查绝缘子四类服务器与本机结果 | [合并分析](docs/reports/method1-insulator-combined.md) |
 | 查 EPRI 四类与电力九类方法一结果 | [结果报告](docs/reports/method1-epri4-power9.md) |
+| 浏览已入库的评价文件 | [评价目录与校验清单](runs/val/README.md) |
 | 理解指标与训练日志 | [指标与参数说明](docs/reference/metrics-and-training.md) |
 | 查数据来源、派生与质量风险 | [数据说明](datasets/README.md)、[审计入口](docs/dataset-audit/README.md) |
 
@@ -66,9 +67,12 @@ rtdetr-improve/
 ├── audit/                                     # 源码审计报告、清单、哈希与校验工具
 ├── datasets/                                  # 数据本体不入库；README.md 说明来源与派生
 ├── weights/                                   # 权重不入库；README.md 说明来源与归档
-└── runs/                                      # 运行产物，不入库
+└── runs/                                      # 运行产物；选定的val/test评价文件入库
     ├── train/<run-name>/                      # args.yaml、CSV、曲线与训练权重
-    ├── val/<run-name>-<checkpoint>-<split>/   # val/test 独立评价输出
+    ├── val/                                  # 按用户指定范围入库的评价结果
+    │   ├── README.md                         # 收录范围、数据集与排除说明
+    │   ├── manifest.csv                      # 原始文件清单与SHA256
+    │   └── <run-name>-<checkpoint>-<split>/  # val/test独立结果，排除批次对比图
     ├── detect/                               # 推理可视化
     ├── logs/
     │   ├── <queue-name>/                      # 命令、原生日志、状态与归档记录
@@ -78,7 +82,7 @@ rtdetr-improve/
     └── analysis/                              # 历史分析入口，保留原始引用
 ```
 
-源码、配置、脚本和文档纳入 Git；数据、权重、运行产物和缓存按 `.gitignore` 排除。新机器直接获取本仓库的框架源码；不要再用旧实例的框架覆盖它。权重来源见 [weights/README.md](weights/README.md)。
+源码、配置、脚本、文档及[选定的评价结果](runs/val/README.md)纳入 Git；数据、权重、其他运行产物和缓存按 `.gitignore` 排除。新机器直接获取本仓库的框架源码；不要再用旧实例的框架覆盖它。权重来源见 [weights/README.md](weights/README.md)。
 
 在已准备好的项目环境中，先做方法二预检（不会启动正式训练）：
 

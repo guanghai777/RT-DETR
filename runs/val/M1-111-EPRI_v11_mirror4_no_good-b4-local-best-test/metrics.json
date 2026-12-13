@@ -1,0 +1,99 @@
+{
+  "experiment": "M1-111-local",
+  "location": "本机",
+  "training_batch": 4,
+  "split": "test",
+  "checkpoint": "best",
+  "imgsz": 640,
+  "command": [
+    "/home/pan/miniconda3/envs/rtdetr/bin/python",
+    "/home/pan/project/rtdetr-improve/val.py",
+    "--weights",
+    "/home/pan/project/rtdetr-improve/runs/train/M1-111-EPRI_v11_mirror4_no_good-b4-local/weights/best.pt",
+    "--data",
+    "/home/pan/project/rtdetr-improve/configs/datasets/EPRI_v11_mirror4_no_good.yaml",
+    "--split",
+    "test",
+    "--batch",
+    "4",
+    "--workers",
+    "1",
+    "--imgsz",
+    "640",
+    "--name",
+    "M1-111-EPRI_v11_mirror4_no_good-b4-local-best-test"
+  ],
+  "data": "/home/pan/project/rtdetr-improve/configs/datasets/EPRI_v11_mirror4_no_good.yaml",
+  "weights": "/home/pan/project/rtdetr-improve/runs/train/M1-111-EPRI_v11_mirror4_no_good-b4-local/weights/best.pt",
+  "weights_sha256": "4db861bb86acf7c01edf021f8a734416fb76de2a5495fd1b0ab32c2d13947b65",
+  "overall": {
+    "P": 0.7617437512432496,
+    "R": 0.6867601948085443,
+    "F1": 0.7221619895644253,
+    "mAP50": 0.7121299098431702,
+    "mAP75": 0.4426626083884649,
+    "mAP50-95": 0.3930560042401094
+  },
+  "defect_macro": {
+    "P": 0.670166519155491,
+    "R": 0.5989476316623576,
+    "F1": 0.6323638973380779,
+    "mAP50": 0.626878240821453,
+    "mAP75": 0.28397351064900817,
+    "mAP50-95": 0.3116589498532816
+  },
+  "per_class": [
+    {
+      "class_id": 0,
+      "class": "broken",
+      "support": 69,
+      "P": 0.714917860522186,
+      "R": 0.6179106788137582,
+      "F1": 0.6628840356486358,
+      "mAP50": 0.6336063755627807,
+      "mAP75": 0.3334130106227198,
+      "mAP50-95": 0.3380723547323222
+    },
+    {
+      "class_id": 1,
+      "class": "flash",
+      "support": 95,
+      "P": 0.625415177788796,
+      "R": 0.579984584510957,
+      "F1": 0.6018437590275199,
+      "mAP50": 0.6201501060801256,
+      "mAP75": 0.23453401067529658,
+      "mAP50-95": 0.2852455449742409
+    },
+    {
+      "class_id": 2,
+      "class": "string",
+      "support": 109,
+      "P": 0.9448982154187666,
+      "R": 0.8623853211009175,
+      "F1": 0.9017581740171203,
+      "mAP50": 0.8826332478866044,
+      "mAP75": 0.7600408038673784,
+      "mAP50-95": 0.5558501130137651
+    }
+  ],
+  "capture": {
+    "images": 88,
+    "support": [
+      69,
+      95,
+      109
+    ]
+  },
+  "speed_ms": {
+    "preprocess": 0.5187608978965066,
+    "inference": 20.003611391240902,
+    "loss": 0.0025196508927778764,
+    "postprocess": 0.26156956499273126
+  },
+  "save_dir": "/home/pan/project/rtdetr-improve/runs/val/M1-111-EPRI_v11_mirror4_no_good-b4-local-best-test",
+  "GPU": "NVIDIA GeForce RTX 2060",
+  "half": false,
+  "parameters": 14749564,
+  "GFLOPs": 51.102219264
+}
