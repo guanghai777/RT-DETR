@@ -308,7 +308,7 @@ def main():
                     f"{exp_id}: expected best.pt, last.pt and results.csv under {run_dir}"
                 )
 
-            milestone_epochs = list(range(20, 221, 20))
+            milestone_epochs = list(range(20, 141, 20)) + list(range(145, 221, 5))
             milestone_sources = {
                 epoch: run_dir / "weights" / f"epoch{epoch}.pt"
                 for epoch in milestone_epochs
@@ -316,7 +316,7 @@ def main():
             missing_milestones = [str(path) for path in milestone_sources.values() if not path.is_file()]
             if missing_milestones:
                 raise FileNotFoundError(
-                    f"{exp_id}: missing 20-epoch checkpoints: " + ", ".join(missing_milestones)
+                    f"{exp_id}: missing scheduled checkpoints: " + ", ".join(missing_milestones)
                 )
 
             archive_dir = WEIGHTS_ROOT / run_name
@@ -368,7 +368,12 @@ def main():
                     "milestones_csv": str(milestone_csv.relative_to(ROOT)),
                     "milestone_completed_epochs": milestone_epochs,
                 },
-                "checkpoint_interval_epochs": 20,
+                "checkpoint_schedule": {
+                    "through_completed_epoch": 140,
+                    "initial_interval_epochs": 20,
+                    "after_140_interval_epochs": 5,
+                    "completed_epochs": milestone_epochs,
+                },
                 "train_log": str(train_log.relative_to(ROOT)),
             }
             item["state"] = "evaluating_val"

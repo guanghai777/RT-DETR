@@ -36,7 +36,7 @@ python scripts/run_method2_series.py --dry-run --batch 8
 python -u scripts/run_method2_series.py --batch 8 --skip-preflight --preflight-json runs/server-check/method2-b8.json
 ```
 
-队列从 configs/experiments/server.env 读取 BATCH/WORKERS/DEVICE，也接受命令行覆盖。预检 JSON 必须由同一服务器、同一 Git 提交和同一软件/GPU 环境生成；正式队列会自动核验。每组训练时按已完成轮次保存 epoch20.pt、epoch40.pt……epoch220.pt；训练后归档 best.pt/last.pt 和全部11个阶段检查点，记录 SHA256，并从 results.csv 导出 milestones.csv。随后运行 val.py --split val 和 val.py --split test。任何一步失败立即停止，已有产物不会被覆盖。
+队列从 configs/experiments/server.env 读取 BATCH/WORKERS/DEVICE，也接受命令行覆盖。预检 JSON 必须由同一服务器、同一 Git 提交和同一软件/GPU 环境生成；正式队列会自动核验。按2026-12-13起的后续实验约定，140轮及以前每20轮保存，140轮后每5轮保存，即 epoch20.pt……epoch140.pt、epoch145.pt、epoch150.pt……epoch220.pt；训练后归档 best.pt/last.pt 和全部23个阶段检查点，记录 SHA256，并从 results.csv 导出 milestones.csv。已完成三组原实验仍保留其真实的11份中间权重，不补造历史权重。随后运行 val.py --split val 和 val.py --split test。任何一步失败立即停止，已有产物不会被覆盖。
 
 ## 依赖提示
 

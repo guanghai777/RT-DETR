@@ -107,8 +107,8 @@ def build_parser():
     parser.add_argument('--patience', type=int, default=0, help='0 表示不早停')
     parser.add_argument('--val-period', type=int, default=1,
                         help='每 N 轮验证一次并更新 best.pt；最终轮总是验证')
-    parser.add_argument('--save-period', type=int, default=-1,
-                        help='每 N 个已完成 epoch 保存一个中间检查点；-1 表示关闭')
+    parser.add_argument('--save-period', type=int, default=20,
+                        help='140轮及以前每N轮保存（默认20），之后每5轮保存；-1表示关闭')
     parser.add_argument('--amp', action=argparse.BooleanOptionalAction, default=False,
                         help='默认关闭（RT-DETR AMP 容易 NaN）')
     parser.add_argument('--deterministic', action=argparse.BooleanOptionalAction, default=True)

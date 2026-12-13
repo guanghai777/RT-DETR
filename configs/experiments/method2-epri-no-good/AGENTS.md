@@ -10,7 +10,7 @@ You are working in guanghai777/RT-DETR on the frozen three-group M2 design.
 - Neck is the Method-1 RFPN in all three YAMLs; Decoder is the original RTDETRDecoder [nc, 256, 300, 4, 8, 3].
 - Dataset is EPRI_v11_mirror4_no_good, 3 classes in the order broken/flash/string. Do not modify data or splits.
 - Do not modify Method-1 model YAMLs, Method-1 results, train.py global hyperparameters, ultralytics/cfg/default.yaml, or configs/experiments/server.env unless a concrete bug requires it and the user approves.
-- Method 2 uses save_period=20; checkpoint filenames must be 1-based completed epochs: epoch20.pt through epoch220.pt. Archive all 11 checkpoints and milestone metrics CSV. The trainer checkpoint cadence uses completed_epoch=self.epoch+1; preserve this off-by-one correction.
+- Future experiments use save_period=20 through completed epoch 140, then save every 5 completed epochs: 20,40,...,140,145,150,...,220. Archive all 23 intermediate checkpoints, best/last and corresponding milestone metrics. Use completed_epoch=self.epoch+1; never fabricate missing historical checkpoints or alter completed-run archives.
 - Do not launch formal training from Codex. Do not commit or push without the user's explicit final approval.
 
 ## Frozen model matrix

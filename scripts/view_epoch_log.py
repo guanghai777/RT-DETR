@@ -70,6 +70,16 @@ def drain_log(stream, reader):
 
 
 def queue_log(state):
+    if 'experiments' in state:
+        experiments = state['experiments']
+        current = next((exp for exp in experiments if exp.get('state') in {
+            'training', 'evaluating_val', 'evaluating_test'}), None)
+        if current is None:
+            current = next((exp for exp in reversed(experiments)
+                            if exp.get('state') != 'pending'), None)
+        if current is None:
+            return None, '等待首个实验开始'
+        return f'{current["id"]}-train.log', f'{current["id"]} / {current.get("state", "等待")}'
     jobs = state.get('jobs', [])
     current = next((job for job in jobs if job.get('status') == 'running'), None)
     if current is None:
@@ -99,9 +109,12 @@ def view_queue(status, last, follow):
                 time.sleep(0.25)
                 continue
             log, phase = queue_log(state)
-            notice = (state.get('status'), phase)
+            queue_state = state.get('state', state.get('status', 'unknown'))
+            notice = (queue_state, phase)
             if notice != previous_notice:
-                print(f'\n[队列] {phase} | {state.get("status", "unknown")}', flush=True)
+                print(f'\n[队列] {phase} | {queue_state}', flush=True)
+                if state.get('error'):
+                    print(f'[错误] {state["error"]}', flush=True)
                 previous_notice = notice
             if stream is not None:
                 drain_log(stream, reader)
@@ -115,7 +128,7 @@ def view_queue(status, last, follow):
                     print(f'[日志] {path}', flush=True)
                     stream, reader = open_log(path, last)
                     current_path = path
-            if not follow or state.get('status') in {
+            if not follow or queue_state in {
                     'completed', 'completed_with_failures', 'failed', 'interrupted'}:
                 return
             time.sleep(0.25)
