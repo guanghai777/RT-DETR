@@ -51,7 +51,7 @@ class BaseTrainer:
         wdir (Path): Directory to save weights.
         last (Path): Path to the last checkpoint.
         best (Path): Path to the best checkpoint.
-        save_period (int): Save checkpoint every x epochs (disabled if < 1).
+        save_period (int): Initial checkpoint interval; every 5 epochs after completed epoch 140 (disabled if < 1).
         batch_size (int): Batch size for training.
         epochs (int): Number of epochs to train for.
         start_epoch (int): Starting epoch for training.
@@ -463,10 +463,11 @@ class BaseTrainer:
         if (self.fitness is not None and self.best_fitness == self.fitness
                 and getattr(self, '_val_this_epoch', True)):
             torch.save(ckpt, self.best)
-        # Use completed-epoch numbering (1-based) so save_period=20 writes
-        # epoch20.pt, epoch40.pt, ..., epoch220.pt without an off-by-one shift.
+        # Use 1-based completed epochs: default 20, 40, ..., 140, then 145, 150, ...
+        # Keep an explicit save_period < 1 opt-out for older/resumed configurations.
         completed_epoch = self.epoch + 1
-        if self.save_period > 0 and completed_epoch % self.save_period == 0:
+        checkpoint_interval = 5 if completed_epoch > 140 else self.save_period
+        if self.save_period > 0 and completed_epoch % checkpoint_interval == 0:
             torch.save(ckpt, self.wdir / f'epoch{completed_epoch}.pt')
 
     @staticmethod

@@ -8,6 +8,8 @@
 | 工程规范 | [目录、命名与日志](reference/project-layout.md) | 新文件位置、实验命名和历史兼容规则 |
 | 部署 | [部署指南](guides/deployment.md) | 从仓库源码恢复环境与数据 |
 | 方法二 | [三组主体方案](plans/method2-epri-no-good.md) | 当前 M2-S1/S2/S3 唯一方案与执行流程 |
+| 结果 | [EPRI 去 good 服务器基线与方法二](reports/method2-epri-no-good-server-baseline.md) | 最新同配置对照，服务器及本机增益分别计算 |
+| 结果 | [方法二三组完成时分析](reports/method2-epri-no-good-analysis.md) | 逐类、收敛、本机对照与原始归档快照 |
 | 结果 | [方法一 EPRI 去 good 本机五组](reports/method1-epri-no-good-local.md) | 三分类、batch=4、本机 |
 | 结果 | [绝缘子四类合并分析](reports/method1-insulator-combined.md) | 同数据集服务器与本机、各自基线 |
 | 结果 | [方法一 EPRI 四类与电力九类](reports/method1-epri4-power9.md) | 历史实验结果，不能混入三分类结果 |

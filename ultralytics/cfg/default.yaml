@@ -12,7 +12,7 @@ patience: 0  # (int) epochs to wait for no observable improvement for early stop
 batch: 4  # (int) number of images per batch (-1 for AutoBatch)
 imgsz: 640  # (int | list) input images size as int for train and val modes, or list[w,h] for predict and export modes
 save: True  # (bool) save train checkpoints and predict results
-save_period: -1 # (int) Save checkpoint every x epochs (disabled if < 1)
+save_period: 20 # (int) Save every 20 completed epochs through 140, then every 5 (disabled if < 1)
 cache: False  # (bool) True/ram, disk or False. Use cache for data loading
 device:  # (int | str | list, optional) device to run on, i.e. cuda device=0 or device=0,1,2,3 or device=cpu
 workers: 4  # (int) number of worker threads for data loading (per RANK if DDP)

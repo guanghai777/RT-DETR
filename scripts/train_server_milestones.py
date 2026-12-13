@@ -1,4 +1,4 @@
-"""调用原训练入口，并按实际完成轮次另存每20轮权重。"""
+"""调用原训练入口；140轮及以前每20轮、之后每5轮归档权重。"""
 import csv
 import hashlib
 import json
@@ -22,17 +22,21 @@ def sha256(path):
 
 def save_milestone(trainer):
     completed = trainer.epoch + 1
-    if completed % 20:
+    interval = 5 if completed > 140 else 20
+    if completed % interval:
         return
     source = Path(trainer.last)
-    dest = Path(trainer.wdir) / f'epoch{completed:03d}.pt'
+    dest = Path(trainer.wdir) / f'epoch{completed}.pt'
     if dest.exists():
-        raise FileExistsError(dest)
-    temporary = dest.with_suffix('.tmp')
-    shutil.copy2(source, temporary)
-    digest = sha256(temporary)
-    assert digest == sha256(source)
-    temporary.replace(dest)
+        native_interval = 5 if completed > 140 else trainer.save_period
+        if trainer.save_period < 1 or completed % native_interval:
+            raise FileExistsError(dest)
+    else:
+        temporary = dest.with_suffix('.tmp')
+        shutil.copy2(source, temporary)
+        assert sha256(temporary) == sha256(source)
+        temporary.replace(dest)
+    digest = sha256(dest)
     run = Path(trainer.save_dir)
     exp = run.name.split('-insulator-')[0] + '-server2'
     central = ROOT / 'weights/insulator-4cls-no-glassdirty' / f'{exp}-epoch{completed:03d}.pt'
@@ -48,7 +52,8 @@ def save_milestone(trainer):
     temp.replace(manifest)
     with Path(trainer.csv).open() as f:
         rows = [{k.strip(): v.strip() for k, v in row.items()} for row in csv.DictReader(f)]
-    selected = [row for row in rows if int(row['epoch']) % 20 == 0]
+    selected = [row for row in rows
+                if int(row['epoch']) % (5 if int(row['epoch']) > 140 else 20) == 0]
     with (run / 'milestones-val.csv').open('w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()

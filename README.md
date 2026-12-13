@@ -8,6 +8,8 @@
 | --- | --- |
 | 部署环境 | [部署指南](docs/guides/deployment.md) |
 | 查看当前 M2 方案与预检步骤 | [方法二方案](docs/plans/method2-epri-no-good.md) |
+| 查 EPRI 去 good 同配置服务器基线与方法二结果 | [基线与方法二对照](docs/reports/method2-epri-no-good-server-baseline.md) |
+| 查方法二逐类、收敛与本机合并分析 | [三组完成时分析](docs/reports/method2-epri-no-good-analysis.md) |
 | 查 EPRI 去 good 方法一结果 | [本机五组结果](docs/reports/method1-epri-no-good-local.md) |
 | 查绝缘子四类服务器与本机结果 | [合并分析](docs/reports/method1-insulator-combined.md) |
 | 查 EPRI 四类与电力九类方法一结果 | [结果报告](docs/reports/method1-epri4-power9.md) |
@@ -55,6 +57,8 @@ rtdetr-improve/
 │   ├── guides/                               # 部署与操作说明
 │   ├── plans/                                # 现行实验方案
 │   ├── reports/                              # 按数据集和实验范围组织的结果报告
+│   │   ├── method2-epri-no-good-analysis.md    # 方法二三组收敛、逐类与本机分析快照
+│   │   └── method2-epri-no-good-server-baseline.md  # 补齐服务器基线的最新同配置对照
 │   ├── reference/                            # 工程规范、指标说明与整理记录
 │   ├── dataset-audit/                        # 数据质量报告、轻量统计与复核证据
 │   ├── assets/                               # 按报告主题归类的插图与导出表
@@ -84,7 +88,7 @@ python scripts/check_method2_models.py --batch 16 --device 0 \
 python scripts/run_method2_series.py --dry-run
 ```
 
-正式执行、训练后同权重的 val/test 评价、每 20 轮检查点及 SHA256 归档要求集中在[方法二方案](docs/plans/method2-epri-no-good.md)。方法一各数据集配置从[文档导航](docs/README.md)进入。
+正式执行、训练后同权重的 val/test 评价、140轮及以前每20轮、之后每5轮的检查点及 SHA256 归档要求集中在[方法二方案](docs/plans/method2-epri-no-good.md)。方法一各数据集配置从[文档导航](docs/README.md)进入。
 
 查看日志时，每轮输出一个原生完整块：
 

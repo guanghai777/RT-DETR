@@ -146,7 +146,7 @@ c_i=(start_i+end_i-1)/2
 | deterministic | True |
 | fraction | 1.0 |
 | close_mosaic | 0 |
-| save_period | 20（按已完成轮次保存 epoch20、40……220） |
+| save_period | 20（140轮及以前每20轮；140轮后每5轮，按实际完成轮次保存） |
 | 初始化 | 从 YAML 随机初始化，不加载预训练权重 |
 
 在线增强沿用仓库 ultralytics/cfg/default.yaml，三组完全一致。不得为了某一组单独调参。
@@ -194,9 +194,9 @@ python -u scripts/run_method2_series.py --skip-preflight --preflight-json runs/s
 
 脚本按 M2-S1 → M2-S2 → M2-S3 串行执行。每组依次完成：
 
-1. 220 epoch 正式训练，并按已完成轮次保存 epoch20.pt、epoch40.pt……epoch220.pt；
-2. 检查 best.pt、last.pt 和11个阶段检查点；
-3. 归档 best.pt、last.pt、11个阶段检查点并记录 SHA256，同时从 results.csv 导出 milestones.csv；
+1. 220 epoch 正式训练，按实际完成轮次保存 epoch20.pt、40、60、80、100、120、140，再保存 epoch145.pt、150……220（每5轮）；
+2. 检查 best.pt、last.pt 和23个阶段检查点，共25份权重；
+3. 归档 best.pt、last.pt、23个阶段检查点并记录 SHA256，同时从 results.csv 导出对应轮次的 milestones.csv；
 4. 使用 best.pt 独立评价 val；
 5. 使用同一个 best.pt 独立评价 test；
 6. 核验评价结果后才启动下一组。
@@ -216,6 +216,8 @@ python -u scripts/run_method2_series.py --batch 8 --skip-preflight --preflight-j
 
 ## 7. 结果归档
 
+自2026-12-13起，后续实验使用上述140轮前每20轮、之后每5轮的保存规则。已完成的原M2三组各自只实际保存11份阶段权重，历史归档保持原样；不能补造或按新规则追溯要求它们存在25份文件。最新同配置对照见[服务器基线与方法二](../reports/method2-epri-no-good-server-baseline.md)，三组原始结果详见[完成时分析](../reports/method2-epri-no-good-analysis.md)。
+
 训练产物不提交 Git：
 
 - 训练：runs/train/<run-name>/
@@ -227,8 +229,8 @@ python -u scripts/run_method2_series.py --batch 8 --skip-preflight --preflight-j
 每组至少保留：
 
 - args.yaml、results.csv、原始训练日志。
-- best.pt、last.pt、epoch20.pt……epoch220.pt 及 SHA256。
-- 完整 results.csv 与第20、40……220轮的 milestones.csv。
+- best.pt、last.pt、第20、40……140轮及第145、150……220轮权重，共25份文件及 SHA256。
+- 完整 results.csv 与上述23个实际完成轮次的 milestones.csv，核对 checkpoint epoch+1。
 - val/test 的 paper_data.txt、混淆矩阵、PR 曲线及验证器原生输出。
 - archive.json：模型 YAML、数据 YAML、训练配置、服务器环境、权重哈希、评价目录和日志路径。
 

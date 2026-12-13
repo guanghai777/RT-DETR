@@ -13,3 +13,5 @@ docs/方法1-数据集2实验计划.md,docs/archive/method1-epri4-plan.md,moved
 docs/方法2-实验方案.md,docs/plans/method2-epri-no-good.md,moved
 docs/消融实验计划.md,docs/archive/legacy-improve-ablation.md,moved
 docs/部署指南.md,docs/guides/deployment.md,moved
+docs/EPRI_v11_mirror4_no_good-方法2及本机实验分析.md,docs/reports/method2-epri-no-good-analysis.md,moved_on_method2_merge
+docs/EPRI_v11_mirror4_no_good-服务器基线与方法二对照.md,docs/reports/method2-epri-no-good-server-baseline.md,moved_on_method2_merge

@@ -173,6 +173,7 @@ def check_one(exp_id, model_path, batch_size, device, no_backward=False):
     row = {"id": exp_id, "model": str(model_path.relative_to(ROOT)), "status": "loading"}
     try:
         model = RTDETRDetectionModel(str(model_path), nc=3, verbose=False)
+        model.nc = 3
         row["structure"] = assert_structure(exp_id, model)
         row["params"] = sum(p.numel() for p in model.parameters())
         if no_backward:
