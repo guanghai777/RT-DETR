@@ -7,7 +7,7 @@
 13 篇原 docs 根目录文档移入按用途划分的目录，删除 1 篇只有跳转内容的重复文档。逐文件旧路径、新路径和处理方式见 [document-migrations.csv](document-migrations.csv)。
 
 - 5 篇历史材料集中到 [archive](../archive/README.md)，包含旧 improve 模型分析、旧消融计划、方法一四类计划、三组阶段快照和原框架 Loss 材料。每篇标明适用范围及替代入口。
-- 删除原“insulator-4cls-no-glassdirty-本机三组完整对比.md”跳转页，引用直接指向[合并分析](../reports/method1-insulator-combined.md)。独有结果没有删除。
+- 删除原“insulator-4cls-no-glassdirty-本机三组完整对比.md”跳转页，引用直接指向[合并分析](../reports/insulator-4cls-ng-combined.md)。独有结果没有删除。
 - 主 README 改为项目入口和导航；部署指南删去另拷旧框架、覆盖源码和已过时的实验启动说明，实际实验步骤链接主方案。
 - M2 配置目录 README 收敛为目录说明，结构、参数、预检与执行流程统一维护在[现行 M2 方案](../plans/method2-epri-no-good.md)。修复 batch=8 示例缺少预检 JSON 输出参数的问题。
 - 不同数据集的结果保留独立报告；多数据集质量汇总与逐项标注复核作为汇总和证据分别保留，不因主题相近而删除原始观察。

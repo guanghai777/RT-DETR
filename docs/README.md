@@ -8,9 +8,10 @@
 | 工程规范 | [目录、命名与日志](reference/project-layout.md) | 新文件位置、实验命名和历史兼容规则 |
 | 部署 | [部署指南](guides/deployment.md) | 从仓库源码恢复环境与数据 |
 | 方法二 | [三组主体方案](plans/method2-epri-no-good.md) | 当前 M2-S1/S2/S3 唯一方案与执行流程 |
+| 方法二 | [本机四类绝缘子运行方案](plans/method2-insulator-4cls-no-glassdirty.md) | M2 三组在 insulator-4cls-no-glassdirty 的本机预检与队列 |
 | 结果 | [方法一 EPRI 去 good](reports/method1-epri-no-good-analysis.md) | 本机五组、last补评、服务器R18基线及缺陷逐类分析 |
 | 结果 | [方法二 EPRI 去 good](reports/method2-epri-no-good-analysis.md) | 三组、同配置R18增益、逐类、收敛与归档 |
-| 结果 | [绝缘子四类合并分析](reports/method1-insulator-combined.md) | 同数据集服务器与本机、各自基线 |
+| 结果 | [绝缘子四类合并分析](reports/insulator-4cls-ng-combined.md) | 同数据集方法一服务器与本机、方法二 M2-S1/S2 本机、各自基线 |
 | 结果 | [方法一 EPRI 四类与电力九类](reports/method1-epri4-power9.md) | 历史实验结果，不能混入三分类结果 |
 | 指标说明 | [实验指标与训练参数](reference/metrics-and-training.md) | P/R/F1、mAP、日志、权重含义 |
 | 数据审计 | [审查报告与证据索引](dataset-audit/README.md) | 数据版本、泄漏、标注复核与轻量统计 |
@@ -22,6 +23,7 @@
 配置目录保留就近说明，负责本目录用途及指向主文档：
 
 - [方法二三组配置](../configs/experiments/method2-epri-no-good/README.md)
+- [方法二本机四类绝缘子配置](../configs/experiments/method2-insulator-4cls-no-glassdirty/README.md)
 - [方法一 EPRI 去 good 配置](../configs/experiments/method1-epri-no-good/README.md)
 - [方法一 EPRI 四类历史配置](../configs/experiments/method1-epri/README.md)
 - [方法一电力九类配置](../configs/experiments/method1-power-defects/README.md)

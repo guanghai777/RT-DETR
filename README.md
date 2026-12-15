@@ -8,9 +8,10 @@
 | --- | --- |
 | 部署环境 | [部署指南](docs/guides/deployment.md) |
 | 查看当前 M2 方案与预检步骤 | [方法二方案](docs/plans/method2-epri-no-good.md) |
+| 查看 M2 本机四类绝缘子运行方案 | [M2 本机方案](docs/plans/method2-insulator-4cls-no-glassdirty.md) |
 | 查 EPRI 去 good 方法一结果 | [方法一：本机五组与服务器基线](docs/reports/method1-epri-no-good-analysis.md) |
 | 查 EPRI 去 good 方法二结果 | [方法二：三组、服务器基线与详细分析](docs/reports/method2-epri-no-good-analysis.md) |
-| 查绝缘子四类服务器与本机结果 | [合并分析](docs/reports/method1-insulator-combined.md) |
+| 查绝缘子四类合并结果（含方法二 M2-S1/S2 本机） | [合并分析](docs/reports/insulator-4cls-ng-combined.md) |
 | 查 EPRI 四类与电力九类方法一结果 | [结果报告](docs/reports/method1-epri4-power9.md) |
 | 理解指标与训练日志 | [指标与参数说明](docs/reference/metrics-and-training.md) |
 | 查数据来源、派生与质量风险 | [数据说明](datasets/README.md)、[审计入口](docs/dataset-audit/README.md) |
@@ -37,7 +38,8 @@ rtdetr-improve/
 │   │   ├── method1-epri/                      # 方法一 EPRI 四类历史配置与脚本
 │   │   ├── method1-epri-no-good/              # 方法一 EPRI 三类配置与实验清单
 │   │   ├── method1-power-defects/             # 方法一电力九类配置与脚本
-│   │   └── method2-epri-no-good/              # 当前 M2 三组模型、清单与局部 AGENTS.md
+│   │   ├── method2-epri-no-good/              # 当前 M2 三组模型、清单与局部 AGENTS.md
+│   │   └── method2-insulator-4cls-no-glassdirty/ # M2 本机四类绝缘子模型与清单
 │   └── xanylabeling/                          # 标注工具配置
 ├── ultralytics/                               # 已入库的魔改框架源码
 │   ├── cfg/                                  # 模型 YAML 与框架默认配置
@@ -47,6 +49,7 @@ rtdetr-improve/
 │   ├── run_epri_no_good_series.py             # 方法一 EPRI 三类本机队列
 │   ├── epri_result_tables.py                  # 方法一总体、缺陷宏平均与逐类val/test表
 │   ├── run_method2_series.py                  # 方法二三组服务器队列
+│   ├── run_method2_local_series.py            # 方法二三组本机数据集队列
 │   ├── check_method2_models.py                # 方法二模型与运行环境预检
 │   ├── experiment_names.py                    # 统一生成运行名与评价名
 │   ├── view_epoch_log.py                      # 每轮输出一个原生日志完整块
@@ -58,7 +61,8 @@ rtdetr-improve/
 │   ├── plans/                                # 现行实验方案
 │   ├── reports/                              # 按数据集和实验范围组织的结果报告
 │   │   ├── method1-epri-no-good-analysis.md    # 方法一本机五组、服务器基线与缺陷逐类分析
-│   │   └── method2-epri-no-good-analysis.md    # 方法二三组及同配置基线对比
+│   │   ├── method2-epri-no-good-analysis.md    # 方法二三组及同配置基线对比
+│   │   └── insulator-4cls-ng-combined.md       # 绝缘子四类方法一/方法二本机合并结果
 │   ├── reference/                            # 工程规范、指标说明与整理记录
 │   ├── dataset-audit/                        # 数据质量报告、轻量统计与复核证据
 │   ├── assets/                               # 按报告主题归类的插图与导出表
@@ -75,6 +79,7 @@ rtdetr-improve/
     │   └── legacy/                            # 已归位的历史日志；旧位置保留兼容链接
     ├── dataset-audit/                         # 数据审计的大体量输出
     ├── server-check/                          # 既有预检 JSON 等结果
+    ├── local-check/                           # 本机 M2 预检 JSON
     └── analysis/                              # 历史分析入口，保留原始引用
 ```
 

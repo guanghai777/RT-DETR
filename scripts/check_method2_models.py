@@ -3,6 +3,9 @@
 
 This performs one synthetic optimization step per model, not an epoch or a
 formal training run. LSBlock's SKA operator requires CUDA + Triton.
+
+The model/data/expected-split definitions come from the experiments manifest
+given by --config; the default is the EPRI three-class Method-2 manifest.
 """
 import argparse
 import gc
@@ -22,19 +25,12 @@ import yaml
 
 from ultralytics.nn.tasks import RTDETRDetectionModel
 
-DATA_YAML = ROOT / "configs/datasets/EPRI_v11_mirror4_no_good.yaml"
-MODEL_DIR = ROOT / "configs/experiments/method2-epri-no-good/models"
-EXPERIMENTS = {
-    "M2-S1": MODEL_DIR / "M2-S1-lsblock-lrsa.yaml",
-    "M2-S2": MODEL_DIR / "M2-S2-lsblock-lrsa-dpb.yaml",
-    "M2-S3": MODEL_DIR / "M2-S3-p2-p3-lsblock-lrsa-dpb.yaml",
-}
-EXPECTED = {
+DEFAULT_CONFIG = ROOT / "configs/experiments/method2-epri-no-good/experiments.yaml"
+EXPECTED_STRUCTURE = {
     "M2-S1": {"p2": "C2f", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA"},
     "M2-S2": {"p2": "C2f", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA_DPB"},
     "M2-S3": {"p2": "C2f_LSBlock", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA_DPB"},
 }
-EXPECTED_IMAGES = {"train": 1200, "val": 100, "test": 88}
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
 
@@ -65,21 +61,64 @@ def runtime_info():
     }
 
 
-def resolve_dataset_path(value):
+def resolve_root_path(value):
     path = Path(value).expanduser()
-    return path.resolve() if path.is_absolute() else (DATA_YAML.parent / path).resolve()
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
 
 
-def check_dataset():
-    if not DATA_YAML.is_file():
-        raise FileNotFoundError(f"Dataset YAML not found: {DATA_YAML}")
-    data = yaml.safe_load(DATA_YAML.read_text(encoding="utf-8"))
+def load_manifest(config_path):
+    config = resolve_root_path(config_path)
+    if not config.is_file():
+        raise FileNotFoundError(f"Experiment manifest not found: {config}")
+    cfg = yaml.safe_load(config.read_text(encoding="utf-8"))
+    dataset = cfg["dataset"]
+    splits = dataset.get("splits", {})
+    expected_images = {}
+    for split, manifest_key in (("train", "train"), ("val", "valid"), ("test", "test")):
+        entry = splits.get(manifest_key)
+        if not entry or "images" not in entry:
+            raise RuntimeError(f"Manifest missing split image count for {manifest_key}: {config}")
+        expected_images[split] = int(entry["images"])
+    experiments = {}
+    for item in cfg["experiments"]:
+        experiments[item["id"]] = resolve_root_path(item["model"])
+    if list(experiments) != ["M2-S1", "M2-S2", "M2-S3"]:
+        raise RuntimeError(f"Manifest must list M2-S1/M2-S2/M2-S3 in order, got {list(experiments)}")
+    names = list(dataset.get("names", []))
+    nc = int(dataset.get("nc", -1))
+    if nc <= 0 or len(names) != nc:
+        raise RuntimeError(f"Manifest nc/names invalid: nc={nc}, names={names}")
+    return {
+        "config": config,
+        "dataset_id": dataset["id"],
+        "data_yaml": resolve_root_path(dataset["yaml"]),
+        "models": experiments,
+        "expected_images": expected_images,
+        "nc": nc,
+        "names": names,
+    }
+
+
+def resolve_dataset_path(value, data_yaml):
+    path = Path(value).expanduser()
+    return path.resolve() if path.is_absolute() else (data_yaml.parent / path).resolve()
+
+
+def check_dataset(manifest):
+    data_yaml = manifest["data_yaml"]
+    if not data_yaml.is_file():
+        raise FileNotFoundError(f"Dataset YAML not found: {data_yaml}")
+    data = yaml.safe_load(data_yaml.read_text(encoding="utf-8"))
     names = list(data.get("names", []))
-    if int(data.get("nc", -1)) != 3 or names != ["broken", "flash", "string"]:
-        raise RuntimeError(f"Unexpected dataset classes: nc={data.get('nc')} names={names}")
+    nc = manifest["nc"]
+    if int(data.get("nc", -1)) != nc or names != manifest["names"]:
+        raise RuntimeError(
+            f"Unexpected dataset classes: nc={data.get('nc')} names={names}; "
+            f"manifest expects nc={nc} names={manifest['names']}"
+        )
     paths = {}
-    for split, expected_count in EXPECTED_IMAGES.items():
-        image_dir = resolve_dataset_path(data[split])
+    for split, expected_count in manifest["expected_images"].items():
+        image_dir = resolve_dataset_path(data[split], data_yaml)
         if not image_dir.is_dir():
             raise FileNotFoundError(f"{split} image directory not found: {image_dir}")
         image_files = [p for p in image_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES]
@@ -88,25 +127,52 @@ def check_dataset():
             raise RuntimeError(
                 f"{split} image count mismatch: expected {expected_count}, found {count} in {image_dir}"
             )
-        label_dir = image_dir.parent / "labels"
-        if not label_dir.is_dir():
-            raise FileNotFoundError(f"{split} label directory not found: {label_dir}")
+        label_candidates = [image_dir.parent / "labels"]
+        if image_dir.parent.name == "images":
+            label_candidates.append(image_dir.parent.parent / "labels" / image_dir.name)
+        label_dir = next((path for path in label_candidates if path.is_dir()), None)
+        if label_dir is None:
+            raise FileNotFoundError(
+                f"{split} label directory not found; tried: {', '.join(map(str, label_candidates))}"
+            )
         image_stems = {p.stem for p in image_files}
         label_stems = {p.stem for p in label_dir.glob("*.txt") if p.is_file()}
         orphan_labels = sorted(label_stems - image_stems)
         if orphan_labels:
             raise RuntimeError(f"{split} has label files without matching images: {orphan_labels[:10]}")
+        for stem in sorted(label_stems):
+            for lineno, raw in enumerate((label_dir / f"{stem}.txt").read_text(encoding="utf-8").splitlines(), 1):
+                tokens = raw.split()
+                if not tokens:
+                    continue
+                if len(tokens) != 5:
+                    raise RuntimeError(f"Invalid label line {label_dir / f'{stem}.txt'}:{lineno}: {raw}")
+                try:
+                    class_id = int(float(tokens[0]))
+                except ValueError as exc:
+                    raise RuntimeError(f"Invalid class id in {stem}.txt:{lineno}: {raw}") from exc
+                if not 0 <= class_id < nc:
+                    raise RuntimeError(
+                        f"Label class id out of range 0..{nc - 1} in {label_dir / f'{stem}.txt'}:{lineno}: {raw}"
+                    )
         paths[split] = {
             "images": str(image_dir), "labels": str(label_dir),
             "image_count": count, "label_count": len(label_stems),
             "images_without_label_file": len(image_stems - label_stems),
         }
-    return {"nc": 3, "names": names, "splits": paths}
+    return {
+        "config": str(manifest["config"].relative_to(ROOT))
+        if manifest["config"].is_relative_to(ROOT) else str(manifest["config"]),
+        "id": manifest["dataset_id"],
+        "nc": nc,
+        "names": names,
+        "splits": paths,
+    }
 
 
-def assert_structure(exp_id, model):
+def assert_structure(exp_id, model, nc):
     modules = model.model
-    expected = EXPECTED[exp_id]
+    expected = EXPECTED_STRUCTURE[exp_id]
     observed = {
         "p2": type(modules[2]).__name__,
         "p3": type(modules[4]).__name__,
@@ -128,7 +194,7 @@ def assert_structure(exp_id, model):
         raise RuntimeError(f"{exp_id} encoder mismatch: {observed}")
     if observed["neck_sni"] != ["SNI", "SNI"] or observed["neck_downsample"] != ["GSConvE", "GSConvE"]:
         raise RuntimeError(f"{exp_id} RFPN mismatch: {observed}")
-    if observed["decoder"] != "RTDETRDecoder" or observed["decoder_nc"] != 3:
+    if observed["decoder"] != "RTDETRDecoder" or observed["decoder_nc"] != nc:
         raise RuntimeError(f"{exp_id} decoder mismatch: {observed}")
     if observed["decoder_from"] != [20, 23, 26]:
         raise RuntimeError(f"{exp_id} Decoder must consume only P3/P4/P5: {observed['decoder_from']}")
@@ -168,13 +234,17 @@ def synthetic_batch(batch_size, device, nc=3, boxes_per_image=5):
     }
 
 
-def check_one(exp_id, model_path, batch_size, device, no_backward=False):
+def check_one(exp_id, model_path, batch_size, device, nc, no_backward=False):
     model = None
-    row = {"id": exp_id, "model": str(model_path.relative_to(ROOT)), "status": "loading"}
+    row = {
+        "id": exp_id,
+        "model": str(model_path.relative_to(ROOT)) if model_path.is_relative_to(ROOT) else str(model_path),
+        "status": "loading",
+    }
     try:
-        model = RTDETRDetectionModel(str(model_path), nc=3, verbose=False)
-        model.nc = 3
-        row["structure"] = assert_structure(exp_id, model)
+        model = RTDETRDetectionModel(str(model_path), nc=nc, verbose=False)
+        model.nc = nc
+        row["structure"] = assert_structure(exp_id, model, nc)
         row["params"] = sum(p.numel() for p in model.parameters())
         if no_backward:
             row["status"] = "loaded"
@@ -183,7 +253,7 @@ def check_one(exp_id, model_path, batch_size, device, no_backward=False):
         model.to(device).train()
         torch.cuda.empty_cache()
         torch.cuda.reset_peak_memory_stats(device)
-        batch = synthetic_batch(batch_size, device)
+        batch = synthetic_batch(batch_size, device, nc=nc)
         targets = {
             "cls": batch["cls"],
             "bboxes": batch["bboxes"],
@@ -224,6 +294,8 @@ def check_one(exp_id, model_path, batch_size, device, no_backward=False):
 
 def main():
     parser = argparse.ArgumentParser(description="M2 three-model structural/compute preflight")
+    parser.add_argument("--config", default=str(DEFAULT_CONFIG),
+                        help="experiments.yaml defining dataset and M2-S1/S2/S3 model paths")
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--device", default="0")
     parser.add_argument("--no-backward", action="store_true", help="Only build models and check structure")
@@ -242,12 +314,18 @@ def main():
             raise SystemExit("Use a CUDA device for LSBlock forward/backward.")
         torch.cuda.set_device(device)
 
-    dataset = check_dataset()
+    manifest = load_manifest(args.config)
+    dataset = check_dataset(manifest)
     results = []
-    for exp_id, model_path in EXPERIMENTS.items():
+    for exp_id, model_path in manifest["models"].items():
         if not model_path.is_file():
             raise FileNotFoundError(f"Model YAML not found: {model_path}")
-        row = check_one(exp_id, model_path, args.batch, device, args.no_backward)
+        model_cfg = yaml.safe_load(model_path.read_text(encoding="utf-8"))
+        if int(model_cfg.get("nc", -1)) != manifest["nc"]:
+            raise RuntimeError(
+                f"{exp_id} model nc={model_cfg.get('nc')} does not match dataset nc={manifest['nc']}"
+            )
+        row = check_one(exp_id, model_path, args.batch, device, manifest["nc"], args.no_backward)
         results.append(row)
         print(
             f"[{exp_id}] status={row['status']} params={row.get('params')} "
@@ -259,6 +337,7 @@ def main():
     payload = {
         "runtime": runtime_info(),
         "git_commit": git_commit(),
+        "config": dataset["config"],
         "dataset": dataset,
         "batch": args.batch,
         "device": str(device),
@@ -273,7 +352,7 @@ def main():
         print(f"[json] {out}")
     allowed = {"loaded"} if args.no_backward else {"ok"}
     failed = [r for r in results if r["status"] not in allowed]
-    if failed or len(results) != len(EXPERIMENTS):
+    if failed or len(results) != 3:
         raise SystemExit(f"M2 preflight failed: {failed or 'not all groups were checked'}")
     print("[PASS] all three M2 models passed structural and compute preflight.")
 

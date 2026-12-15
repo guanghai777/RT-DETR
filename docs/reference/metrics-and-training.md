@@ -2,7 +2,7 @@
 
 本文解释本工程报告和训练日志中的常用名称，以 `insulator-4cls-no-glassdirty` 四类实验为例。阅读结果时，先区分三个问题：**检测效果如何、模型开销多大、训练设置是否一致**。
 
-具体实验结果见[绝缘子四类实验统一分析](../reports/method1-insulator-combined.md)。
+具体实验结果见[绝缘子四类实验统一分析](../reports/insulator-4cls-ng-combined.md)。
 
 ## 1 检测效果指标
 
@@ -105,7 +105,7 @@
 
 **val/test不随机打乱，也不使用这些训练随机增强。** 当前代码的训练加载设置为`shuffle=True`，验证为`False`，见[`get_dataloader`](../../ultralytics/models/yolo/detect/train.py)和[`build_dataloader`](../../ultralytics/data/build.py)。
 
-相同seed、相同batch和相同加载设置可以控制采样随机性，但不等于控制了所有数值计算。此次短诊断中，两台服务器前两个batch的输入完全一致，梯度仍从第一次反向传播开始不同；详细证据见[统一分析报告第14节](../reports/method1-insulator-combined.md#14-跨机器复现诊断2026-12-09)。
+相同seed、相同batch和相同加载设置可以控制采样随机性，但不等于控制了所有数值计算。此次短诊断中，两台服务器前两个batch的输入完全一致，梯度仍从第一次反向传播开始不同；详细证据见[统一分析报告第14节](../reports/insulator-4cls-ng-combined.md#14-跨机器复现诊断2026-12-09)。
 
 ## 5 数据划分与权重文件
 
