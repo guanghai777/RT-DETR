@@ -133,7 +133,7 @@ __all__ = ['Ghost_HGBlock', 'Rep_HGBlock', 'DWRC3', 'C3_DWR', 'C2f_DWR', 'BasicB
            'C2f_MBRConv5', 'MBRConv3C3', 'MBRConv5C3', 'C2f_VSSD', 'C2f_TVIM', 'DPCF', 'C2f_CSI', 'C2f_SHSA_EPGO', 'C2f_SHSA_EPGO_CGLU', 'C2f_ConvAttn', 'C2f_UniConvBlock', 'C2f_LGLB', 'C2f_ConverseB', 'C2f_Converse2D',
            'Converse2DC3', 'Converse2D', 'C2f_GCConv', 'GCConvC3', 'GCConv', 'C2f_CFBlock', 'C2f_FMABlock', 'C2f_LWGA', 'C2f_CSSC', 'C2f_CNCM', 'C2f_HFRB', 'C2f_EVA', 'C2f_RMBC', 'C2f_RMBC_LA', 'C2f_SFMB',
            'FSConv', 'MFPM', 'ERM', 'C2f_MFEB', 'C2f_PartialNetBlock', 'C2f_DRG', 'C2f_GLGM', 'C2f_MAC', 'C2f_TransMixer', 'C2f_DEGConv', 'C2f_GLSS2D', 'C2f_SPJFB',
-           'C2f_MSInit', 'C2f_PFG', 'C2f_SMS', 'C2f_SMB'
+           'C2f_MSInit', 'C2f_PFG', 'C2f_SMS', 'C2f_SMB', 'P2P3DetailFusion'
            ]
 
 ######################################## HGBlock with RepConv and GhostConv start ########################################
@@ -13346,6 +13346,48 @@ class C2f_LGLB(C2f):
         self.m = nn.ModuleList(LGLBlock(self.c) for _ in range(n))
         
 ######################################## ICCV2025 UniConvNet end ########################################
+
+######################################## M2 P2-P3 detail fusion start ########################################
+
+class P2P3DetailFusion(nn.Module):
+    """Fuse high-resolution P2 details into the P3 feature used by RFPN."""
+
+    def __init__(self, channels, out_channels, eps=1e-4):
+        super().__init__()
+        if not isinstance(channels, (list, tuple)) or len(channels) != 2:
+            raise ValueError(f"Expected [P2_channels, P3_channels], got {channels}")
+        c2, c3 = int(channels[0]), int(channels[1])
+        out_channels = int(out_channels)
+        if min(c2, c3, out_channels) <= 0:
+            raise ValueError(f"Channel values must be positive: {channels} -> {out_channels}")
+
+        self.p2_down = DWConv(c2, c2, k=3, s=2)
+        self.p2_proj = Conv(c2, out_channels, k=1, s=1)
+        self.p3_proj = nn.Identity() if c3 == out_channels else Conv(c3, out_channels, k=1, s=1)
+        self.fusion_weights = nn.Parameter(torch.ones(2, dtype=torch.float32))
+        self.eps = float(eps)
+        self.refine = nn.Sequential(
+            DWConv(out_channels, out_channels, k=3, s=1),
+            Conv(out_channels, out_channels, k=1, s=1),
+        )
+        self.gamma = nn.Parameter(torch.tensor(0.1, dtype=torch.float32))
+
+    def forward(self, x):
+        if not isinstance(x, (list, tuple)) or len(x) != 2:
+            raise ValueError("P2P3DetailFusion requires [P2, P3] feature inputs.")
+        p2, p3 = x
+        p2 = self.p2_proj(self.p2_down(p2))
+        p3 = self.p3_proj(p3)
+        if p2.shape[-2:] != p3.shape[-2:]:
+            p2 = F.interpolate(p2, size=p3.shape[-2:], mode="bilinear", align_corners=False)
+        weights = F.softplus(self.fusion_weights)
+        weights = weights / (weights.sum() + self.eps)
+        fused = weights[0] * p2 + weights[1] * p3
+        return p3 + self.gamma * self.refine(fused)
+
+
+######################################## M2 P2-P3 detail fusion end ########################################
+
         
 ######################################## ICCV2025 ConverseNet start ########################################
 

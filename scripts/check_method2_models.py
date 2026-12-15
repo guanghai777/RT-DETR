@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Structural and 640 forward/backward preflight for the three Method-2 models.
+"""Structural and 640 forward/backward preflight for Method-2 experiment groups.
 
 This performs one synthetic optimization step per model, not an epoch or a
 formal training run. LSBlock's SKA operator requires CUDA + Triton.
@@ -27,9 +27,11 @@ from ultralytics.nn.tasks import RTDETRDetectionModel
 
 DEFAULT_CONFIG = ROOT / "configs/experiments/method2-epri-no-good/experiments.yaml"
 EXPECTED_STRUCTURE = {
-    "M2-S1": {"p2": "C2f", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA"},
-    "M2-S2": {"p2": "C2f", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA_DPB"},
-    "M2-S3": {"p2": "C2f_LSBlock", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA_DPB"},
+    "M2-S1": {"p2": "C2f", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA", "attention": "LRSA", "fusion": None},
+    "M2-S2": {"p2": "C2f", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA_DPB", "attention": "LRSA_DPB", "fusion": None},
+    "M2-S3": {"p2": "C2f_LSBlock", "p3": "C2f_LSBlock", "encoder": "TransformerEncoderLayer_LRSA_DPB", "attention": "LRSA_DPB", "fusion": None},
+    "M2-S4": {"p2": "C2f_LSBlock", "p3": "C2f", "encoder": "TransformerEncoderLayer_LRSA", "attention": "LRSA", "fusion": None},
+    "M2-S5": {"p2": "C2f_LSBlock", "p3": "C2f", "encoder": "TransformerEncoderLayer_LRSA", "attention": "LRSA", "fusion": "P2P3DetailFusion"},
 }
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
@@ -82,8 +84,9 @@ def load_manifest(config_path):
     experiments = {}
     for item in cfg["experiments"]:
         experiments[item["id"]] = resolve_root_path(item["model"])
-    if list(experiments) != ["M2-S1", "M2-S2", "M2-S3"]:
-        raise RuntimeError(f"Manifest must list M2-S1/M2-S2/M2-S3 in order, got {list(experiments)}")
+    allowed_orders = (["M2-S1", "M2-S2", "M2-S3"], ["M2-S4", "M2-S5"])
+    if list(experiments) not in allowed_orders:
+        raise RuntimeError(f"Manifest experiments must be one of {allowed_orders}, got {list(experiments)}")
     names = list(dataset.get("names", []))
     nc = int(dataset.get("nc", -1))
     if nc <= 0 or len(names) != nc:
@@ -173,47 +176,51 @@ def check_dataset(manifest):
 def assert_structure(exp_id, model, nc):
     modules = model.model
     expected = EXPECTED_STRUCTURE[exp_id]
+    is_s5 = exp_id == "M2-S5"
+    encoder_idx = 11 if is_s5 else 10
+    sni_idx = (13, 18) if is_s5 else (12, 17)
+    down_idx = (22, 25) if is_s5 else (21, 24)
+    decoder_from = [21, 24, 27] if is_s5 else [20, 23, 26]
+
     observed = {
-        "p2": type(modules[2]).__name__,
-        "p3": type(modules[4]).__name__,
-        "p4": type(modules[6]).__name__,
-        "p5": type(modules[8]).__name__,
-        "encoder": type(modules[10]).__name__,
-        "neck_sni": [type(modules[i]).__name__ for i in (12, 17)],
-        "neck_downsample": [type(modules[i]).__name__ for i in (21, 24)],
+        "p2": type(modules[2]).__name__, "p3": type(modules[4]).__name__,
+        "p4": type(modules[6]).__name__, "p5": type(modules[8]).__name__,
+        "encoder": type(modules[encoder_idx]).__name__,
+        "neck_sni": [type(modules[i]).__name__ for i in sni_idx],
+        "neck_downsample": [type(modules[i]).__name__ for i in down_idx],
         "decoder": type(modules[-1]).__name__,
         "decoder_nc": getattr(modules[-1], "nc", None),
         "decoder_from": getattr(modules[-1], "f", None),
         "p5_repeats": len(getattr(modules[8], "m", [])),
+        "fusion": type(modules[9]).__name__ if is_s5 else None,
     }
-    if observed["p2"] != expected["p2"] or observed["p3"] != expected["p3"]:
-        raise RuntimeError(f"{exp_id} backbone P2/P3 mismatch: {observed}")
+    if (observed["p2"], observed["p3"]) != (expected["p2"], expected["p3"]):
+        raise RuntimeError(f"{exp_id} P2/P3 mismatch: {observed}")
     if observed["p4"] != "C2f_LGLB" or observed["p5"] != "C2f_LGLB" or observed["p5_repeats"] != 3:
-        raise RuntimeError(f"{exp_id} P4/P5 LGLB layout mismatch: {observed}")
-    if observed["encoder"] != expected["encoder"]:
-        raise RuntimeError(f"{exp_id} encoder mismatch: {observed}")
+        raise RuntimeError(f"{exp_id} P4/P5 LGLB mismatch: {observed}")
+    if observed["encoder"] != expected["encoder"] or observed["fusion"] != expected["fusion"]:
+        raise RuntimeError(f"{exp_id} encoder/fusion mismatch: {observed}")
     if observed["neck_sni"] != ["SNI", "SNI"] or observed["neck_downsample"] != ["GSConvE", "GSConvE"]:
         raise RuntimeError(f"{exp_id} RFPN mismatch: {observed}")
-    if observed["decoder"] != "RTDETRDecoder" or observed["decoder_nc"] != nc:
+    if observed["decoder"] != "RTDETRDecoder" or observed["decoder_nc"] != nc or observed["decoder_from"] != decoder_from:
         raise RuntimeError(f"{exp_id} decoder mismatch: {observed}")
-    if observed["decoder_from"] != [20, 23, 26]:
-        raise RuntimeError(f"{exp_id} Decoder must consume only P3/P4/P5: {observed['decoder_from']}")
 
-    encoder = modules[10]
-    if exp_id == "M2-S1":
-        if type(encoder.attn).__name__ != "LRSA":
-            raise RuntimeError(f"{exp_id} must use original LRSA, got {type(encoder.attn).__name__}")
-    else:
-        if type(encoder.attn).__name__ != "LRSA_DPB":
-            raise RuntimeError(f"{exp_id} must use LRSA_DPB, got {type(encoder.attn).__name__}")
+    encoder = modules[encoder_idx]
+    if type(encoder.attn).__name__ != expected["attention"]:
+        raise RuntimeError(f"{exp_id} attention mismatch: {type(encoder.attn).__name__}")
+    if expected["attention"] == "LRSA_DPB":
         bias = encoder.attn.build_position_bias(20, 20, device="cpu")
         if tuple(bias.shape) != (1, 8, 256, 237):
             raise RuntimeError(f"{exp_id} DPB bias shape mismatch: {tuple(bias.shape)}")
         rectangular_bias = encoder.attn.build_position_bias(16, 20, device="cpu")
         if tuple(rectangular_bias.shape) != (1, 8, 320, 302):
-            raise RuntimeError(
-                f"{exp_id} rectangular DPB bias shape mismatch: {tuple(rectangular_bias.shape)}"
-            )
+            raise RuntimeError(f"{exp_id} rectangular DPB bias mismatch: {tuple(rectangular_bias.shape)}")
+    if is_s5:
+        fusion = modules[9]
+        if not hasattr(fusion, "p2_down") or not hasattr(fusion, "p2_proj"):
+            raise RuntimeError("M2-S5 fusion module is missing P2 downsample/projection.")
+        if tuple(fusion.fusion_weights.shape) != (2,):
+            raise RuntimeError("M2-S5 fusion module must have two learnable fusion weights.")
     return observed
 
 
@@ -352,9 +359,9 @@ def main():
         print(f"[json] {out}")
     allowed = {"loaded"} if args.no_backward else {"ok"}
     failed = [r for r in results if r["status"] not in allowed]
-    if failed or len(results) != 3:
-        raise SystemExit(f"M2 preflight failed: {failed or 'not all groups were checked'}")
-    print("[PASS] all three M2 models passed structural and compute preflight.")
+    if failed or len(results) != len(manifest["models"]):
+        raise SystemExit(f"M2 preflight failed: {failed or 'not all manifest groups were checked'}")
+    print(f"[PASS] all {len(results)} manifest-listed M2 models passed structural and compute preflight.")
 
 
 if __name__ == "__main__":

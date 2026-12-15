@@ -1,0 +1,73 @@
+# Standalone M2-S4/S5 queue; existing experiments.yaml (S1/S2/S3) remains unchanged.
+dataset:
+  id: insulator-4cls-no-glassdirty
+  yaml: configs/datasets/insulator-4cls-no-glassdirty.yaml
+  root: datasets/insulator-4cls-no-glassdirty
+  nc: 4
+  names: [insulator, broken_disc, Glass_Loss, pollution-flashover]
+  defect_classes: [broken_disc, Glass_Loss, pollution-flashover]
+  non_defect_classes: [insulator]
+  splits:
+    train: {images: 1397, instances: 4461}
+    valid: {images: 172, instances: 523}
+    test: {images: 174, instances: 557}
+  policy: Keep existing images, annotations and split; do not modify the dataset.
+training:
+  formal: true
+  epochs: 220
+  imgsz: 640
+  batch: 4
+  workers: 1
+  location: local
+  device: "0"
+  optimizer: AdamW
+  lr0: 0.0001
+  weight_decay: 0.0001
+  lrf: 1.0
+  momentum: 0.9
+  warmup_iterations: 2000
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.1
+  cos_lr: false
+  seed: 0
+  patience: 0
+  amp: false
+  deterministic: true
+  fraction: 1.0
+  close_mosaic: 0
+  save_period: 20
+  initialization: YAML random initialization; no pretrained .pt weights.
+  online_augmentation: Inherit ultralytics/cfg/default.yaml unchanged.
+  formal_runs_per_group: 1
+  staged_150_to_220: false
+evaluation:
+  selection_split: val
+  final_split: test
+  imgsz: 640
+  batch: same_as_training
+  workers: same_as_training
+  metrics:
+    - overall P/R/F1, mAP50, mAP75, mAP50-95
+    - per-class insulator/broken_disc/Glass_Loss/pollution-flashover P/R/F1/AP50/AP75/AP50-95
+    - defect macro (broken_disc + Glass_Loss + pollution-flashover)
+    - Params, GFLOPs, FPS, model size, peak memory
+experiments:
+  - id: M2-S4
+    backbone: {P2: C2f_LSBlock, P3: C2f, P4: C2f_LGLB_x1, P5: C2f_LGLB_x3}
+    encoder: LRSA
+    neck: RFPN
+    decoder: RTDETRDecoder
+    model: configs/experiments/method2-insulator-4cls-no-glassdirty/models/M2-S4-p2-lsblock-lrsa.yaml
+  - id: M2-S5
+    backbone: {P2: C2f_LSBlock, P3: C2f, P4: C2f_LGLB_x1, P5: C2f_LGLB_x3}
+    fusion: P2P3DetailFusion
+    encoder: LRSA
+    neck: RFPN
+    decoder: RTDETRDecoder
+    model: configs/experiments/method2-insulator-4cls-no-glassdirty/models/M2-S5-p2p3-fusion-lrsa.yaml
+queue:
+  script: scripts/run_method2_local_series.py
+  order: [M2-S4, M2-S5]
+  stop_on_failure: true
+  one_formal_training_per_group: true
+  evaluate_val_and_test_after_each_training: true

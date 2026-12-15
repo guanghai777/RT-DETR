@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Run the three M2 formal experiments locally, evaluating val/test after each.
+"""Run manifest-listed M2 formal experiments locally, evaluating val/test after each.
 
 Each model is trained once for 220 epochs with the frozen Method-2 hyperparameters.
 After every training the script verifies the 23 scheduled checkpoints, archives
@@ -27,7 +27,10 @@ from experiment_names import make_evaluation_name, make_run_name
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = ROOT / "configs/experiments/method2-insulator-4cls-no-glassdirty/experiments.yaml"
-EXPERIMENT_ORDER = ["M2-S1", "M2-S2", "M2-S3"]
+ALLOWED_EXPERIMENT_ORDERS = (
+    ("M2-S1", "M2-S2", "M2-S3"),
+    ("M2-S4", "M2-S5"),
+)
 MILESTONE_EPOCHS = list(range(20, 141, 20)) + list(range(145, 221, 5))
 CURRENT_CHILD = None
 
@@ -108,8 +111,8 @@ def load_manifest(config_path):
     if nc <= 0 or len(names) != nc:
         raise RuntimeError(f"Manifest nc/names invalid: nc={nc}, names={names}")
     ids = [item["id"] for item in experiments]
-    if ids != EXPERIMENT_ORDER:
-        raise RuntimeError(f"Manifest must list {EXPERIMENT_ORDER} in order, got {ids}")
+    if tuple(ids) not in ALLOWED_EXPERIMENT_ORDERS:
+        raise RuntimeError(f"Manifest experiment order must be one of {ALLOWED_EXPERIMENT_ORDERS}, got {ids}")
     expected_training = {
         "formal": True,
         "epochs": 220,
@@ -191,6 +194,7 @@ def load_manifest(config_path):
         "training": training,
         "evaluation": cfg.get("evaluation", {}),
         "models": models,
+        "experiment_order": ids,
     }
 
 
@@ -222,8 +226,8 @@ def validate_preflight(data, manifest, batch, device):
             f"vs {manifest['dataset_id']}/nc={manifest['nc']}"
         )
     rows = data.get("results", [])
-    if [row.get("id") for row in rows] != EXPERIMENT_ORDER or any(row.get("status") != "ok" for row in rows):
-        raise RuntimeError("Preflight JSON does not show all three M2 models passing full forward/backward.")
+    if [row.get("id") for row in rows] != manifest["experiment_order"] or any(row.get("status") != "ok" for row in rows):
+        raise RuntimeError("Preflight JSON does not show all manifest-listed M2 models passing full forward/backward.")
 
 
 def run_command(command, log_path, env):
@@ -425,7 +429,7 @@ def main():
     ]
 
     if args.dry_run:
-        for exp_id in EXPERIMENT_ORDER:
+        for exp_id in manifest["experiment_order"]:
             command = [
                 sys.executable, "-u", "train.py",
                 *common_train_args,
@@ -435,12 +439,12 @@ def main():
             ]
             print("$ " + shlex.join(command), flush=True)
             subprocess.run(command, cwd=ROOT, check=True)
-        print("[PASS] all three train.py formal dry-runs passed; no training was started.")
+        print(f"[PASS] all {len(manifest['experiment_order'])} train.py formal dry-runs passed; no training was started.")
         return
 
     run_names = {
         exp_id: make_run_name(exp_id, manifest["dataset_id"], batch, "local")
-        for exp_id in EXPERIMENT_ORDER
+        for exp_id in manifest["experiment_order"]
     }
     if args.log_root:
         log_root = resolve_root_path(args.log_root)
@@ -451,7 +455,7 @@ def main():
         log_root = ROOT / "runs/logs" / f"{queue_prefix}-{timestamp()}"
 
     planned_paths = []
-    for exp_id in EXPERIMENT_ORDER:
+    for exp_id in manifest["experiment_order"]:
         run_name = run_names[exp_id]
         planned_paths.extend([
             ROOT / "runs/train" / run_name,
@@ -527,7 +531,7 @@ def main():
         "experiments": [
             {"id": exp_id, "state": "pending", "run_name": run_names[exp_id],
              "run_dir": relative_to_root(ROOT / "runs/train" / run_names[exp_id]), "stages": []}
-            for exp_id in EXPERIMENT_ORDER
+            for exp_id in manifest["experiment_order"]
         ],
     }
 

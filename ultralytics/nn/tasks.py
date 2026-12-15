@@ -1020,6 +1020,10 @@ def parse_model(d, ch, verbose=True, warehouse_manager=None):  # model_dict, inp
         elif m in {DynamicAlignFusion, ConvEdgeFusion}:
             c2 = make_divisible(min(args[0], max_channels) * width, 8)
             args = [[ch[x] for x in f], c2]
+        elif m is P2P3DetailFusion:
+            c1 = [ch[x] for x in f]
+            c2 = make_divisible(min(args[0], max_channels) * width, 8)
+            args = [c1, c2, *args[1:]]
         elif m in {MutilScaleEdgeInfoGenetator}:
             c1 = ch[f]
             c2 = [make_divisible(min(i, max_channels) * width, 8) for i in args[0]]
