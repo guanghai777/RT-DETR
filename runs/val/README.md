@@ -5,10 +5,12 @@
 | 数据集 | 评价目录 | 文件数 |
 | --- | ---: | ---: |
 | `EPRI_v11_mirror4_no_good`，broken / flash / string 三类 | 20 | 152 |
-| `insulator-4cls-no-glassdirty`，去Glass_Dirty的绝缘子四类 | 32 | 256 |
-| 合计 | 52 | 408 |
+| `insulator-4cls-no-glassdirty`，去Glass_Dirty的绝缘子四类 | 36 | 284 |
+| 合计 | 56 | 436 |
 
-其中val、test各204个文件；文件类型为312张曲线/混淆矩阵PNG、52份原生`paper_data.txt`和44份已有`metrics.json`。完整路径、数据集、split、权重类型、字节数及SHA256见[manifest.csv](manifest.csv)。本次不重新训练、评价或补造缺失的JSON，指标保留原生精度。
+其中val、test各218个文件；文件类型为336张曲线/混淆矩阵PNG、56份原生`paper_data.txt`和44份已有`metrics.json`。完整路径、数据集、split、权重类型、字节数及SHA256见[manifest.csv](manifest.csv)。本次不重新训练、评价或补造缺失的JSON，指标保留原生精度。
+
+2026-12-15 增补 `M2-S1/S2-insulator-4cls-no-glassdirty-b4-local-best-{val,test}` 4 个目录、28 个文件（每目录 6 张曲线/混淆矩阵 PNG + 1 份 `paper_data.txt`，继续排除 `val_batch*` 图）。
 
 按用户要求排除：
 
