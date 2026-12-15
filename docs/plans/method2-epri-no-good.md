@@ -216,7 +216,7 @@ python -u scripts/run_method2_series.py --batch 8 --skip-preflight --preflight-j
 
 ## 7. 结果归档
 
-自2026-12-13起，后续实验使用上述140轮前每20轮、之后每5轮的保存规则。已完成的原M2三组各自只实际保存11份阶段权重，历史归档保持原样；不能补造或按新规则追溯要求它们存在25份文件。最新同配置对照见[服务器基线与方法二](../reports/method2-epri-no-good-server-baseline.md)，三组原始结果详见[完成时分析](../reports/method2-epri-no-good-analysis.md)。
+自2026-12-13起，后续实验使用上述140轮前每20轮、之后每5轮的保存规则。已完成的原M2三组各自只实际保存11份阶段权重，历史归档保持原样；不能补造或按新规则追溯要求它们存在25份文件。方法二三组及最新同配置基线对照统一见[方法二报告](../reports/method2-epri-no-good-analysis.md)，本机方法一及基线详细记录见[方法一报告](../reports/method1-epri-no-good-analysis.md)。
 
 训练产物不提交 Git：
 

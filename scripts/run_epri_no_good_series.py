@@ -24,8 +24,6 @@ CONFIG = ROOT / 'configs/experiments/method1-epri-no-good'
 DATA = ROOT / 'configs/datasets/EPRI_v11_mirror4_no_good.yaml'
 QUEUE = ROOT / 'runs/logs/epri-no-good-method1-local-20261210'
 ARCHIVE = ROOT / 'weights/EPRI_v11_mirror4_no_good'
-REPORT = ROOT / 'docs/reports/method1-epri-no-good-local.md'
-FIGURES = ROOT / 'docs/assets/epri-no-good-method1-local'
 EXPERIMENTS = [
     ('M1-000', 'M1-000-rtdetr-r18.yaml'),
     ('M1-111', 'M1-111-full.yaml'),
@@ -147,58 +145,9 @@ def evaluate(exp, split):
 
 
 def update_report(state):
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    lines = ['# EPRI_v11_mirror4_no_good 方法1本机实验', '',
-             f'更新时间：{now()}；队列状态：`{state["status"]}`。', '',
-             '数据：broken / flash / string；train 1200、val(valid) 100、test 88 张。', '',
-             '五组均在本机 RTX 2060 6GB 从零训练；batch=4、workers=1、220 epochs、imgsz=640、'
-             'AdamW、lr0=1e-4、weight_decay=1e-4、seed=0、AMP off、patience=0；其余参数遵循 train.py --formal。', '',
-             '顺序：M1-000 → M1-111 → M1-100 → M1-010 → M1-001。'
-             'val 用于选择 best.pt；最终 test 使用同组 best.pt、相同数据配置和输入尺寸。'
-             '表中数值为独立重评 best.pt 的结果，val 与 test 分开。', '',
-             '显示名均有 -local 后缀；算法增益只相对本机同配置 M1-000-local 基线计算。'
-             '本数据集尚无已纳入的服务器实验。', '',
-             '| 实验 | 状态 | 运行位置 | batch |', '|---|---|---|---|']
-    for job in state['jobs']:
-        lines.append(f'| {job["id"]}-local | {job["status"]} | 本机 | 4 |')
-    for split in ['val', 'test']:
-        records = [json.loads((run_dir(exp) / f'best-{split}.json').read_text())
-                   for exp, _ in EXPERIMENTS if (run_dir(exp) / f'best-{split}.json').exists()]
-        baseline = next((r for r in records if r['experiment'] == 'M1-000-local'), None)
-        rows = []
-        lines += ['', f'## {split}（' + ('选权重依据' if split == 'val' else '最终评价') + '）', '']
-        if not records:
-            lines.append('等待训练正常结束后评价；无可报告结果。')
-            continue
-        lines += ['| 实验 | P | R | F1 | mAP50 | mAP75 | mAP50-95 | ΔmAP50-95 (pp) |',
-                  '|---|---|---|---|---|---|---|---|']
-        for r in records:
-            gain = 100 * (r['overall']['mAP50-95'] - baseline['overall']['mAP50-95']) if baseline else None
-            row = {k: r[k] for k in ['experiment', 'location', 'training_batch', 'checkpoint', 'split']}
-            row.update(r['overall'], defect_mAP50=r['defect_macro']['mAP50'],
-                       defect_mAP50_95=r['defect_macro']['mAP50-95'], gain_mAP50_95_pp=gain)
-            rows.append(row)
-            cells = ' | '.join(f'{r["overall"][k]:.4f}' for k in METRICS)
-            lines.append(f'| {r["experiment"]} | {cells} | {gain:+.2f} |')
-        write_csv(FIGURES / f'overall-{split}.csv', rows)
-        import matplotlib
-        matplotlib.use('Agg')
-        import matplotlib.pyplot as plt
-        fig, ax = plt.subplots(figsize=(9, 4))
-        ax.bar([r['experiment'] for r in records], [r['overall']['mAP50-95'] for r in records])
-        ax.set(ylabel='mAP50-95', ylim=(0, 1), title=f'EPRI no-good / best.pt / {split} / local batch=4')
-        fig.tight_layout()
-        fig.savefig(FIGURES / f'comparison-{split}.png', dpi=160)
-        plt.close(fig)
-        lines += ['', f'![{split} comparison](../assets/epri-no-good-method1-local/comparison-{split}.png)']
-    lines += ['', '## 复现与归档', '',
-              '- 队列命令、各阶段命令、日志、状态与数据检查：`runs/logs/epri-no-good-method1-local-20261210/`。',
-              '- 每组 CSV、args.yaml、原生曲线、独立 val/test JSON/CSV：`runs/train/<实验名>/`。',
-              '- test/val 混淆矩阵、PR/F1 曲线、paper_data.txt：`runs/val/<实验名>-best-<split>/`。',
-              '- 按本次明确要求，不进行每20轮检查点或指标归档；保留完整原生 results.csv。',
-              '- 训练正常结束后 best.pt、last.pt 复制到 `weights/EPRI_v11_mirror4_no_good/<实验名>/`，'
-              'SHA256 核验记录在各组 `archive.json`。', '']
-    REPORT.write_text('\n'.join(lines))
+    # 与独立表格更新工具共用入口，避免覆盖报告中的服务器基线和人工分析。
+    from epri_result_tables import sync_main
+    sync_main(state, refresh_plots=True)
 
 
 def queue(dry_run=False, continue_queue=False):
@@ -250,7 +199,8 @@ def queue(dry_run=False, continue_queue=False):
                 support[int(values[0])] += 1
         inventory[split] = {'images': len(images), 'support': support}
     write_json(QUEUE / 'dataset-inventory.json', inventory)
-    sources = [Path(__file__).resolve(), ROOT / 'train.py', ROOT / 'val.py', DATA]
+    sources = [Path(__file__).resolve(), ROOT / 'scripts/epri_result_tables.py',
+               ROOT / 'train.py', ROOT / 'val.py', DATA]
     sources += [CONFIG / 'models' / filename for _, filename in EXPERIMENTS]
     state = {'status': 'running', 'pid': os.getpid(), 'started_at': now(), 'jobs': jobs,
              'data': str(DATA), 'epochs': 220, 'imgsz': 640, 'batch': 4, 'workers': 1,

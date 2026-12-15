@@ -1,6 +1,6 @@
 # EPRI_v11_mirror4_no_good 方法1阶段分析
 
-> 历史归档（2026-12-12 整理）：阶段快照，保留当时三组完成时的分析；后续五组结果见 [本机结果总表](../reports/method1-epri-no-good-local.md)。本文件不再更新。
+> 历史归档（2026-12-12 整理）：阶段快照，保留当时三组完成时的分析；后续五组结果见 [本机结果总表](../reports/method1-epri-no-good-analysis.md)。本文件不再更新。
 
 
 快照时间：2026-12-11T19:34:36+08:00（北京时间，已合并111 last的val/test结果）。
@@ -120,7 +120,7 @@ val 上 100 和 111 的 best mAP50-95 分别比基线低 **2.76 pp**、**3.26 pp
 
 ## 文件与复现
 
-- [自动更新的队列结果总表](../reports/method1-epri-no-good-local.md)。本文件是独立的阶段分析快照，避免被训练队列自动重写。
+- [自动更新的队列结果总表](../reports/method1-epri-no-good-analysis.md)。本文件是独立的阶段分析快照，避免被训练队列自动重写。
 - 完整精度汇总与分类CSV按split分开：`runs/train/EPRI_v11_mirror4_no_good-analysis-local/overall-val.csv`、`overall-test.csv`、`per-class-val.csv`、`per-class-test.csv`。
 - 同目录还包括 `summary.json`、`common-args.yaml`、`convergence.csv`、`efficiency.csv`、`archive-verification.csv`；每组原始CSV、参数、JSON与曲线仍在各自训练目录。
 - 分析日志：`runs/logs/epri-no-good-method1-local-20261210/stage-analysis-20261211.log`。评价命令保存在各组 best-val.json / best-test.json，并在汇总summary.json中保留。

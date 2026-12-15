@@ -8,9 +8,8 @@
 | --- | --- |
 | 部署环境 | [部署指南](docs/guides/deployment.md) |
 | 查看当前 M2 方案与预检步骤 | [方法二方案](docs/plans/method2-epri-no-good.md) |
-| 查 EPRI 去 good 同配置服务器基线与方法二结果 | [基线与方法二对照](docs/reports/method2-epri-no-good-server-baseline.md) |
-| 查方法二逐类、收敛与本机合并分析 | [三组完成时分析](docs/reports/method2-epri-no-good-analysis.md) |
-| 查 EPRI 去 good 方法一结果 | [本机五组结果](docs/reports/method1-epri-no-good-local.md) |
+| 查 EPRI 去 good 方法一结果 | [方法一：本机五组与服务器基线](docs/reports/method1-epri-no-good-analysis.md) |
+| 查 EPRI 去 good 方法二结果 | [方法二：三组、服务器基线与详细分析](docs/reports/method2-epri-no-good-analysis.md) |
 | 查绝缘子四类服务器与本机结果 | [合并分析](docs/reports/method1-insulator-combined.md) |
 | 查 EPRI 四类与电力九类方法一结果 | [结果报告](docs/reports/method1-epri4-power9.md) |
 | 理解指标与训练日志 | [指标与参数说明](docs/reference/metrics-and-training.md) |
@@ -46,6 +45,7 @@ rtdetr-improve/
 │   └── nn/                                   # Backbone、Encoder 等网络模块
 ├── scripts/                                   # 队列、评价、数据处理、审计与维护脚本
 │   ├── run_epri_no_good_series.py             # 方法一 EPRI 三类本机队列
+│   ├── epri_result_tables.py                  # 方法一总体、缺陷宏平均与逐类val/test表
 │   ├── run_method2_series.py                  # 方法二三组服务器队列
 │   ├── check_method2_models.py                # 方法二模型与运行环境预检
 │   ├── experiment_names.py                    # 统一生成运行名与评价名
@@ -57,8 +57,8 @@ rtdetr-improve/
 │   ├── guides/                               # 部署与操作说明
 │   ├── plans/                                # 现行实验方案
 │   ├── reports/                              # 按数据集和实验范围组织的结果报告
-│   │   ├── method2-epri-no-good-analysis.md    # 方法二三组收敛、逐类与本机分析快照
-│   │   └── method2-epri-no-good-server-baseline.md  # 补齐服务器基线的最新同配置对照
+│   │   ├── method1-epri-no-good-analysis.md    # 方法一本机五组、服务器基线与缺陷逐类分析
+│   │   └── method2-epri-no-good-analysis.md    # 方法二三组及同配置基线对比
 │   ├── reference/                            # 工程规范、指标说明与整理记录
 │   ├── dataset-audit/                        # 数据质量报告、轻量统计与复核证据
 │   ├── assets/                               # 按报告主题归类的插图与导出表
