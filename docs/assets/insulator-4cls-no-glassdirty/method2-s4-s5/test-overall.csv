@@ -1,0 +1,5 @@
+Experiment,Location,Batch,Scope,Precision,Recall,F1,mAP50,mAP75,mAP50-95
+M2-S4-local,local,4,overall,0.9231,0.8148,0.8635,0.8716,0.5608,0.5711
+M2-S4-local,local,4,defect_macro,0.9028,0.7563,0.8223,0.8308,0.4168,0.4564
+M2-S5-local,local,4,overall,0.8927,0.8486,0.8689,0.8717,0.5425,0.5616
+M2-S5-local,local,4,defect_macro,0.8619,0.8017,0.8294,0.8308,0.3928,0.4482

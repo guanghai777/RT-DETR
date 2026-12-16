@@ -1,0 +1,261 @@
+{
+  "queue": "/home/pan/project/rtdetr-improve/runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/status.json",
+  "records": [
+    {
+      "id": "M2-S4",
+      "split": "val",
+      "metrics": {
+        "insulator": {
+          "Precision": 0.981,
+          "Recall": 0.9939,
+          "F1": 0.9874,
+          "mAP50": 0.9947,
+          "mAP75": 0.9912,
+          "mAP50-95": 0.9165
+        },
+        "broken_disc": {
+          "Precision": 0.8877,
+          "Recall": 0.8737,
+          "F1": 0.8806,
+          "mAP50": 0.8849,
+          "mAP75": 0.452,
+          "mAP50-95": 0.4514
+        },
+        "Glass_Loss": {
+          "Precision": 0.7886,
+          "Recall": 0.7461,
+          "F1": 0.7668,
+          "mAP50": 0.844,
+          "mAP75": 0.6618,
+          "mAP50-95": 0.5785
+        },
+        "pollution-flashover": {
+          "Precision": 0.8272,
+          "Recall": 0.7078,
+          "F1": 0.7629,
+          "mAP50": 0.7755,
+          "mAP75": 0.1785,
+          "mAP50-95": 0.3054
+        },
+        "all(平均数据)": {
+          "Precision": 0.8711,
+          "Recall": 0.8304,
+          "F1": 0.8494,
+          "mAP50": 0.8748,
+          "mAP75": 0.5709,
+          "mAP50-95": 0.563
+        },
+        "defect(宏平均)": {
+          "Precision": 0.8345,
+          "Recall": 0.7759,
+          "F1": 0.8034,
+          "mAP50": 0.8348,
+          "mAP75": 0.4308,
+          "mAP50-95": 0.4451
+        }
+      },
+      "info": {
+        "GFLOPs": 48.6,
+        "Params": 14701240,
+        "FPS": 48.14,
+        "FPS_full": 46.43
+      },
+      "directory": "/home/pan/project/rtdetr-improve/runs/val/M2-S4-insulator-4cls-no-glassdirty-b4-local-best-val",
+      "train_hours": 9.078333333333333,
+      "archive": "/home/pan/project/rtdetr-improve/weights/insulator-4cls-no-glassdirty/M2-S4-insulator-4cls-no-glassdirty-b4-local/archive.json",
+      "train_log": "/home/pan/project/rtdetr-improve/runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/M2-S4-train.log"
+    },
+    {
+      "id": "M2-S4",
+      "split": "test",
+      "metrics": {
+        "insulator": {
+          "Precision": 0.984,
+          "Recall": 0.9902,
+          "F1": 0.9871,
+          "mAP50": 0.994,
+          "mAP75": 0.9927,
+          "mAP50-95": 0.9152
+        },
+        "broken_disc": {
+          "Precision": 0.9053,
+          "Recall": 0.8088,
+          "F1": 0.8543,
+          "mAP50": 0.8857,
+          "mAP75": 0.3854,
+          "mAP50-95": 0.44
+        },
+        "Glass_Loss": {
+          "Precision": 0.8837,
+          "Recall": 0.75,
+          "F1": 0.8114,
+          "mAP50": 0.795,
+          "mAP75": 0.678,
+          "mAP50-95": 0.5951
+        },
+        "pollution-flashover": {
+          "Precision": 0.9194,
+          "Recall": 0.7101,
+          "F1": 0.8013,
+          "mAP50": 0.8118,
+          "mAP75": 0.187,
+          "mAP50-95": 0.334
+        },
+        "all(平均数据)": {
+          "Precision": 0.9231,
+          "Recall": 0.8148,
+          "F1": 0.8635,
+          "mAP50": 0.8716,
+          "mAP75": 0.5608,
+          "mAP50-95": 0.5711
+        },
+        "defect(宏平均)": {
+          "Precision": 0.9028,
+          "Recall": 0.7563,
+          "F1": 0.8223,
+          "mAP50": 0.8308,
+          "mAP75": 0.4168,
+          "mAP50-95": 0.4564
+        }
+      },
+      "info": {
+        "GFLOPs": 48.6,
+        "Params": 14701240,
+        "FPS": 48.07,
+        "FPS_full": 46.42
+      },
+      "directory": "/home/pan/project/rtdetr-improve/runs/val/M2-S4-insulator-4cls-no-glassdirty-b4-local-best-test",
+      "train_hours": 9.078333333333333,
+      "archive": "/home/pan/project/rtdetr-improve/weights/insulator-4cls-no-glassdirty/M2-S4-insulator-4cls-no-glassdirty-b4-local/archive.json",
+      "train_log": "/home/pan/project/rtdetr-improve/runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/M2-S4-train.log"
+    },
+    {
+      "id": "M2-S5",
+      "split": "val",
+      "metrics": {
+        "insulator": {
+          "Precision": 0.9832,
+          "Recall": 0.9939,
+          "F1": 0.9885,
+          "mAP50": 0.9946,
+          "mAP75": 0.9941,
+          "mAP50-95": 0.9108
+        },
+        "broken_disc": {
+          "Precision": 0.865,
+          "Recall": 0.8771,
+          "F1": 0.871,
+          "mAP50": 0.8707,
+          "mAP75": 0.4277,
+          "mAP50-95": 0.4446
+        },
+        "Glass_Loss": {
+          "Precision": 0.9171,
+          "Recall": 0.7429,
+          "F1": 0.8208,
+          "mAP50": 0.783,
+          "mAP75": 0.6353,
+          "mAP50-95": 0.53
+        },
+        "pollution-flashover": {
+          "Precision": 0.8113,
+          "Recall": 0.7043,
+          "F1": 0.7541,
+          "mAP50": 0.7649,
+          "mAP75": 0.1963,
+          "mAP50-95": 0.3003
+        },
+        "all(平均数据)": {
+          "Precision": 0.8942,
+          "Recall": 0.8295,
+          "F1": 0.8586,
+          "mAP50": 0.8533,
+          "mAP75": 0.5634,
+          "mAP50-95": 0.5464
+        },
+        "defect(宏平均)": {
+          "Precision": 0.8645,
+          "Recall": 0.7748,
+          "F1": 0.8153,
+          "mAP50": 0.8062,
+          "mAP75": 0.4198,
+          "mAP50-95": 0.425
+        }
+      },
+      "info": {
+        "GFLOPs": 49.9,
+        "Params": 14803899,
+        "FPS": 46.1,
+        "FPS_full": 44.37
+      },
+      "directory": "/home/pan/project/rtdetr-improve/runs/val/M2-S5-insulator-4cls-no-glassdirty-b4-local-best-val",
+      "train_hours": 9.563333333333333,
+      "archive": "/home/pan/project/rtdetr-improve/weights/insulator-4cls-no-glassdirty/M2-S5-insulator-4cls-no-glassdirty-b4-local/archive.json",
+      "train_log": "/home/pan/project/rtdetr-improve/runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/M2-S5-train.log"
+    },
+    {
+      "id": "M2-S5",
+      "split": "test",
+      "metrics": {
+        "insulator": {
+          "Precision": 0.9852,
+          "Recall": 0.9892,
+          "F1": 0.9872,
+          "mAP50": 0.9945,
+          "mAP75": 0.9916,
+          "mAP50-95": 0.9018
+        },
+        "broken_disc": {
+          "Precision": 0.8908,
+          "Recall": 0.8692,
+          "F1": 0.8799,
+          "mAP50": 0.8639,
+          "mAP75": 0.3908,
+          "mAP50-95": 0.436
+        },
+        "Glass_Loss": {
+          "Precision": 0.8105,
+          "Recall": 0.8026,
+          "F1": 0.8065,
+          "mAP50": 0.8302,
+          "mAP75": 0.6176,
+          "mAP50-95": 0.5795
+        },
+        "pollution-flashover": {
+          "Precision": 0.8842,
+          "Recall": 0.7333,
+          "F1": 0.8017,
+          "mAP50": 0.7984,
+          "mAP75": 0.17,
+          "mAP50-95": 0.3291
+        },
+        "all(平均数据)": {
+          "Precision": 0.8927,
+          "Recall": 0.8486,
+          "F1": 0.8689,
+          "mAP50": 0.8717,
+          "mAP75": 0.5425,
+          "mAP50-95": 0.5616
+        },
+        "defect(宏平均)": {
+          "Precision": 0.8619,
+          "Recall": 0.8017,
+          "F1": 0.8294,
+          "mAP50": 0.8308,
+          "mAP75": 0.3928,
+          "mAP50-95": 0.4482
+        }
+      },
+      "info": {
+        "GFLOPs": 49.9,
+        "Params": 14803899,
+        "FPS": 45.88,
+        "FPS_full": 43.96
+      },
+      "directory": "/home/pan/project/rtdetr-improve/runs/val/M2-S5-insulator-4cls-no-glassdirty-b4-local-best-test",
+      "train_hours": 9.563333333333333,
+      "archive": "/home/pan/project/rtdetr-improve/weights/insulator-4cls-no-glassdirty/M2-S5-insulator-4cls-no-glassdirty-b4-local/archive.json",
+      "train_log": "/home/pan/project/rtdetr-improve/runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/M2-S5-train.log"
+    }
+  ]
+}

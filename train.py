@@ -160,8 +160,21 @@ def check_formal_args(parser, args):
                      '请先在目标服务器做显存/内存测试，再把统一值写入 configs/experiments/server.env')
     if args.batch <= 0 or args.workers < 0:
         parser.error('--batch 必须 >0，--workers 必须 >=0')
+    expected_args = FORMAL_ARGS.copy()
+    # Only the separately authorized S4/S5 manifest controls its epoch budget.
+    # Existing formal experiments retain FORMAL_ARGS unchanged.
+    manifest_path = ROOT / 'configs/experiments/method2-insulator-4cls-no-glassdirty/experiments-s4-s5.yaml'
+    if manifest_path.is_file():
+        manifest = read_yaml(manifest_path)
+        models = {(ROOT / item['model']).resolve() for item in manifest['experiments']}
+        if (Path(args.model).resolve() in models and
+                Path(args.data).resolve() == (ROOT / manifest['dataset']['yaml']).resolve()):
+            epochs = manifest['training']['epochs']
+            if type(epochs) is not int or epochs <= 0:
+                parser.error('S4/S5 manifest training.epochs must be a positive integer')
+            expected_args['epochs'] = epochs
     diffs = []
-    for key, expected in FORMAL_ARGS.items():
+    for key, expected in expected_args.items():
         actual = getattr(args, key)
         if actual != expected:
             diffs.append(f'{key}={actual!r}（应为 {expected!r}）')

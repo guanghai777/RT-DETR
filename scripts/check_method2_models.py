@@ -9,11 +9,13 @@ given by --config; the default is the EPRI three-class Method-2 manifest.
 """
 import argparse
 import gc
+import hashlib
 import importlib.metadata
 import json
 import platform
 import subprocess
 import sys
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -205,6 +207,29 @@ def assert_structure(exp_id, model, nc):
     if observed["decoder"] != "RTDETRDecoder" or observed["decoder_nc"] != nc or observed["decoder_from"] != decoder_from:
         raise RuntimeError(f"{exp_id} decoder mismatch: {observed}")
 
+    # Compare every RFPN layer and connection with the Method-1 full model.
+    reference_path = ROOT / "configs/experiments/method1-epri-no-good/models/M1-111-full.yaml"
+    reference = yaml.safe_load(reference_path.read_text())
+    actual_layers = model.yaml["backbone"] + model.yaml["head"]
+    reference_layers = reference["backbone"] + reference["head"]
+    shift = int(is_s5)
+    for base_idx in range(11, 28):
+        expected_layer = list(reference_layers[base_idx])
+        source = expected_layer[0]
+        source = source if isinstance(source, list) else [source]
+        mapped = [i + shift if i >= 9 else i for i in source]
+        if is_s5 and base_idx == 18:
+            mapped = [9]  # S5 sends fused P3 to the same RFPN input projection.
+        expected_layer[0] = mapped if isinstance(expected_layer[0], list) else mapped[0]
+        if actual_layers[base_idx + shift] != expected_layer:
+            raise RuntimeError(f"{exp_id}: RFPN/decoder layer {base_idx + shift} differs from Method-1 RFPN")
+    if modules[9 + shift].f != (8 if is_s5 else -1) or modules[encoder_idx].f != -1:
+        raise RuntimeError(f"{exp_id}: P5 no longer feeds LRSA through input projection")
+    if is_s5 and modules[9].f != [2, 4]:
+        raise RuntimeError("M2-S5 must fuse P2(layer 2) and P3(layer 4)")
+    observed["rfpn_matches_method1"] = True
+    observed["p5_feeds_lrsa"] = True
+
     encoder = modules[encoder_idx]
     if type(encoder.attn).__name__ != expected["attention"]:
         raise RuntimeError(f"{exp_id} attention mismatch: {type(encoder.attn).__name__}")
@@ -268,7 +293,31 @@ def check_one(exp_id, model_path, batch_size, device, nc, no_backward=False):
             "gt_groups": [(batch["batch_idx"] == i).sum().item() for i in range(batch_size)],
         }
         model.zero_grad(set_to_none=True)
-        predictions = model.predict(batch["img"], batch=targets)
+        feature_shapes = {}
+
+        def capture_decoder(_module, inputs):
+            feature_shapes["decoder"] = [list(x.shape) for x in inputs[0]]
+
+        def capture_fusion(_module, inputs, output):
+            feature_shapes["fusion_inputs"] = [list(x.shape) for x in inputs[0]]
+            feature_shapes["fusion_output"] = list(output.shape)
+
+        hooks = [model.model[-1].register_forward_pre_hook(capture_decoder)]
+        if exp_id == "M2-S5":
+            hooks.append(model.model[9].register_forward_hook(capture_fusion))
+        try:
+            predictions = model.predict(batch["img"], batch=targets)
+        finally:
+            for hook in hooks:
+                hook.remove()
+        expected_decoder = [[batch_size, 256, size, size] for size in (80, 40, 20)]
+        if feature_shapes.get("decoder") != expected_decoder:
+            raise RuntimeError(f"Decoder must receive only P3/P4/P5: {feature_shapes}")
+        if exp_id == "M2-S5":
+            if (feature_shapes.get("fusion_inputs") != [[batch_size, 128, 160, 160], [batch_size, 256, 80, 80]]
+                    or feature_shapes.get("fusion_output") != [batch_size, 256, 80, 80]):
+                raise RuntimeError(f"S5 P2/P3 fusion feature shapes mismatch: {feature_shapes}")
+        row["feature_shapes"] = feature_shapes
         loss, _ = model.loss(batch, predictions)
         if not torch.isfinite(loss).all():
             raise RuntimeError("non-finite loss")
@@ -290,6 +339,7 @@ def check_one(exp_id, model_path, batch_size, device, nc, no_backward=False):
     except Exception as exc:
         row["status"] = "error"
         row["error"] = f"{type(exc).__name__}: {exc}"
+        traceback.print_exc()
         return row
     finally:
         if model is not None:
@@ -341,7 +391,17 @@ def main():
         if row["status"] not in ({"loaded"} if args.no_backward else {"ok"}):
             break
 
+    source_paths = [
+        Path(__file__).resolve(), ROOT / "scripts/run_method2_local_series.py",
+        ROOT / "train.py", ROOT / "val.py", ROOT / "ultralytics/engine/trainer.py",
+        ROOT / "ultralytics/nn/tasks.py", ROOT / "ultralytics/nn/extra_modules/block.py",
+        ROOT / "ultralytics/nn/extra_modules/transformer.py", manifest["config"],
+        manifest["data_yaml"], *manifest["models"].values(),
+        ROOT / "configs/experiments/method1-epri-no-good/models/M1-111-full.yaml",
+    ]
     payload = {
+        "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+                          for p in source_paths},
         "runtime": runtime_info(),
         "git_commit": git_commit(),
         "config": dataset["config"],

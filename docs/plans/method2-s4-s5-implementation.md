@@ -18,23 +18,4 @@ sum with a depthwise-separable block, then adds it to P3 through a residual scal
 initialized to 0.1. The module is registered in `block.py`, exported through
 the existing wildcard import, and handled explicitly by `parse_model()`.
 
-Run from the repository root:
-
-```bash
-python scripts/check_method2_models.py \
-  --config configs/experiments/method2-insulator-4cls-no-glassdirty/experiments-s4-s5.yaml \
-  --batch 4 --device 0 \
-  --json-out runs/local-check/method2-s4-s5-b4.json
-
-python scripts/run_method2_local_series.py \
-  --config configs/experiments/method2-insulator-4cls-no-glassdirty/experiments-s4-s5.yaml \
-  --batch 4 --workers 1 --device 0
-```
-
-The formal runner performs its own preflight when no passed report is supplied.
-Use `--dry-run` to check the training CLI before starting epochs. For a server,
-override batch/workers/device consistently for both groups (e.g. batch 16).
-
-The runner records runtime, Git commit, source hashes, commands and logs; trains
-each group once; evaluates best.pt on val and test; and archives best/last/
-milestone weights with SHA256. It stops on failure and refuses overwrites.
+The [local experiment plan](method2-insulator-4cls-no-glassdirty.md#4-s4s5-后续正式实验) records the 220-epoch settings, preflight, queue and artifact paths. The [combined report](../reports/insulator-4cls-ng-combined.md#16-方法二-s4s5-本机正式实验) records the completed evaluations.

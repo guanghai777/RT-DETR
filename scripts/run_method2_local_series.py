@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Run manifest-listed M2 formal experiments locally, evaluating val/test after each.
 
-Each model is trained once for 220 epochs with the frozen Method-2 hyperparameters.
-After every training the script verifies the 23 scheduled checkpoints, archives
+Each model is trained once for the epochs specified in its experiment manifest.
+After every training the script verifies the scheduled checkpoints, archives
 best/last/epoch checkpoints with SHA256, and evaluates best.pt on val and test.
 Any failure stops the queue and preserves the partial artifacts.
 """
@@ -31,7 +31,13 @@ ALLOWED_EXPERIMENT_ORDERS = (
     ("M2-S1", "M2-S2", "M2-S3"),
     ("M2-S4", "M2-S5"),
 )
-MILESTONE_EPOCHS = list(range(20, 141, 20)) + list(range(145, 221, 5))
+
+
+def milestone_epochs(epochs):
+    """Match trainer.save_model(), using completed (one-based) epochs."""
+    return list(range(20, min(epochs, 140) + 1, 20)) + list(range(145, epochs + 1, 5))
+
+
 CURRENT_CHILD = None
 
 
@@ -115,7 +121,6 @@ def load_manifest(config_path):
         raise RuntimeError(f"Manifest experiment order must be one of {ALLOWED_EXPERIMENT_ORDERS}, got {ids}")
     expected_training = {
         "formal": True,
-        "epochs": 220,
         "imgsz": 640,
         "optimizer": "AdamW",
         "lr0": 0.0001,
@@ -143,6 +148,11 @@ def load_manifest(config_path):
                 raise RuntimeError(f"Manifest training.{key}={actual!r}, expected {expected!r}")
         elif actual != expected:
             raise RuntimeError(f"Manifest training.{key}={actual!r}, expected {expected!r}")
+    epochs = training.get("epochs")
+    if type(epochs) is not int or epochs <= 0:
+        raise RuntimeError(f"Manifest training.epochs must be a positive integer, got {epochs!r}")
+    if tuple(ids) == ALLOWED_EXPERIMENT_ORDERS[0] and epochs != 220:
+        raise RuntimeError("The existing S1/S2/S3 plan remains frozen at 220 epochs.")
     splits = dataset.get("splits", {})
     expected_images = {}
     for split, manifest_key in (("train", "train"), ("val", "valid"), ("test", "test")):
@@ -205,6 +215,12 @@ def validate_preflight(data, manifest, batch, device):
         ).strip()
         if data["git_commit"] != current_commit:
             raise RuntimeError("Preflight report was generated from a different Git commit; rerun the preflight.")
+    fingerprint = data.get("source_sha256", {})
+    if manifest["experiment_order"] == ["M2-S4", "M2-S5"] and not fingerprint:
+        raise RuntimeError("S4/S5 preflight report must include source SHA256 fingerprints.")
+    for path, digest in fingerprint.items():
+        if sha256_file(resolve_root_path(path)) != digest:
+            raise RuntimeError(f"Source changed after preflight: {path}; rerun preflight.")
     current_runtime = runtime_info()
     preflight_runtime = data.get("runtime", {})
     for key in ("python", "torch", "torch_cuda", "triton", "timm", "gpu", "gpu_memory_gb"):
@@ -285,7 +301,7 @@ def copy_verified(source, target):
     }
 
 
-def write_milestones_csv(results_csv, target):
+def write_milestones_csv(results_csv, target, epochs):
     with Path(results_csv).open(newline="", encoding="utf-8") as stream:
         reader = csv.DictReader(stream)
         fieldnames = [name.strip() for name in reader.fieldnames]
@@ -294,22 +310,24 @@ def write_milestones_csv(results_csv, target):
              for key, value in row.items()}
             for row in reader
         ]
-    if len(rows) != 220:
-        raise RuntimeError(f"Expected 220 rows in {results_csv}, found {len(rows)}")
-    epochs = [int(round(float(row["epoch"]))) for row in rows]
-    if epochs != list(range(1, 221)):
-        raise RuntimeError(f"Unexpected epoch sequence in {results_csv}: {epochs[:5]}...{epochs[-3:]}")
-    by_epoch = {epoch: row for epoch, row in zip(epochs, rows)}
+    if len(rows) != epochs:
+        raise RuntimeError(f"Expected {epochs} rows in {results_csv}, found {len(rows)}")
+    observed_epochs = [float(row["epoch"]) for row in rows]
+    if observed_epochs != list(range(1, epochs + 1)):
+        raise RuntimeError(f"Unexpected epoch sequence in {results_csv}: {observed_epochs[:5]}...{observed_epochs[-3:]}")
+    by_epoch = {int(epoch): row for epoch, row in zip(observed_epochs, rows)}
     output_fields = ["completed_epoch"] + fieldnames
     with Path(target).open("x", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=output_fields)
         writer.writeheader()
-        for epoch in MILESTONE_EPOCHS:
+        for epoch in milestone_epochs(epochs):
             writer.writerow({"completed_epoch": epoch, **by_epoch[epoch]})
 
 
 def archive_run(exp_id, run_name, run_dir, manifest, batch, workers, device,
                 runtime, log_root, preflight_path, evaluation_dirs):
+    epochs = manifest["training"]["epochs"]
+    milestones = milestone_epochs(epochs)
     run_dir = Path(run_dir)
     best = run_dir / "weights/best.pt"
     last = run_dir / "weights/last.pt"
@@ -317,10 +335,26 @@ def archive_run(exp_id, run_name, run_dir, manifest, batch, workers, device,
     for required in (best, last, results_csv):
         if not required.is_file():
             raise FileNotFoundError(f"{exp_id}: missing {required}")
-    milestone_sources = {epoch: run_dir / "weights" / f"epoch{epoch}.pt" for epoch in MILESTONE_EPOCHS}
+    milestone_sources = {epoch: run_dir / "weights" / f"epoch{epoch}.pt" for epoch in milestones}
     missing = [str(path) for path in milestone_sources.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(f"{exp_id}: missing scheduled checkpoints: " + ", ".join(missing))
+    # Load our own checkpoint tensors on CPU in a short-lived process.
+    code = """
+import json, sys, torch
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+checks = json.loads(sys.argv[1])
+for expected, path in checks.items():
+    checkpoint = torch.load(path, map_location="cpu")
+    actual = checkpoint["epoch"] + 1
+    if actual != int(expected):
+        raise RuntimeError(f"Checkpoint {path}: completed epoch {actual} != {expected}")
+    del checkpoint
+"""
+    subprocess.run([sys.executable, "-c", code,
+                    json.dumps({str(e): str(p) for e, p in milestone_sources.items()})],
+                   cwd=ROOT, check=True)
     archive_dir = ROOT / "weights" / manifest["dataset_id"] / run_name
     if archive_dir.exists():
         raise FileExistsError(archive_dir)
@@ -328,11 +362,13 @@ def archive_run(exp_id, run_name, run_dir, manifest, batch, workers, device,
     archived_best = copy_verified(best, archive_dir / "best.pt")
     archived_last = copy_verified(last, archive_dir / "last.pt")
     milestone_weights = {}
-    for epoch in MILESTONE_EPOCHS:
+    for epoch in milestones:
         record = copy_verified(milestone_sources[epoch], archive_dir / f"epoch{epoch}.pt")
+        record["completed_epoch"] = epoch
         milestone_weights[str(epoch)] = record
     milestones_csv = archive_dir / "milestones.csv"
-    write_milestones_csv(results_csv, milestones_csv)
+    write_milestones_csv(results_csv, milestones_csv, epochs)
+    archived_args = copy_verified(run_dir / "args.yaml", archive_dir / "args.yaml")
     archived_results_csv = archive_dir / "results.csv"
     copy_verified(results_csv, archived_results_csv)
     val_record, test_record = evaluation_dirs
@@ -345,6 +381,7 @@ def archive_run(exp_id, run_name, run_dir, manifest, batch, workers, device,
         "data_yaml": relative_to_root(manifest["data_yaml"]),
         "config": relative_to_root(manifest["config_path"]),
         "run_dir": relative_to_root(run_dir),
+        "epochs": epochs,
         "batch": batch,
         "workers": workers,
         "device": str(device),
@@ -357,14 +394,19 @@ def archive_run(exp_id, run_name, run_dir, manifest, batch, workers, device,
         "metrics": {
             "full_results_csv": relative_to_root(archived_results_csv),
             "milestones_csv": relative_to_root(milestones_csv),
-            "milestone_completed_epochs": MILESTONE_EPOCHS,
+            "milestone_completed_epochs": milestones,
         },
         "checkpoint_schedule": {
-            "through_completed_epoch": 140,
+            "total_epochs": epochs,
+            "through_completed_epoch": min(140, epochs),
             "initial_interval_epochs": 20,
             "after_140_interval_epochs": 5,
-            "completed_epochs": MILESTONE_EPOCHS,
+            "completed_epochs": milestones,
         },
+        "args_yaml": archived_args,
+        "training_log": relative_to_root(log_root / f"{exp_id}-train.log"),
+        "queue_status": relative_to_root(log_root / "status.json"),
+        "git_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "preflight": relative_to_root(preflight_path),
         "evaluation": {
             "val": val_record,
@@ -379,7 +421,7 @@ def main():
     global CURRENT_CHILD
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default=str(DEFAULT_CONFIG),
-                        help="experiments.yaml defining dataset and M2-S1/S2/S3 model paths")
+                        help="Experiment manifest defining dataset, epochs and ordered M2 model paths")
     parser.add_argument("--batch", type=int, default=None)
     parser.add_argument("--workers", type=int, default=None)
     parser.add_argument("--device", default=None)
@@ -395,6 +437,7 @@ def main():
 
     manifest = load_manifest(args.config)
     training = manifest["training"]
+    epochs = training["epochs"]
     batch = int(args.batch if args.batch is not None else training.get("batch", 4))
     workers = int(args.workers if args.workers is not None else training.get("workers", 1))
     device = str(args.device if args.device is not None else training.get("device", "0"))
@@ -404,7 +447,7 @@ def main():
     common_train_args = [
         "--formal",
         "--data", relative_to_root(manifest["data_yaml"]),
-        "--epochs", "220",
+        "--epochs", str(epochs),
         "--batch", str(batch),
         "--imgsz", "640",
         "--workers", str(workers),
@@ -499,6 +542,9 @@ def main():
         ROOT / "train.py",
         ROOT / "val.py",
         ROOT / "ultralytics/engine/trainer.py",
+        ROOT / "ultralytics/nn/tasks.py",
+        ROOT / "ultralytics/nn/extra_modules/block.py",
+        ROOT / "ultralytics/nn/extra_modules/transformer.py",
         manifest["config_path"],
         manifest["data_yaml"],
         *manifest["models"].values(),
@@ -515,13 +561,19 @@ def main():
         "config": relative_to_root(manifest["config_path"]),
         "dataset": relative_to_root(manifest["data_yaml"]),
         "dataset_id": manifest["dataset_id"],
+        "epochs": epochs,
         "batch": batch,
         "workers": workers,
         "device": device,
-        "epochs": 220,
         "imgsz": 640,
         "seed": 0,
         "amp": False,
+        "deterministic": True,
+        "checkpoint_schedule": {
+            "total_epochs": epochs, "through_completed_epoch": min(140, epochs),
+            "initial_interval_epochs": 20, "after_140_interval_epochs": 5,
+            "completed_epochs": milestone_epochs(epochs),
+        },
         "runtime": runtime,
         "git_commit": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
@@ -698,7 +750,7 @@ def main():
         status["state"] = "completed"
         status["completed_at"] = now()
         save_status()
-        print(f"[PASS] all three M2 experiments completed. Status: {status_path}", flush=True)
+        print(f"[PASS] all {len(manifest['experiment_order'])} M2 experiments completed ({epochs} epochs each). Status: {status_path}", flush=True)
     except BaseException as exc:
         if status.get("state") != "interrupted":
             status["state"] = "failed"
@@ -706,6 +758,7 @@ def main():
             status["failed_at"] = now()
             for exp in status["experiments"]:
                 if exp["state"] not in ("completed", "pending"):
+                    status["failed_stage"] = f"{exp['id']}:{exp['state']}"
                     exp["state"] = "failed"
                     exp["error"] = status["error"]
             save_status()

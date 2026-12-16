@@ -6,3 +6,7 @@
 - 预检：`scripts/check_method2_models.py --config configs/experiments/method2-insulator-4cls-no-glassdirty/experiments.yaml ...`
 - 队列：`scripts/run_method2_local_series.py`（串行 M2-S1 → M2-S2 → M2-S3，每组训练后评价 best.pt 的 val/test 并归档 25 份权重）。
 - 不修改 EPRI 三分类模型 YAML、Method-1 配置、`train.py` 全局超参或数据划分。
+
+- S4/S5 独立清单：`experiments-s4-s5.yaml`，最终授权每组220轮；网络按清单保持。
+- 后续执行：`scripts/run_method2_followup.py` 等 S3 完成后依次预检、dry-run、S4/S5训练/val/test/归档，
+  并输出同数据集合并报告，详见[本机方案第4节](../../../docs/plans/method2-insulator-4cls-no-glassdirty.md#4-s4s5-后续正式实验)。

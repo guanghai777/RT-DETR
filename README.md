@@ -2,6 +2,8 @@
 
 基于项目内的 Ultralytics 8.0.201 魔改框架。现行方法二采用 **M2-S1、M2-S2、M2-S3** 三组，数据集为 `EPRI_v11_mirror4_no_good`（broken / flash / string），每组一次 220 轮训练。结构和执行要求以[方法二方案](docs/plans/method2-epri-no-good.md)为准。
 
+本分支另执行绝缘子四类 S4/S5：每组 220 轮，S3 完成后串行预检和训练，配置及操作见[本机方案](docs/plans/method2-insulator-4cls-no-glassdirty.md#4-s4s5-后续正式实验)。
+
 从[文档导航](docs/README.md)查找说明；目录与命名遵循[工程规范](docs/reference/project-layout.md)。历史计划集中在 `docs/archive/`，不作为当前执行指令。实验实时进度读取各队列的 `status.json`。
 
 | 要做的事 | 入口 |
@@ -11,7 +13,7 @@
 | 查看 M2 本机四类绝缘子运行方案 | [M2 本机方案](docs/plans/method2-insulator-4cls-no-glassdirty.md) |
 | 查 EPRI 去 good 方法一结果 | [方法一：本机五组与服务器基线](docs/reports/method1-epri-no-good-analysis.md) |
 | 查 EPRI 去 good 方法二结果 | [方法二：三组、服务器基线与详细分析](docs/reports/method2-epri-no-good-analysis.md) |
-| 查绝缘子四类合并结果（含方法二 M2-S1/S2 本机） | [合并分析](docs/reports/insulator-4cls-ng-combined.md) |
+| 查绝缘子四类合并结果（含方法二 M2-S1 至 S5 本机） | [合并分析](docs/reports/insulator-4cls-ng-combined.md) |
 | 查 EPRI 四类与电力九类方法一结果 | [结果报告](docs/reports/method1-epri4-power9.md) |
 | 理解指标与训练日志 | [指标与参数说明](docs/reference/metrics-and-training.md) |
 | 查数据来源、派生与质量风险 | [数据说明](datasets/README.md)、[审计入口](docs/dataset-audit/README.md) |
@@ -49,7 +51,8 @@ rtdetr-improve/
 │   ├── run_epri_no_good_series.py             # 方法一 EPRI 三类本机队列
 │   ├── epri_result_tables.py                  # 方法一总体、缺陷宏平均与逐类val/test表
 │   ├── run_method2_series.py                  # 方法二三组服务器队列
-│   ├── run_method2_local_series.py            # 方法二三组本机数据集队列
+│   ├── run_method2_local_series.py            # 方法二清单驱动本机队列（S1/S2/S3 或 S4/S5）
+│   ├── run_method2_followup.py                # 等待既有队列后预检、训练 S4/S5 与生成对比
 │   ├── check_method2_models.py                # 方法二模型与运行环境预检
 │   ├── experiment_names.py                    # 统一生成运行名与评价名
 │   ├── view_epoch_log.py                      # 每轮输出一个原生日志完整块
