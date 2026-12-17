@@ -1,0 +1,80 @@
+{
+  "gpu": "NVIDIA GeForce RTX 2060",
+  "torch": "2.1.0+cu121",
+  "torch_cuda": "12.1",
+  "batch": 1,
+  "imgs": [
+    640,
+    640
+  ],
+  "dtype": "float32",
+  "warmup": 200,
+  "testtime": 1000,
+  "repeats": 3,
+  "fuse": true,
+  "models": [
+    {
+      "model": "configs/experiments/method1-epri/models/M1-100-c2f-lglb.yaml",
+      "sha256": "a2e4d742d7eaf45abe3200cd5cfcf66a7788630bb1a14936f551b75f6835ce52",
+      "trials": [
+        {
+          "fps": 38.69771864378678,
+          "seconds_per_image": 0.025841316621401347,
+          "batch_latency_std_seconds": 0.0003288705996424573,
+          "repconvs_fused": 12
+        },
+        {
+          "fps": 38.32530219891822,
+          "seconds_per_image": 0.02609242308931425,
+          "batch_latency_std_seconds": 0.00028892740219460284,
+          "repconvs_fused": 12
+        },
+        {
+          "fps": 38.09911636635448,
+          "seconds_per_image": 0.0262473279008409,
+          "batch_latency_std_seconds": 0.0004136440242720834,
+          "repconvs_fused": 12
+        }
+      ],
+      "median_fps": 38.32530219891822,
+      "mean_fps": 38.37404573635316,
+      "sample_std_fps": 0.30226333050510296
+    },
+    {
+      "model": "configs/experiments/method2-insulator-4cls-no-glassdirty/models/M2-007-p5-reparam.yaml",
+      "sha256": "8e43ed61ea42d4e51cae84cae1b3bd6d62fccdef362f955552e10438b32d96ff",
+      "trials": [
+        {
+          "fps": 39.196967795329684,
+          "seconds_per_image": 0.02551217750366777,
+          "batch_latency_std_seconds": 0.0003727704274379755,
+          "repconvs_fused": 14
+        },
+        {
+          "fps": 39.14445058353902,
+          "seconds_per_image": 0.02554640530375764,
+          "batch_latency_std_seconds": 0.00042647806207447245,
+          "repconvs_fused": 14
+        },
+        {
+          "fps": 39.21470458089528,
+          "seconds_per_image": 0.025500638362253084,
+          "batch_latency_std_seconds": 0.00033167385808042615,
+          "repconvs_fused": 14
+        }
+      ],
+      "median_fps": 39.196967795329684,
+      "mean_fps": 39.18537431992133,
+      "sample_std_fps": 0.0365337178530532
+    }
+  ],
+  "median_gain_percent": 2.274386753396729,
+  "stable_speed_gain": true,
+  "source_sha256": {
+    "tools/get_FPS.py": "782ff5471e8b3488205a5a8ce82e188a2ad1f47715f7d59e08180c51eab19edc",
+    "ultralytics/nn/tasks.py": "a1620c1abf77de73b6ff5bf45b9fcd6cf3bb0696e041ecbada2e628ecc94061b",
+    "ultralytics/nn/extra_modules/block.py": "1e60b8071ab085b03f7d845417b19c6fee4b0e58b3c4726d3a3389baee912834",
+    "ultralytics/nn/modules/conv.py": "13ef4725ca231b305ecd2e05eb5521714f7de480791d7b54d70f7bca113e0232",
+    "ultralytics/nn/extra_modules/MobileUViT.py": "21c300c5f2b5f5350c55019edbab6f533b38fa82db91e65a3492a1c4abdf121b"
+  }
+}
