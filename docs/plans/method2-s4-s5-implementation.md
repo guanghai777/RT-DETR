@@ -18,4 +18,4 @@ sum with a depthwise-separable block, then adds it to P3 through a residual scal
 initialized to 0.1. The module is registered in `block.py`, exported through
 the existing wildcard import, and handled explicitly by `parse_model()`.
 
-The [local experiment plan](method2-insulator-4cls-no-glassdirty.md#4-s4s5-后续正式实验) records the 220-epoch settings, preflight, queue and artifact paths. The [combined report](../reports/insulator-4cls-ng-combined.md#16-方法二-s4s5-本机正式实验) records the completed evaluations.
+The [local experiment plan](method2-insulator-4cls-no-glassdirty.md#4-s4s5-后续正式实验) records the 220-epoch settings, preflight, queue and artifact paths. The [combined report](../reports/insulator-4cls-ng-combined.md#15-方法二-m2-s1-至-s5-本机结果) records the completed evaluations.

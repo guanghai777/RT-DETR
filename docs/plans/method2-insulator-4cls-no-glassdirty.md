@@ -101,7 +101,7 @@ S4 train→val→test→归档，随后 S5 train→val→test→归档；任一�
 正式训练队列在 `<queue-name>/series/status.json`，每组训练/val/test日志在同目录。
 依赖失败或活动进程消失而未记录完成时停止，不擅自重启 S3。
 
-队列完成后，已在[同数据集合并报告](../reports/insulator-4cls-ng-combined.md)追加 S4/S5 评估结果，并在 `docs/assets/insulator-4cls-no-glassdirty/method2-s4-s5/` 导出独立 val/test 总体与逐类 CSV、
+五组评估结果汇总在[同数据集合并报告第15节](../reports/insulator-4cls-ng-combined.md#15-方法二-m2-s1-至-s5-本机结果)。S4/S5 的原始对比导出保存在 `docs/assets/insulator-4cls-no-glassdirty/method2-s4-s5/`，包括独立 val/test 总体与逐类 CSV、
 PR/F1/混淆矩阵并排图、复杂度对比及摘要 JSON。指标读取各自 `paper_data.txt`；
 展示全部四类及三个缺陷类的宏平均 P/R/F1/AP，结合 Precision/Recall/F1、逐缺陷类及计算成本比较，
 不以 mAP50 单项判优。没有实际完成训练时，不产生或声称存在最终指标。

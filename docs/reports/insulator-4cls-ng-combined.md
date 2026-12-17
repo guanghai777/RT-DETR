@@ -2,7 +2,7 @@
 
 指标和参数的通俗说明见[实验指标与训练参数说明](../reference/metrics-and-training.md)。
 
-更新日期：2026-12-16。方法二本机 S1–S5 均已完成，原始结果与分析见第15、16节。数据集为 `insulator-4cls-no-glassdirty`。方法一（M1-*）与方法二（M2-S*，见第15、16节）的服务器与本机实验合并保存在同一份分析中；**本机实验统一增加 `-local` 后缀**。所有精度结果按 **val 与 test 分表**，每张表同时列出可用的服务器和本机实验。方法二运行方案见[本机运行方案](../plans/method2-insulator-4cls-no-glassdirty.md)。
+更新日期：2026-12-16。方法二本机 S1–S5 均已完成，五组对比见第15节。数据集为 `insulator-4cls-no-glassdirty`。方法一（M1-*）与方法二（M2-S*，见第15节）的服务器与本机实验合并保存在同一份分析中；**本机实验统一增加 `-local` 后缀**。第2、3节分别汇总已有的服务器与本机 val、test 结果。方法二运行方案见[本机运行方案](../plans/method2-insulator-4cls-no-glassdirty.md)。
 
 当前服务器组的 M1-111 在 val 上低于同组基线；本机M1-001-local的val AP50-95最高，但test退步；M1-100-local的test AP50-95在本机五组中最高，M1-111-local次之。两种运行组的batch不同，表格用于统一查阅，算法增益只相对各自同batch的基线计算。
 
@@ -534,229 +534,171 @@ A为轻量主干，B为RFPN，C为LRSA-AIFI。共同设置为640输入、AdamW�
 
 原始JSON、命令与日志：[repro-audit-20261209](../../runs/analysis/repro-audit-20261209)，结论与机器可读核验：[summary.json](../../runs/analysis/repro-audit-20261209/summary.json)。
 
-## 15 方法二 M2-S1/S2/S3 本机结果
+<!-- m2-s4-s5-results:start -->
+## 15 方法二 M2-S1 至 S5 本机结果
 
-本节记录同一数据集 `insulator-4cls-no-glassdirty` 上最先完成的三组方法二本机实验。S3 于北京时间 2026-12-16 03:15 完成独立评价和权重归档。方法二模型 YAML 由 EPRI 三分类 M2 配置派生，仅将 `nc` 改为 4；结构与训练口径见[本机运行方案](../plans/method2-insulator-4cls-no-glassdirty.md)。
+五组均在本机 RTX 2060 上使用同一套四类绝缘子数据划分。训练设置为 220 轮、batch=4、workers=1、imgsz=640、AdamW、lr0=1e-4、weight_decay=1e-4、seed=0、AMP 关闭、deterministic=True，每轮验证并从 YAML 随机初始化。完整参数见[本机运行方案](../plans/method2-insulator-4cls-no-glassdirty.md)。
 
-M2-S1 与 M2-S2 的 Backbone 相同（P2 C2f、P3 C2f_LSBlock、P4 C2f_LGLB ×1、P5 C2f_LGLB ×3），唯一结构差异是 Encoder 从原始 LRSA 改为 LRSA-DPB。三组均只在本机训练一次（seed=0、batch=4、workers=1、220 轮），以下为 val 选出的 best.pt 在同一数据配置、640 输入下的独立评价结果；val 用于选权重，test 不参与选权重或调参，两者分表记录。精度单位为 %，Δ 为百分点。
+验证集有 172 张图像、523 个实例，测试集有 174 张图像、557 个实例。按训练内 val 的 `0.1 × mAP50 + 0.9 × mAP50–95` 选择 `best.pt`，再用同一权重分别独立评价 val 和 test。以下精度以百分比表示，数据来自原生 `paper_data.txt`。
 
-**初步结论：** 在当前单次 seed=0 本机运行中，加入 DPB 的 M2-S2-local 相比 M2-S1-local 没有提高整体精度：val 的 mAP50 下降 2.30 点、mAP50-95 下降 0.39 点，mAP75 略升 0.20 点；test 的 mAP50 下降 0.83 点、mAP75 下降 0.64 点、mAP50-95 下降 0.32 点，P 上升 3.26 点但 R 下降 3.99 点。缺陷宏平均在 val/test 的 mAP50 与 mAP50-95 也均下降。S3 的 P2 LSBlock 增量见 15.7，结论限于本次 seed=0 对照。
+### 15.1 模型结构与最佳轮次
 
-### 15.1 实验设置与完成状态
+五组共享 P4/P5 的 C2f_LGLB（分别重复 1、3 次）、方法一 RFPN 和原始 RTDETRDecoder。检测头接收 P3/P4/P5 三个尺度。
 
-| 实验显示名 | 结构（Backbone / Encoder） | 运行位置 | GPU | 训练batch | workers | 训练轮数 | best轮次 | 状态 |
-|---|---|---|---|---:|---:|---:|---:|---|
-| M2-S1-local | LSBlock(P3) + LRSA | 本机 | RTX 2060 | 4 | 1 | 220 | 193 | 已完成 |
-| M2-S2-local | LSBlock(P3) + LRSA-DPB | 本机 | RTX 2060 | 4 | 1 | 220 | 218 | 已完成 |
-| M2-S3-local | LSBlock(P2/P3) + LRSA-DPB | 本机 | RTX 2060 | 4 | 1 | 220 | 219 | 已完成 |
+| 实验 | P2 | P3 | 显式融合 | Encoder | best 轮次 |
+|---|---|---|---|---|---:|
+| M2-S1-local | C2f | C2f_LSBlock | 无 | LRSA | 193 |
+| M2-S2-local | C2f | C2f_LSBlock | 无 | LRSA-DPB | 218 |
+| M2-S3-local | C2f_LSBlock | C2f_LSBlock | 无 | LRSA-DPB | 219 |
+| M2-S4-local | C2f_LSBlock | C2f | 无 | LRSA | 191 |
+| M2-S5-local | C2f_LSBlock | C2f | P2P3DetailFusion | LRSA | 210 |
 
-三组 Neck 均为方法一 RFPN，Decoder 均为原始 RTDETRDecoder `[nc, 256, 300, 4, 8, 3]`。共同训练设置为 imgsz=640、AdamW、lr0=1e-4、weight_decay=1e-4、lrf=1.0、momentum=0.9、warmup 2000 iterations、cos_lr=False、close_mosaic=0、seed=0、AMP 关闭、patience=0、每轮验证、从 YAML 随机初始化。best.pt 由 val 的 `0.1×mAP50 + 0.9×mAP50-95` 最大轮次确定。
+### 15.2 总体指标
 
-原始运行名使用 `M2-S{1,2,3}-insulator-4cls-no-glassdirty-b4-local`。S1、S2、S3 训练分别耗时约 8 小时 51 分、9 小时 1 分、9 小时 28 分。三组均完成 220 轮，每组的23 份阶段检查点（20、40……140、145……220）连同 best/last 共 25 份权重已归档并核对 SHA256。
+**Val 选权重集**
 
-### 15.2 best.pt 总体指标（val 与 test 分表）
+| 实验 | best 轮次 | P | R | F1 | mAP50 | mAP75 | mAP50–95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M2-S1-local | 193 | 87.51 | 83.17 | 85.21 | 87.31 | 55.41 | 55.16 |
+| M2-S2-local | 218 | 85.39 | 82.06 | 83.63 | 85.01 | 55.61 | 54.77 |
+| M2-S3-local | 219 | 88.05 | 81.72 | 84.66 | 84.15 | 57.95 | 54.54 |
+| M2-S4-local | 191 | 87.11 | 83.04 | 84.94 | 87.48 | 57.09 | 56.30 |
+| M2-S5-local | 210 | 89.42 | 82.95 | 85.86 | 85.33 | 56.34 | 54.64 |
 
-val 图像 172 张 / 523 个实例；test 图像 174 张 / 557 个实例。
+**Test 最终评价集**
 
-val（用于选择 best.pt）：
+| 实验 | best 轮次 | P | R | F1 | mAP50 | mAP75 | mAP50–95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M2-S1-local | 193 | 89.23 | 82.10 | 85.27 | 87.02 | 54.71 | 56.19 |
+| M2-S2-local | 218 | 92.49 | 78.11 | 84.38 | 86.19 | 54.07 | 55.87 |
+| M2-S3-local | 219 | 90.75 | 84.98 | 87.69 | 87.35 | 55.74 | 56.36 |
+| M2-S4-local | 191 | 92.31 | 81.48 | 86.35 | 87.16 | 56.08 | 57.11 |
+| M2-S5-local | 210 | 89.27 | 84.86 | 86.89 | 87.17 | 54.25 | 56.16 |
 
-| 实验 | 位置 | 训练batch | 轮次 | P | R | F1 | mAP50 | mAP75 | mAP50-95 |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| M2-S1-local | 本机 | 4 | 193 | 87.51 | 83.17 | 85.21 | 87.31 | 55.41 | 55.16 |
-| M2-S2-local | 本机 | 4 | 218 | 85.39 | 82.06 | 83.63 | 85.01 | 55.61 | 54.77 |
-| M2-S3-local | 本机 | 4 | 219 | 88.05 | 81.72 | 84.66 | 84.15 | 57.95 | 54.54 |
+### 15.3 三类缺陷宏平均
 
-test（最终评价）：
+对 broken_disc、Glass_Loss 和 pollution-flashover 等权平均。表中的总体 F1 和缺陷宏 F1 都由对应类别的 F1 取平均。
 
-| 实验 | 位置 | 训练batch | 轮次 | P | R | F1 | mAP50 | mAP75 | mAP50-95 |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| M2-S1-local | 本机 | 4 | 193 | 89.23 | 82.10 | 85.27 | 87.02 | 54.71 | 56.19 |
-| M2-S2-local | 本机 | 4 | 218 | 92.49 | 78.11 | 84.38 | 86.19 | 54.07 | 55.87 |
-| M2-S3-local | 本机 | 4 | 219 | 90.75 | 84.98 | 87.69 | 87.35 | 55.74 | 56.36 |
+**Val**
 
-DPB 增量（M2-S2-local − M2-S1-local，百分点）：
+| 实验 | P | R | F1 | mAP50 | mAP75 | mAP50–95 |
+|---|---:|---:|---:|---:|---:|---:|
+| M2-S1-local | 83.96 | 77.66 | 80.64 | 83.24 | 40.72 | 43.24 |
+| M2-S2-local | 81.02 | 76.08 | 78.42 | 80.18 | 41.00 | 42.54 |
+| M2-S3-local | 84.48 | 75.76 | 79.82 | 79.04 | 44.22 | 42.24 |
+| M2-S4-local | 83.45 | 77.59 | 80.34 | 83.48 | 43.08 | 44.51 |
+| M2-S5-local | 86.45 | 77.48 | 81.53 | 80.62 | 41.98 | 42.50 |
 
-| Split | 范围 | ΔP | ΔR | ΔF1 | ΔmAP50 | ΔmAP75 | ΔmAP50-95 |
-|---|---|---:|---:|---:|---:|---:|---:|
-| val | 总体 | -2.12 | -1.11 | -1.58 | -2.30 | +0.20 | -0.39 |
-| val | 缺陷宏平均 | -2.94 | -1.58 | -2.22 | -3.06 | +0.28 | -0.70 |
-| test | 总体 | +3.26 | -3.99 | -0.89 | -0.83 | -0.64 | -0.32 |
-| test | 缺陷宏平均 | +4.36 | -5.18 | -1.10 | -1.11 | -0.91 | -0.80 |
+**Test**
 
-### 15.3 缺陷宏平均（broken_disc + Glass_Loss + pollution-flashover）
+| 实验 | P | R | F1 | mAP50 | mAP75 | mAP50–95 |
+|---|---:|---:|---:|---:|---:|---:|
+| M2-S1-local | 86.16 | 76.50 | 80.80 | 82.88 | 40.12 | 45.14 |
+| M2-S2-local | 90.52 | 71.32 | 79.70 | 81.77 | 39.21 | 44.34 |
+| M2-S3-local | 87.85 | 80.37 | 83.87 | 83.31 | 41.36 | 44.97 |
+| M2-S4-local | 90.28 | 75.63 | 82.23 | 83.08 | 41.68 | 45.64 |
+| M2-S5-local | 86.19 | 80.17 | 82.94 | 83.08 | 39.28 | 44.82 |
 
-缺陷宏平均排除 insulator，对另外三类等权平均。
+### 15.4 逐类指标
 
-| Split | 实验 | 权重 | P | R | F1 | mAP50 | mAP75 | mAP50-95 |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| val | M2-S1-local | best | 83.96 | 77.66 | 80.64 | 83.24 | 40.72 | 43.24 |
-| val | M2-S2-local | best | 81.02 | 76.08 | 78.42 | 80.18 | 41.00 | 42.54 |
-| val | M2-S3-local | best | 84.48 | 75.76 | 79.82 | 79.04 | 44.22 | 42.24 |
-| test | M2-S1-local | best | 86.16 | 76.50 | 80.80 | 82.88 | 40.12 | 45.14 |
-| test | M2-S2-local | best | 90.52 | 71.32 | 79.70 | 81.77 | 39.21 | 44.34 |
-| test | M2-S3-local | best | 87.85 | 80.37 | 83.87 | 83.31 | 41.36 | 44.97 |
+| 类别 | Val 实例数 | Test 实例数 |
+|---|---:|---:|
+| insulator | 163 | 186 |
+| broken_disc | 95 | 130 |
+| Glass_Loss | 35 | 16 |
+| pollution-flashover | 230 | 225 |
 
-### 15.4 逐类指标（best.pt）
+**Val 逐类结果**
 
-各类 GT 数：val 为 insulator 163、broken_disc 95、Glass_Loss 35、pollution-flashover 230；test 为 insulator 186、broken_disc 130、Glass_Loss 16、pollution-flashover 225。test 的 Glass_Loss 仅 16 个实例，单类 AP 波动较大，不宜单独据此下结论。
-
-val 逐类：
-
-| 类别 | 实验 | P | R | F1 | mAP50 | mAP75 | mAP50-95 |
+| 类别 | 实验 | P | R | F1 | AP50 | AP75 | AP50–95 |
 |---|---|---:|---:|---:|---:|---:|---:|
 | insulator | M2-S1-local | 98.19 | 99.68 | 98.93 | 99.49 | 99.49 | 90.94 |
 | insulator | M2-S2-local | 98.48 | 100.00 | 99.24 | 99.48 | 99.45 | 91.47 |
 | insulator | M2-S3-local | 98.78 | 99.59 | 99.18 | 99.49 | 99.16 | 91.44 |
+| insulator | M2-S4-local | 98.10 | 99.39 | 98.74 | 99.47 | 99.12 | 91.65 |
+| insulator | M2-S5-local | 98.32 | 99.39 | 98.85 | 99.46 | 99.41 | 91.08 |
 | broken_disc | M2-S1-local | 90.35 | 88.69 | 89.51 | 90.56 | 36.45 | 43.56 |
 | broken_disc | M2-S2-local | 88.64 | 85.26 | 86.92 | 88.94 | 45.81 | 45.70 |
 | broken_disc | M2-S3-local | 87.99 | 84.81 | 86.37 | 86.97 | 49.00 | 44.99 |
+| broken_disc | M2-S4-local | 88.77 | 87.37 | 88.06 | 88.49 | 45.20 | 45.14 |
+| broken_disc | M2-S5-local | 86.50 | 87.71 | 87.10 | 87.07 | 42.77 | 44.46 |
 | Glass_Loss | M2-S1-local | 82.01 | 74.29 | 77.96 | 82.10 | 66.44 | 56.22 |
 | Glass_Loss | M2-S2-local | 75.63 | 74.29 | 74.95 | 76.11 | 59.34 | 51.88 |
 | Glass_Loss | M2-S3-local | 86.45 | 72.91 | 79.10 | 76.50 | 67.51 | 52.68 |
+| Glass_Loss | M2-S4-local | 78.86 | 74.61 | 76.68 | 84.40 | 66.18 | 57.85 |
+| Glass_Loss | M2-S5-local | 91.71 | 74.29 | 82.08 | 78.30 | 63.53 | 53.00 |
 | pollution-flashover | M2-S1-local | 79.51 | 70.00 | 74.45 | 77.07 | 19.26 | 29.94 |
 | pollution-flashover | M2-S2-local | 78.79 | 68.70 | 73.40 | 75.50 | 17.85 | 30.03 |
 | pollution-flashover | M2-S3-local | 79.00 | 69.57 | 73.98 | 73.65 | 16.15 | 29.05 |
+| pollution-flashover | M2-S4-local | 82.72 | 70.78 | 76.29 | 77.55 | 17.85 | 30.54 |
+| pollution-flashover | M2-S5-local | 81.13 | 70.43 | 75.41 | 76.49 | 19.63 | 30.03 |
 
-test 逐类：
+**Test 逐类结果**
 
-| 类别 | 实验 | P | R | F1 | mAP50 | mAP75 | mAP50-95 |
+| 类别 | 实验 | P | R | F1 | AP50 | AP75 | AP50–95 |
 |---|---|---:|---:|---:|---:|---:|---:|
 | insulator | M2-S1-local | 98.43 | 98.92 | 98.68 | 99.44 | 98.48 | 89.32 |
 | insulator | M2-S2-local | 98.39 | 98.48 | 98.43 | 99.45 | 98.65 | 90.49 |
 | insulator | M2-S3-local | 99.46 | 98.81 | 99.13 | 99.46 | 98.87 | 90.52 |
+| insulator | M2-S4-local | 98.40 | 99.02 | 98.71 | 99.40 | 99.27 | 91.52 |
+| insulator | M2-S5-local | 98.52 | 98.92 | 98.72 | 99.45 | 99.16 | 90.18 |
 | broken_disc | M2-S1-local | 93.46 | 85.38 | 89.24 | 90.63 | 34.55 | 45.12 |
 | broken_disc | M2-S2-local | 90.05 | 76.54 | 82.75 | 86.70 | 35.77 | 43.72 |
 | broken_disc | M2-S3-local | 91.91 | 90.77 | 91.34 | 92.31 | 36.27 | 45.27 |
+| broken_disc | M2-S4-local | 90.53 | 80.88 | 85.43 | 88.57 | 38.54 | 44.00 |
+| broken_disc | M2-S5-local | 89.08 | 86.92 | 87.99 | 86.39 | 39.08 | 43.60 |
 | Glass_Loss | M2-S1-local | 74.88 | 75.00 | 74.94 | 77.67 | 65.39 | 56.25 |
 | Glass_Loss | M2-S2-local | 87.01 | 68.75 | 76.81 | 76.52 | 63.08 | 55.74 |
 | Glass_Loss | M2-S3-local | 85.52 | 73.89 | 79.28 | 76.06 | 70.15 | 56.24 |
+| Glass_Loss | M2-S4-local | 88.37 | 75.00 | 81.14 | 79.50 | 67.80 | 59.51 |
+| Glass_Loss | M2-S5-local | 81.05 | 80.26 | 80.65 | 83.02 | 61.76 | 57.95 |
 | pollution-flashover | M2-S1-local | 90.14 | 69.10 | 78.23 | 80.33 | 20.44 | 34.06 |
 | pollution-flashover | M2-S2-local | 94.50 | 68.67 | 79.54 | 82.11 | 18.77 | 33.56 |
 | pollution-flashover | M2-S3-local | 86.11 | 76.44 | 80.99 | 81.57 | 17.66 | 33.39 |
+| pollution-flashover | M2-S4-local | 91.94 | 71.01 | 80.13 | 81.18 | 18.70 | 33.40 |
+| pollution-flashover | M2-S5-local | 88.42 | 73.33 | 80.17 | 79.84 | 17.00 | 32.91 |
 
-### 15.5 模型规模与速度
+### 15.5 模型规模、速度与训练耗时
 
-模型规模与速度取自原生 `val.py` 写入 `paper_data.txt` 的 Model Info。Speed 为本机 RTX 2060 上评价时的原生统计；三组评价 batch 均为 4、workers=1。
+参数量和 GFLOPs 来自独立评价时的融合模型。速度在本机 RTX 2060、评价 batch=4 上测得，全流程包含预处理、模型推理和后处理。S4 与 S5 未融合时的参数量分别为 14,909,816 和 15,013,371。
 
-| 实验 | Params | GFLOPs@640 | 权重大小 | val FPS（前处理+推理+后处理 / 纯推理） | test FPS（前处理+推理+后处理 / 纯推理） |
-|---|---:|---:|---:|---|---|
-| M2-S1-local | 14,547,696 | 48.5 | 56.7 MB | 48.91 / 50.68 | 48.14 / 49.87 |
-| M2-S2-local | 14,548,520 | 48.6 | 56.7 MB | 47.12 / 48.81 | 47.00 / 48.60 |
-| M2-S3-local | 14,498,912 | 46.1 | 56.5 MB | 44.49 / 46.29 | 43.85 / 46.02 |
+| 实验 | 参数量 | GFLOPs@640 | 权重大小（MiB） | Val FPS（全流程 / 推理） | Test FPS（全流程 / 推理） | 训练耗时 |
+|---|---:|---:|---:|---:|---:|---:|
+| M2-S1-local | 14,547,696 | 48.5 | 56.7 | 48.91 / 50.68 | 48.14 / 49.87 | 8:51:22 |
+| M2-S2-local | 14,548,520 | 48.6 | 56.7 | 47.12 / 48.81 | 47.00 / 48.60 | 9:01:13 |
+| M2-S3-local | 14,498,912 | 46.1 | 56.5 | 44.49 / 46.29 | 43.85 / 46.02 | 9:28:09 |
+| M2-S4-local | 14,701,240 | 48.6 | 57.3 | 46.43 / 48.14 | 46.42 / 48.07 | 9:04:42 |
+| M2-S5-local | 14,803,899 | 49.9 | 57.7 | 44.37 / 46.10 | 43.96 / 45.88 | 9:33:48 |
 
-DPB 带来的参数量增量为 824；GFLOPs 约 +0.1。速度差异受共享本机环境波动影响，不作为严格硬件基准。
+### 15.6 五组结果对比
 
-### 15.6 产物路径
+- **S4 的定位精度最高。** 五组中，S4 的 val 和 test 总体 mAP50–95 均最高，分别为 56.30% 和 57.11%。Test 缺陷宏 mAP50–95 也最高，为 45.64%。与本机 R18 基线 M1-000-local 相比，S4 的 test 总体 mAP50–95 高 0.54 个百分点，F1 低 1.41 个百分点。方法一 M1-100-local 在这两项分别达到 58.02% 和 88.93%。
+- **S3 的测试召回和 F1 最高。** 相比 S2，S3 在 P2 加入 LSBlock，test 总体 Recall 和 F1 分别提高 6.87 和 3.31 个百分点。缺陷宏 F1 从 79.70% 提高到 83.87%，其中 broken_disc 的 F1 从 82.75% 提高到 91.34%。Val 总体 mAP50–95 下降 0.23 个百分点。
+- **S2 的 DPB 提高了测试 Precision，召回下降。** 相比 S1，S2 的 test 总体 Precision 提高 3.26 个百分点，Recall 下降 3.99 个百分点。Val 与 test 的总体 mAP50–95 分别下降 0.39 和 0.32 个百分点，缺陷宏 mAP50–95 分别下降 0.70 和 0.80 个百分点。
+- **S5 的融合提高了测试召回，定位 AP 下降。** 相比 S4，test 总体 Recall 增加 3.38 个百分点，Precision 下降 3.04 个百分点。缺陷宏 Recall 从 75.63% 提高到 80.17%，宏 F1 从 82.23% 提高到 82.94%，缺陷宏 mAP50–95 下降 0.82 个百分点。Broken_disc 的 F1 提高 2.56 个百分点，Glass_Loss 的 Recall 提高 5.26 个百分点、Precision 下降 7.32 个百分点。S5 多用 1.3 GFLOPs，test 推理速度从 48.07 降到 45.88 FPS。
 
-- 队列状态与日志：`runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261214-235234/status.json`、`M2-S1-train.log`、`M2-S2-train.log`、`M2-S3-train.log` 及各自 val/test 日志。
-- 训练目录：`runs/train/M2-S1-insulator-4cls-no-glassdirty-b4-local/`、`runs/train/M2-S2-insulator-4cls-no-glassdirty-b4-local/`、`runs/train/M2-S3-insulator-4cls-no-glassdirty-b4-local/`（含 `results.csv`、`args.yaml` 与曲线）。
-- 独立评价目录：`runs/val/<运行名>-best-val/`、`runs/val/<运行名>-best-test/`（含 `paper_data.txt`、PR/P/R/F1 曲线与混淆矩阵）。
-- 权重归档与哈希：`weights/insulator-4cls-no-glassdirty/<运行名>/archive.json`、`milestones.csv`、`results.csv` 及 25 份权重；SHA256 已逐份核对。
+S4 和 S5 最后 20 轮的训练内 val mAP50–95 均值分别为 55.18% 和 54.33%，第 220 轮分别为 55.66% 和 54.11%。以上均为单次 seed=0 的结果。Test 的 Glass_Loss 只有 16 个标注实例，单类小幅差异需结合其他指标解读。
 
-### 15.7 S2 → S3 的 P2 LSBlock 增量
+### 15.7 图表与原始产物
 
-S3 在 S2 的 Backbone 中把 P2 的 C2f 替换为 C2f_LSBlock。Test 总体 Recall 提高 6.87 个百分点，F1 提高 3.31 个百分点，mAP50–95 提高 0.49 个百分点，Precision 下降 1.74 个百分点。缺陷宏 F1 从 79.70% 升到 83.87%，其中 broken_disc 的 F1 从 82.75% 升到 91.34%。Val 总体 F1 提高 1.03 个百分点，mAP50–95 下降 0.23 个百分点。当前收益主要体现在召回与 F1，定位 AP 的增益随划分变化。
+五组的 Val、Test 原生指标、PR/F1 曲线和混淆矩阵均保存在[评价结果归档](https://github.com/guanghai777/RT-DETR/tree/da94d3714cee52146bccb9c3fd714ea9dc23657c/runs/val)。下表保留已生成的 S4/S5 并排图。
 
-<!-- m2-s4-s5-results:start -->
-## 16 方法二 S4/S5 本机正式实验
+| 划分 | PR 曲线 | F1 曲线 | 混淆矩阵 | 归一化混淆矩阵 |
+|---|---|---|---|---|
+| Val | [查看](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/val-PR_curve-comparison.png) | [查看](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/val-F1_curve-comparison.png) | [查看](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/val-confusion_matrix-comparison.png) | [查看](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/val-confusion_matrix_normalized-comparison.png) |
+| Test | [查看](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/test-PR_curve-comparison.png) | [查看](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/test-F1_curve-comparison.png) | [查看](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/test-confusion_matrix-comparison.png) | [查看](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/test-confusion_matrix_normalized-comparison.png) |
 
-队列完成时间：2026-12-16T21:56:20+08:00；Git HEAD：`b183a5c3a2b6b8073a6f5d5dd7bbbad580045c3d`。
-本机 RTX 2060，batch=4，workers=1，epochs=220，imgsz=640，seed=0，AdamW，AMP=False，deterministic=True，YAML随机初始化。
-best.pt 由 val 选择；test 为最终评价。总体及缺陷 F1 均为逐类 F1 的宏平均。
-精度表为 0–1；FLOPs 单位 GFLOPs@640，FPS 来自 val.py（推理及全流程分别列出）。
-训练时的未融合参数量为 S4 14,909,816、S5 15,013,371，效率表使用独立评价时的融合模型参数量。
-指标读取原始 paper_data.txt，保留其四位小数精度；阶段权重及 best/last 的归档 SHA256 已重新核验。
+Test 混淆矩阵使用固定置信度 0.25、匹配 IoU 0.45。S4 与 S5 的背景误报主要来自 pollution-flashover，分别为 111 和 100 个。对应有 29 和 32 个真实目标被判成背景。指标表的 P、R、F1 取各模型在各划分上的最佳平滑宏 F1 对应点。
 
-### val 总体与缺陷宏平均
+- [Val 五组指标 CSV](../assets/insulator-combined/method2-local-val.csv)及[Test 五组指标 CSV](../assets/insulator-combined/method2-local-test.csv)包含总体、缺陷宏平均和四类指标，数值以小数保存。
+- 完整训练产物按原运行名 `M2-S{1,2,3,4,5}-insulator-4cls-no-glassdirty-b4-local` 保存。每组已归档 23 个阶段检查点和 best/last，共 25 份权重。
 
-| Experiment | Location | Batch | Scope | Precision | Recall | F1 | mAP50 | mAP75 | mAP50-95 |
-|---|---|---|---|---|---|---|---|---|---|
-| M2-S4-local | local | 4 | overall | 0.8711 | 0.8304 | 0.8494 | 0.8748 | 0.5709 | 0.563 |
-| M2-S4-local | local | 4 | defect_macro | 0.8345 | 0.7759 | 0.8034 | 0.8348 | 0.4308 | 0.4451 |
-| M2-S5-local | local | 4 | overall | 0.8942 | 0.8295 | 0.8586 | 0.8533 | 0.5634 | 0.5464 |
-| M2-S5-local | local | 4 | defect_macro | 0.8645 | 0.7748 | 0.8153 | 0.8062 | 0.4198 | 0.425 |
+| 实验 | 训练日志 | 权重与 SHA256 |
+|---|---|---|
+| M2-S1-local | [训练日志](../../runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261214-235234/M2-S1-train.log) | [archive.json](../../weights/insulator-4cls-no-glassdirty/M2-S1-insulator-4cls-no-glassdirty-b4-local/archive.json) |
+| M2-S2-local | [训练日志](../../runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261214-235234/M2-S2-train.log) | [archive.json](../../weights/insulator-4cls-no-glassdirty/M2-S2-insulator-4cls-no-glassdirty-b4-local/archive.json) |
+| M2-S3-local | [训练日志](../../runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261214-235234/M2-S3-train.log) | [archive.json](../../weights/insulator-4cls-no-glassdirty/M2-S3-insulator-4cls-no-glassdirty-b4-local/archive.json) |
+| M2-S4-local | [训练日志](../../runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/M2-S4-train.log) | [archive.json](../../weights/insulator-4cls-no-glassdirty/M2-S4-insulator-4cls-no-glassdirty-b4-local/archive.json) |
+| M2-S5-local | [训练日志](../../runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/M2-S5-train.log) | [archive.json](../../weights/insulator-4cls-no-glassdirty/M2-S5-insulator-4cls-no-glassdirty-b4-local/archive.json) |
 
-### val 四类明细
-
-| Experiment | Location | Batch | Class | Precision | Recall | F1 | mAP50 | mAP75 | mAP50-95 |
-|---|---|---|---|---|---|---|---|---|---|
-| M2-S4-local | local | 4 | insulator | 0.981 | 0.9939 | 0.9874 | 0.9947 | 0.9912 | 0.9165 |
-| M2-S4-local | local | 4 | broken_disc | 0.8877 | 0.8737 | 0.8806 | 0.8849 | 0.452 | 0.4514 |
-| M2-S4-local | local | 4 | Glass_Loss | 0.7886 | 0.7461 | 0.7668 | 0.844 | 0.6618 | 0.5785 |
-| M2-S4-local | local | 4 | pollution-flashover | 0.8272 | 0.7078 | 0.7629 | 0.7755 | 0.1785 | 0.3054 |
-| M2-S5-local | local | 4 | insulator | 0.9832 | 0.9939 | 0.9885 | 0.9946 | 0.9941 | 0.9108 |
-| M2-S5-local | local | 4 | broken_disc | 0.865 | 0.8771 | 0.871 | 0.8707 | 0.4277 | 0.4446 |
-| M2-S5-local | local | 4 | Glass_Loss | 0.9171 | 0.7429 | 0.8208 | 0.783 | 0.6353 | 0.53 |
-| M2-S5-local | local | 4 | pollution-flashover | 0.8113 | 0.7043 | 0.7541 | 0.7649 | 0.1963 | 0.3003 |
-
-![val PR_curve](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/val-PR_curve-comparison.png)
-
-![val F1_curve](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/val-F1_curve-comparison.png)
-
-![val confusion_matrix](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/val-confusion_matrix-comparison.png)
-
-![val confusion_matrix_normalized](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/val-confusion_matrix_normalized-comparison.png)
-
-### test 总体与缺陷宏平均
-
-| Experiment | Location | Batch | Scope | Precision | Recall | F1 | mAP50 | mAP75 | mAP50-95 |
-|---|---|---|---|---|---|---|---|---|---|
-| M2-S4-local | local | 4 | overall | 0.9231 | 0.8148 | 0.8635 | 0.8716 | 0.5608 | 0.5711 |
-| M2-S4-local | local | 4 | defect_macro | 0.9028 | 0.7563 | 0.8223 | 0.8308 | 0.4168 | 0.4564 |
-| M2-S5-local | local | 4 | overall | 0.8927 | 0.8486 | 0.8689 | 0.8717 | 0.5425 | 0.5616 |
-| M2-S5-local | local | 4 | defect_macro | 0.8619 | 0.8017 | 0.8294 | 0.8308 | 0.3928 | 0.4482 |
-
-### test 四类明细
-
-| Experiment | Location | Batch | Class | Precision | Recall | F1 | mAP50 | mAP75 | mAP50-95 |
-|---|---|---|---|---|---|---|---|---|---|
-| M2-S4-local | local | 4 | insulator | 0.984 | 0.9902 | 0.9871 | 0.994 | 0.9927 | 0.9152 |
-| M2-S4-local | local | 4 | broken_disc | 0.9053 | 0.8088 | 0.8543 | 0.8857 | 0.3854 | 0.44 |
-| M2-S4-local | local | 4 | Glass_Loss | 0.8837 | 0.75 | 0.8114 | 0.795 | 0.678 | 0.5951 |
-| M2-S4-local | local | 4 | pollution-flashover | 0.9194 | 0.7101 | 0.8013 | 0.8118 | 0.187 | 0.334 |
-| M2-S5-local | local | 4 | insulator | 0.9852 | 0.9892 | 0.9872 | 0.9945 | 0.9916 | 0.9018 |
-| M2-S5-local | local | 4 | broken_disc | 0.8908 | 0.8692 | 0.8799 | 0.8639 | 0.3908 | 0.436 |
-| M2-S5-local | local | 4 | Glass_Loss | 0.8105 | 0.8026 | 0.8065 | 0.8302 | 0.6176 | 0.5795 |
-| M2-S5-local | local | 4 | pollution-flashover | 0.8842 | 0.7333 | 0.8017 | 0.7984 | 0.17 | 0.3291 |
-
-![test PR_curve](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/test-PR_curve-comparison.png)
-
-![test F1_curve](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/test-F1_curve-comparison.png)
-
-![test confusion_matrix](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/test-confusion_matrix-comparison.png)
-
-![test confusion_matrix_normalized](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/test-confusion_matrix_normalized-comparison.png)
-
-### 参数量、计算量、速度与训练耗时
-
-| Experiment | GFLOPs | Params | FPS | FPS_full | Train_hours |
-|---|---|---|---|---|---|
-| M2-S4-local | 48.6 | 14701240 | 48.07 | 46.42 | 9.078 |
-| M2-S5-local | 49.9 | 14803899 | 45.88 | 43.96 | 9.563 |
-
-![复杂度对比](../assets/insulator-4cls-no-glassdirty/method2-s4-s5/complexity-comparison.png)
-
-### 综合比较
-
-- test 总体，S5 相对 S4：Precision -3.04 pp，Recall +3.38 pp，F1 +0.54 pp，mAP50 +0.01 pp，mAP75 -1.83 pp，mAP50-95 -0.95 pp。
-- test 缺陷宏平均，S5 相对 S4：Precision -4.09 pp，Recall +4.54 pp，F1 +0.71 pp，mAP50 +0.00 pp，mAP75 -2.40 pp，mAP50-95 -0.82 pp。
-- test broken_disc，S5 相对 S4：Precision -1.45 pp，Recall +6.04 pp，F1 +2.56 pp，mAP50 -2.18 pp，mAP75 +0.54 pp，mAP50-95 -0.40 pp。
-- test Glass_Loss，S5 相对 S4：Precision -7.32 pp，Recall +5.26 pp，F1 -0.49 pp，mAP50 +3.52 pp，mAP75 -6.04 pp，mAP50-95 -1.56 pp。
-- test pollution-flashover，S5 相对 S4：Precision -3.52 pp，Recall +2.32 pp，F1 +0.04 pp，mAP50 -1.34 pp，mAP75 -1.70 pp，mAP50-95 -0.49 pp。
-
-**S4 是本轮定位精度与速度更均衡的方案。** 在五组方法二本机实验里，S4 的总体 mAP50–95 在 val 和 test 均最高，分别是 56.30% 和 57.11%。相对 S5，S4 的 test Precision 高 3.04 个百分点，mAP75 高 1.83 个百分点，四类 AP50–95 都更高。S4 的 test 推理速度为 48.07 FPS，S5 为 45.88 FPS。S5 增加 102,659 个融合后参数和约 1.3 GFLOPs，训练多耗 29 分 06 秒。
-
-**S5 的主要收益是 test 召回，尤其是 broken_disc。** 和 S4 相比，三个缺陷的 test Recall 全部提高，缺陷宏 Recall 从 75.63% 升至 80.17%，宏 F1 从 82.23% 升至 82.94%。broken_disc 的 F1 增加 2.56 个百分点，Glass_Loss 的 Recall 增加 5.26 个百分点，同时 Precision 下降 7.32 个百分点。Val 缺陷宏 Recall 几乎持平，缺陷宏 AP50–95 从 44.51% 降到 42.50%。Glass_Loss 在 test 只有 16 个标注实例。五组里若更看重缺陷召回和 F1，S3 的 test 缺陷宏 Recall 80.37% 和 F1 83.87% 均最高。
-
-**曲线与混淆矩阵。** Test PR 曲线下面积在 IoU 0.50 时几乎相同，两组总体 F1 曲线的峰值都约为 0.87。混淆矩阵按固定置信度 0.25、匹配 IoU 0.45 统计，P/R/F1 表按各模型各划分的最高平滑宏 F1 附近报告。固定阈值下，pollution-flashover 是两组最大的背景误报来源，S4 和 S5 分别有 111 和 100 个对应预测，同时各有 29 和 32 个真实目标被判为背景。
-
-**训练收敛。** 按训练 CSV 中的 val fitness，S4 的 best.pt 对应第 191 轮，S5 对应第 210 轮。最后 20 轮的训练内 val mAP50–95 均值分别为 55.18% 和 54.33%，第 220 轮为 55.66% 和 54.11%。这些结果表明 S4 的定位 AP 优势在训练后段也存在。
-
-同一数据配置下，S4 较本机 R18 基线 M1-000-local 的 test mAP50–95 高 0.54 个百分点，F1 低 1.41 个百分点。方法一 M1-100-local 的 test mAP50–95 和 F1 仍分别达到 58.02% 和 88.93%。以上是单次 seed=0 的结果，小幅差异缺少跨随机种子的重复验证。
-
-### 产物与追溯
-
-- 完整队列状态：`/home/pan/project/rtdetr-improve/runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/status.json`
-- M2-S4：训练日志 `/home/pan/project/rtdetr-improve/runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/M2-S4-train.log`；权重及 SHA256 `/home/pan/project/rtdetr-improve/weights/insulator-4cls-no-glassdirty/M2-S4-insulator-4cls-no-glassdirty-b4-local/archive.json`。
-- M2-S5：训练日志 `/home/pan/project/rtdetr-improve/runs/logs/method2-insulator-4cls-no-glassdirty-b4-local-20261216-004405/series/M2-S5-train.log`；权重及 SHA256 `/home/pan/project/rtdetr-improve/weights/insulator-4cls-no-glassdirty/M2-S5-insulator-4cls-no-glassdirty-b4-local/archive.json`。
 <!-- m2-s4-s5-results:end -->
